@@ -2,6 +2,20 @@
 // The speed block (DESIGN.md, "The speed block"): one ruled bar chart for each
 // thing a developer measures. Every figure is a measured result; `bench` names
 // the benchmark in the oxabl repository that produced it. Lower is better.
+import { LINT_FILE, LINT_WORKSPACE } from "@/lib/figures"
+
+interface Props {
+  // Render only these charts, or every chart but these. The home page shows
+  // the Proparse chart under the masthead and the rest in the speed block.
+  only?: string[]
+  skip?: string[]
+  // The level of the chart titles: 3 inside the speed block, 2 where a chart
+  // stands alone as a block.
+  level?: 2 | 3
+}
+
+const { only, skip = [], level = 3 } = Astro.props
+const Title = level === 2 ? "h2" : "h3"
 type Bar = {
   label: string
   bench: string
@@ -30,7 +44,7 @@ type Chart = {
   groups: Group[]
 }
 
-const charts: Chart[] = [
+const allCharts: Chart[] = [
   {
     id: "editor",
     title: "In-editor performance",
@@ -117,14 +131,14 @@ const charts: Chart[] = [
           },
           {
             label: "Lint",
-            bench: "check/file",
-            value: 3.1,
-            display: "3.1 ms",
+            bench: LINT_FILE.bench,
+            value: LINT_FILE.value,
+            display: LINT_FILE.display,
           },
         ],
       },
       {
-        heading: "10,386 files, 4.07 million lines, 16 threads",
+        heading: `${LINT_WORKSPACE.files} files, ${LINT_WORKSPACE.lines} lines, ${LINT_WORKSPACE.threads} threads`,
         unit: "s",
         bars: [
           {
@@ -136,10 +150,10 @@ const charts: Chart[] = [
           },
           {
             label: "Lint every file",
-            bench: "scripts/bench/cli.sh check-ws",
-            value: 6.2,
-            display: "6.2 s",
-            threads: 16,
+            bench: LINT_WORKSPACE.bench,
+            value: LINT_WORKSPACE.value,
+            display: LINT_WORKSPACE.display,
+            threads: LINT_WORKSPACE.threads,
           },
         ],
       },
@@ -260,6 +274,11 @@ const charts: Chart[] = [
   },
 ]
 
+const charts = allCharts.filter(
+  (chart) =>
+    (only === undefined || only.includes(chart.id)) && !skip.includes(chart.id)
+)
+
 // The scale of a group starts at zero and ends a little past its largest
 // figure or the chart's reference line, so neither touches the edge.
 function scaleOf(group: Group, reference?: Chart["reference"]): number {
@@ -304,9 +323,9 @@ const rowGrid = `${columns} md:items-center`
   {
     charts.map((chart) => (
       <figure aria-labelledby={`speed-${chart.id}`}>
-        <h3 id={`speed-${chart.id}`} class="text-heading font-medium">
+        <Title id={`speed-${chart.id}`} class="text-heading font-medium">
           {chart.title}
-        </h3>
+        </Title>
         <p class="mt-2 text-body text-ink-muted">{chart.caption}</p>
         <div class="mt-6 border border-rule-strong">
           {chart.groups.map((group) => {
@@ -416,11 +435,17 @@ const rowGrid = `${columns} md:items-center`
     ))
   }
 
-  <p class="font-chrome text-chrome text-ink-muted uppercase">
-    Measured 2026-11-27 / <a
-      href="https://github.com/oxabl-project/oxabl/commit/9370c9450673352675179d5759a561c1db122808"
-      >oxabl 9370c94</a
-    >, Intel Core i7-11700, 8 cores and 16 threads, 32 GiB RAM, Linux, Rust
-    1.100.0. Every input is synthetic or committed in the oxabl repository.
-  </p>
+  {
+    // The machine line belongs to the speed block, where every chart is.
+    only === undefined && (
+      <p class="font-chrome text-chrome text-ink-muted uppercase">
+        Measured 2026-11-27 /{" "}
+        <a href="https://github.com/oxabl-project/oxabl/commit/9370c9450673352675179d5759a561c1db122808">
+          oxabl 9370c94
+        </a>
+        , Intel Core i7-11700, 8 cores and 16 threads, 32 GiB RAM, Linux, Rust
+        1.100.0. Every input is synthetic or committed in the oxabl repository.
+      </p>
+    )
+  }
 </div>

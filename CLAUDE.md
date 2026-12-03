@@ -58,6 +58,15 @@ index under every URL).
   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set
 - The workflow reads both from the repository's Actions secrets.
 
+## Install redirects
+
+The install commands (`src/lib/install.ts`) fetch `https://oxabl.org/install`
+and `https://oxabl.org/install.ps1`. `public/_redirects` sends each with a 302
+to its script in the oxabl repository, so the scripts have one copy. `pnpm
+seo:check` fails when `dist/_redirects` lacks either rule or holds any other
+rule; `pnpm seo:check --live` checks that oxabl.org answers both with the 302.
+Check a change locally with `pnpm dlx wrangler@4 dev` and `curl -I`.
+
 ## SEO
 
 - `src/lib/seo.ts` holds the site URL, default title and description, and the

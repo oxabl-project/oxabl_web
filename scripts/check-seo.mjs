@@ -332,18 +332,54 @@ if (notFound) {
   check(!/ld\+json/.test(notFound.text), "the 404 page has no JSON-LD")
 }
 
+// The install commands fetch these paths; each redirects to its script in the
+// oxabl repository. No other redirect may exist: a redirect changes what
+// crawlers see without touching the HTML.
+const scripts =
+  "https://raw.githubusercontent.com/oxabl-project/oxabl/master/scripts"
+const installRedirects = new Map([
+  ["/install", `${scripts}/install.sh`],
+  ["/install.ps1", `${scripts}/install.ps1`],
+])
+
 if (live) {
   const unknown = await get(`/no-such-page-${Date.now()}`)
   check(
     unknown?.status === 404,
     "an unknown path answers 404, not the home page"
   )
-} else {
-  // Headers and redirects change what crawlers see without touching the HTML.
-  for (const file of ["_headers", "_redirects"]) {
+  for (const [path, target] of installRedirects) {
+    const res = await get(path)
     check(
-      !existsSync(join(dist, file)),
-      `dist/${file} is absent (this check does not read it)`
+      res?.status === 302 && res.headers.get("location") === target,
+      `${path} redirects (302) to ${target}, got ${res?.status} ${res?.headers.get("location")}`
+    )
+  }
+} else {
+  check(
+    !existsSync(join(dist, "_headers")),
+    "dist/_headers is absent (this check does not read it)"
+  )
+  const rules = existsSync(join(dist, "_redirects"))
+    ? readFileSync(join(dist, "_redirects"), "utf8")
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line && !line.startsWith("#"))
+        .map((line) => line.split(/\s+/))
+    : []
+  const found = new Map(
+    rules.map(([from, to, code]) => [from, `${to} ${code}`])
+  )
+  for (const [path, target] of installRedirects) {
+    check(
+      found.get(path) === `${target} 302`,
+      `dist/_redirects sends ${path} to ${target} with a 302`
+    )
+  }
+  for (const [from] of rules) {
+    check(
+      installRedirects.has(from),
+      `dist/_redirects holds only the install redirects, not ${from}`
     )
   }
   let wrangler = null

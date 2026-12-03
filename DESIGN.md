@@ -41,7 +41,7 @@ Five sizes, and only five. The old site set every heading at `text-3xl sm:text-4
 
 | Token     | Size / line-height           | Face         | Notes                               |
 | --------- | ---------------------------- | ------------ | ----------------------------------- |
-| `display` | 56 / 60, `-0.02em`           | Plex Sans    | 36 / 40 below `md`. One per page.   |
+| `display` | 72 / 72, `-0.03em`           | Plex Sans    | 40 / 48 below `md`. One per page.   |
 | `heading` | 24 / 32                      | Plex Sans    | Block headings.                     |
 | `body`    | 17 / 28                      | Plex Sans    | Prose. Generous measure, ~68ch max. |
 | `chrome`  | 12 / 16, `0.14em`, uppercase | Martian Mono | Labels and readouts.                |
@@ -49,7 +49,9 @@ Five sizes, and only five. The old site set every heading at `text-3xl sm:text-4
 
 Nothing in between. If a size feels needed, the hierarchy is wrong. There are two narrow named exceptions: the social card sets its thesis at `64 / 72` (see _The icon_), and Monaco's inline inlay hints in the playground may render at `12 / 16` in `IBM Plex Mono` (`400`) inside `14 / 24` code lines so inline compiler annotations stay visually subordinate to the source code without breaking line height.
 
-The 24px baseline applies to vertical spacing and layout, not the internal metrics of type. The named role line-heights—60px, 32px, 28px, 16px, and 24px—are deliberate exceptions and must remain as specified.
+The 24px baseline applies to vertical spacing and layout, not the internal metrics of type. The named role line-heights—72px, 32px, 28px, 16px, and 24px—are deliberate exceptions and must remain as specified.
+
+**Amended: `display` is 72 / 72, set tight.** At 56 / 60 the thesis was smaller than the headline of nearly every developer-tool page a reader compares oxabl with, and it read as unsure of itself. The new size is three baseline units, with `-0.03em` tracking because Plex Sans opens up at this size. It is still one line of Plex Sans 500 per page, so law 6 is untouched.
 
 Only two weights are permitted: 400 and 500. Wordmark, structural chrome, body, and code use 400. Display and heading roles use 500. Weight does not create additional roles or sizes.
 
@@ -174,14 +176,15 @@ Under the dark theme, page ground (L 0.17) and screen ground (L 0.13) sit 1.05:1
 
 ## Page structure
 
-Eight blocks. No two share a shape — that is what gives the page rhythm under a single grid law. Density varies per block: uniform `py-24` is what made the old page read as one long section.
+Nine blocks. No two share a shape — that is what gives the page rhythm under a single grid law. Density varies per block: uniform `py-24` is what made the old page read as one long section.
 
 | #   | Block             | Shape                                                                                                                                                                  | Material       |
 | --- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
 | —   | **Announcement**  | One line above the bar, only while there is news; see **The announcement**                                                                                             | paper          |
 | 1   | **Masthead**      | One bordered panel: the thesis cell and the install cell side by side from `lg` up, the full-width completion figure beneath them                                      | paper          |
+| 1a  | **Proparse**      | The Proparse comparison chart of the speed block, alone, with a link down to every benchmark                                                                           | paper          |
 | 2   | **Built for ABL** | Three VS Code figures of what oxabl knows about the database, and a link to the VS Code page                                                                           | paper          |
-| 3   | **Playground**    | Full-width interactive project workbench; see **The playground**                                                                                                       | screen         |
+| 3   | **Playground**    | Interactive project workbench on a `screen` band that runs the full width of the window; see **The playground**                                                        | screen         |
 | 4   | **Vocabulary**    | One enormous keyword count, beneath it the real keyword list as a dense monospace field                                                                                | paper          |
 | 5   | **What it is**    | Centered wordmark-face heading, a full-width lead line, one ruled band of three icons                                                                                  | paper          |
 | 6   | **Speed**         | Ruled bar charts, one per thing a developer measures, each bar a measured figure; see **The speed block**                                                              | paper          |
@@ -195,13 +198,21 @@ The speed block comes before the pipeline: a reader first wants to know whether 
 
 **Long blocks start closed below `md`.** A block that would run several phone screens — the secondary cells of the install block (VS Code, from source, CLI, `oxabl.toml`, CI) and the consumer block — is a native `<details>` (`MobileCollapse.astro`). Closed, it shows its chrome label, a `Show`/`Hide` state word in chrome on the same row, and one `body` sentence saying what is inside, so the closed page still reads as a summary of everything on it. The state word is a word, not a chevron: the pictogram list stays closed. The install command itself never collapses — it is the primary audience's job. From `md` up every such block is always open and its summary is not rendered (`::details-content`); a browser without that pseudo-element keeps the summary as a working toggle at every width rather than hiding content it could not open. Opening and closing is instant, with no height animation.
 
-The thesis sentence is **"The modern ABL toolchain."** It leads the masthead, and the social card repeats it. Under it, one sentence says what oxabl does, and the supported OpenEdge version stands alone in `chrome` (`OpenEdge 12.8+`), so a reader can rule oxabl in or out before reading on.
+The thesis sentence is **"Cutting-edge, fast ABL tooling."** It leads the masthead, and the social card repeats it. Under it, one sentence says what oxabl does, and the supported OpenEdge version stands alone in `chrome` (`OpenEdge 12.8+`), so a reader can rule oxabl in or out before reading on.
+
+Under those, a ruled two-cell readout gives the claim in the thesis a number at once: lint of one program (milliseconds) and of a whole 4-million-line workspace (seconds). Each cell is a figure in `heading` over a `chrome` label. The figures come from `src/lib/figures.ts`, which the speed block reads too, so the two can never disagree. The small figure is first, because a developer judges speed by the file in front of them; the large one shows it holds at the size of their codebase.
+
+**The install commands for the reader's system come first.** The theme script in the layout sets `data-os="windows"` on the root before the first paint when the browser reports Windows, and CSS moves the Windows command above the Linux one. Nothing moves after paint, and without JavaScript the order is Linux, Windows. The commands fetch `oxabl.org/install` and `oxabl.org/install.ps1`, which `public/_redirects` sends to the scripts in the oxabl repository, so the scripts have one copy.
+
+**The Proparse chart sits under the masthead.** It is the one comparison an ABL developer already has a reference for, so it is the first evidence after the thesis. It is the speed block's chart, rendered alone (`SpeedCharts only`), and the speed block skips it, so it appears once.
 
 **The reader is an ABL developer, so the page leads with the editor.** The install cell names the VS Code extension first and the CLI second, because most ABL developers meet oxabl in their editor. Block 2 shows, in real screenshots, what no other ABL tool shows: the index a search uses, the lock a read takes, the tables a routine touches. Crate names and Rust internals belong in the repository and the docs, not on this page.
 
 ### The playground
 
-Block 2 is a full-width `screen`-material project workbench running `oxabl_wasm` inside a dedicated Web Worker over a multi-file virtual Sports2000 project.
+Block 3 is a `screen`-material project workbench running `oxabl_wasm` inside a dedicated Web Worker over a multi-file virtual Sports2000 project.
+
+**Amended: the band is full width.** The section itself is `screen` material from one edge of the window to the other, and the workbench sits inside it on the page grid. Every other block is paper inside the grid, so a long page of ruled paper boxes had no change of material until the footer. The band gives it one, at the one place the reader can touch, which is what law 3 says dark means.
 
 **It loads on a click, never by itself.** The editor and the engine are about 1.7 MB, so the page never downloads them on load, on scroll into view, or by prefetch. Until the click, block 2 is a static `screen` panel with the same chrome bar, one button, `Load demo playground`, and one `code` line that says what the click loads and how much. A visitor who never clicks pays nothing for the playground. `pnpm playground:check` fails if any of these files is requested before the click.
 
@@ -248,6 +259,10 @@ The masthead used to give most of its width to a WebGL hex shader. On a machine 
 ### The pipeline block
 
 One ruled box with five cells, one for each stage of what oxabl does to a program: read, preprocess, parse, analyze, answer. Each cell has a `chrome` sequence number, the stage name and a short bulleted list. The cells sit in a row from `lg` up and stack below it. It replaces a 27-crate diagram that took several screens and that ABL developers had no use for. The stage order is the order the code runs in; the crates that do each stage are listed in the oxabl README.
+
+### The supply-chain cell
+
+The install block ends its left column with a `Supply chain` cell: the licence, where the release binaries are built, the SHA-256 checksum the install script checks, and no telemetry. A developer in an ABL shop has to clear a new tool with IT, and these are the first questions IT asks. Every item must be true of the current release; a fact that stops being true leaves the list in the same change.
 
 ### Copy buttons
 

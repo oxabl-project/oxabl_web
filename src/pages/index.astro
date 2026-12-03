@@ -15,6 +15,7 @@ import { TryOxabl } from "@/components/TryOxabl"
 import keywordCounts from "@/data/keyword-counts.json"
 import keywords from "@/data/keywords.json"
 import Layout from "@/layouts/main.astro"
+import { LINT_FILE, LINT_WORKSPACE } from "@/lib/figures"
 import { INSTALL_SCRIPT_WINDOWS, OPENEDGE_MIN } from "@/lib/install"
 import Shot from "@/components/Shot.astro"
 import completionDark from "@/assets/vscode/completion-dark.png"
@@ -34,18 +35,18 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
   <main>
     <section aria-labelledby="masthead-title" class="px-4 sm:px-6">
       <div
-        class="mx-auto my-12 w-full max-w-7xl border border-rule md:my-[72px]"
+        class="mx-auto my-12 w-full max-w-7xl border border-rule-strong md:my-[72px]"
       >
         <div class="grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <div
-            class="flex flex-col items-start justify-center gap-6 border-b border-rule p-6 sm:p-12 lg:border-r"
+            class="flex flex-col items-start justify-center gap-6 border-b border-rule-strong p-6 sm:p-12 lg:border-r"
           >
             <Logo size="lg" />
             <h1
               id="masthead-title"
-              class="max-w-[16ch] text-display font-medium"
+              class="max-w-[14ch] text-display font-medium"
             >
-              The modern ABL toolchain.
+              Cutting-edge, fast ABL tooling.
             </h1>
             <div class="max-w-[60ch] text-body text-ink-muted">
               <p>
@@ -56,17 +57,39 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
                 OpenEdge {OPENEDGE_MIN}+
               </p>
             </div>
+            <dl
+              class="grid w-full max-w-[36rem] grid-cols-2 border border-rule-strong"
+            >
+              <div
+                class="flex flex-col-reverse justify-end border-r border-rule-strong px-4 py-3"
+              >
+                <dt class="font-chrome text-chrome text-ink-muted uppercase">
+                  Lint {LINT_FILE.lines} lines
+                </dt>
+                <dd class="text-heading font-medium">{LINT_FILE.display}</dd>
+              </div>
+              <div class="flex flex-col-reverse justify-end px-4 py-3">
+                <dt class="font-chrome text-chrome text-ink-muted uppercase">
+                  Lint {LINT_WORKSPACE.lines} lines
+                </dt>
+                <dd class="text-heading font-medium">
+                  {LINT_WORKSPACE.display}
+                </dd>
+              </div>
+            </dl>
           </div>
           <div
-            class="flex min-w-0 flex-col justify-center border-b border-rule p-6 sm:p-12"
+            class="flex min-w-0 flex-col justify-center gap-6 border-b border-rule-strong p-6 sm:p-12"
           >
-            <p class="font-chrome text-chrome text-ink-muted uppercase">
-              VS Code extension
-            </p>
-            <ExtensionLinks class="mt-3" />
-            <InstallCommand class="mt-6" label="CLI / Linux x86_64" />
+            <div>
+              <p class="font-chrome text-chrome text-ink-muted uppercase">
+                VS Code extension
+              </p>
+              <ExtensionLinks class="mt-3" />
+            </div>
+            <InstallCommand label="CLI / Linux x86_64" />
             <InstallCommand
-              class="mt-6"
+              data-install-os="windows"
               label="CLI / Windows x86_64"
               command={INSTALL_SCRIPT_WINDOWS}
             />
@@ -82,6 +105,19 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
             caption="Fig. 1 / Completion after Table, with the outline, ABL Schema, and ABL Documentation in the sidebar"
           />
         </div>
+      </div>
+    </section>
+
+    <section
+      aria-labelledby="speed-proparse"
+      class="border-t border-rule px-4 sm:px-6"
+    >
+      <div class="mx-auto w-full max-w-7xl py-12 md:py-[72px]">
+        <SpeedCharts only={["proparse"]} level={2} />
+        <a
+          class="mt-6 inline-block font-chrome text-chrome text-ink-muted uppercase hover:text-ink"
+          href="#speed">Every benchmark, and the machine it ran on</a
+        >
       </div>
     </section>
 
@@ -132,7 +168,7 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
     <section
       id="playground"
       aria-label="Interactive ABL playground"
-      class="border-t border-rule px-4 sm:px-6"
+      class="screen-material bg-screen px-4 sm:px-6"
     >
       <div class="mx-auto w-full max-w-7xl py-12 md:py-[72px]">
         <TryOxabl client:visible />
@@ -210,7 +246,7 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
         <h2 id="speed-title" class="mb-6 text-heading font-medium">
           Benchmarks
         </h2>
-        <SpeedCharts />
+        <SpeedCharts skip={["proparse"]} />
       </div>
     </section>
 

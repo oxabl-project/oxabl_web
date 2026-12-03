@@ -74,7 +74,7 @@ const card = h(
               color: color.ink,
               maxWidth: 600,
             },
-            "The modern ABL toolchain."
+            "Cutting-edge, fast ABL tooling."
           ),
         ]
       ),

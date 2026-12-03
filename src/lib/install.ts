@@ -1,8 +1,8 @@
-// The README's install commands, shared by the masthead and the install block.
-export const INSTALL_SCRIPT =
-  "curl -fsSL https://raw.githubusercontent.com/oxabl-project/oxabl/master/scripts/install.sh | sh"
-export const INSTALL_SCRIPT_WINDOWS =
-  "irm https://raw.githubusercontent.com/oxabl-project/oxabl/master/scripts/install.ps1 | iex"
+// The install commands, shared by the masthead and the install block. The
+// two paths redirect to the scripts in the oxabl repository (public/_redirects),
+// so the scripts have one copy and the commands stay short.
+export const INSTALL_SCRIPT = "curl -fsSL https://oxabl.org/install | sh"
+export const INSTALL_SCRIPT_WINDOWS = "irm https://oxabl.org/install.ps1 | iex"
 // The oldest OpenEdge release oxabl supports.
 export const OPENEDGE_MIN = "12.8"
 export const CARGO_INSTALL = "cargo install oxabl --locked"

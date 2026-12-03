@@ -138,6 +138,12 @@ const structuredData = {
         if (dark) root.classList.add("dark")
         root.dataset.themeMode = mode
         root.style.colorScheme = dark ? "dark" : "light"
+        // The install commands for the reader's system come first.
+        const platform =
+          (navigator.userAgentData && navigator.userAgentData.platform) ||
+          navigator.platform ||
+          ""
+        if (/win/i.test(platform)) root.dataset.os = "windows"
       })()
     </script>
     <title>{title}</title>

@@ -69,8 +69,8 @@
   --error-screen: oklch(0.7 0.18 25);
   --warn-screen: oklch(0.8 0.12 75);
 
-  --type-display-size: 2.25rem;
-  --type-display-line-height: 2.5rem;
+  --type-display-size: 2.5rem;
+  --type-display-line-height: 3rem;
 }
 
 .dark {
@@ -104,7 +104,7 @@
 
   --text-display: var(--type-display-size);
   --text-display--line-height: var(--type-display-line-height);
-  --text-display--letter-spacing: -0.02em;
+  --text-display--letter-spacing: -0.03em;
   --text-heading: 1.5rem;
   --text-heading--line-height: 2rem;
   --text-body: 1.0625rem;
@@ -145,8 +145,8 @@
 
 @media (min-width: 48rem) {
   :root {
-    --type-display-size: 3.5rem;
-    --type-display-line-height: 3.75rem;
+    --type-display-size: 4.5rem;
+    --type-display-line-height: 4.5rem;
   }
 }
 
@@ -314,4 +314,10 @@
     transition-property: none !important;
     animation: none !important;
   }
+}
+
+/* The install commands for the reader's system come first. The theme script in
+   the layout sets data-os before the first paint, so nothing moves. */
+:root[data-os="windows"] [data-install-os="windows"] {
+  order: -1;
 }
