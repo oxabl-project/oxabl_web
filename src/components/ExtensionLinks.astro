@@ -1,0 +1,33 @@
+---
+// The two marketplaces of the VS Code extension, as rows of one ruled box.
+import { OPEN_VSX, VSCODE_MARKETPLACE } from "@/lib/install"
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+const word =
+  "font-chrome text-chrome text-ink-muted uppercase group-hover:text-ink"
+---
+
+<div class:list={["grid border border-rule-strong", className]}>
+  <a
+    class="group flex items-center justify-between gap-3 border-b border-rule px-6 py-3"
+    href={VSCODE_MARKETPLACE}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <span class="text-body text-ink">VS Code Marketplace</span>
+    <span class={word} aria-hidden="true">Open</span>
+  </a>
+  <a
+    class="group flex items-center justify-between gap-3 px-6 py-3"
+    href={OPEN_VSX}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <span class="text-body text-ink">Open VSX (Cursor)</span>
+    <span class={word} aria-hidden="true">Open</span>
+  </a>
+</div>

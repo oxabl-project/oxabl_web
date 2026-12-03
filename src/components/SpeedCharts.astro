@@ -11,6 +11,8 @@ type Bar = {
   // Shown as a tag beside the label, because a 1-thread and a 16-thread run
   // share one chart and must not be read as the same kind of run.
   threads?: number
+  // Another tool's figure. Its bar stays an outline; oxabl's is filled.
+  rival?: boolean
 }
 
 // A group has its own scale and unit. Groups split one chart only where one
@@ -102,7 +104,7 @@ const charts: Chart[] = [
   },
   {
     id: "format-lint",
-    title: "Format & Lint Speed",
+    title: "Format and lint",
     caption:
       "From the command line, on one program and on a 10,386-file workspace.",
     groups: [
@@ -165,6 +167,7 @@ const charts: Chart[] = [
           },
           {
             label: "Proparse (Consultingwerk 5.1.0)",
+            rival: true,
             bench: "compare.sh --threads 1",
             value: 165.5,
             display: "166 s",
@@ -173,6 +176,7 @@ const charts: Chart[] = [
           },
           {
             label: "Proparse (Riverside 3.11.1)",
+            rival: true,
             bench: "compare.sh --threads 1",
             value: 260.2,
             display: "260 s",
@@ -189,6 +193,7 @@ const charts: Chart[] = [
           },
           {
             label: "Proparse (Riverside 3.11.1)",
+            rival: true,
             bench: "compare.sh --threads 16",
             value: 85.5,
             display: "86 s",
@@ -245,6 +250,7 @@ const charts: Chart[] = [
           },
           {
             label: "Proparse (Consultingwerk 5.1.0)",
+            rival: true,
             bench: "compare.sh --threads 1",
             value: 864,
             display: "864 MB",
@@ -252,6 +258,7 @@ const charts: Chart[] = [
           },
           {
             label: "Proparse (Riverside 3.11.1)",
+            rival: true,
             bench: "compare.sh --threads 1",
             value: 1864,
             display: "1,864 MB",
@@ -266,6 +273,7 @@ const charts: Chart[] = [
           },
           {
             label: "Proparse (Riverside 3.11.1)",
+            rival: true,
             bench: "compare.sh --threads 16",
             value: 8580,
             display: "8,580 MB",
@@ -403,7 +411,12 @@ const rowGrid = `${columns} md:items-center`
                         <div class="flex items-center gap-4">
                           <div class="relative h-6 flex-1">
                             <div
-                              class="absolute inset-y-0 left-0 border border-rule-strong"
+                              class:list={[
+                                "absolute inset-y-0 left-0",
+                                bar.rival
+                                  ? "border border-rule-strong"
+                                  : "bg-mark",
+                              ]}
                               style={`width: ${percent(bar.value, scale)}`}
                             />
                             {reference && (

@@ -1,0 +1,50 @@
+---
+// A chrome word that copies `text` to the clipboard and says so for two
+// seconds. Without JavaScript or a clipboard it stays hidden: the snippet
+// beside it can still be selected by hand.
+interface Props {
+  text: string
+  label?: string
+  class?: string
+}
+
+const { text, label = "snippet", class: className } = Astro.props
+---
+
+<button
+  type="button"
+  class:list={[
+    "copy-button hidden cursor-pointer border-0 bg-transparent p-0 font-chrome text-chrome text-ink-muted uppercase hover:text-ink",
+    className,
+  ]}
+  data-copy={text}
+  aria-label={`Copy ${label}`}
+>
+  <span data-copy-state>Copy</span>
+</button>
+
+<script>
+  const copied = new WeakMap<HTMLElement, number>()
+  function wire(button: HTMLButtonElement) {
+    if (button.dataset.copyWired) return
+    button.dataset.copyWired = "1"
+    button.classList.remove("hidden")
+    button.addEventListener("click", async () => {
+      const state = button.querySelector<HTMLElement>("[data-copy-state]")
+      if (!state) return
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? "")
+        state.textContent = "Copied"
+      } catch {
+        state.textContent = "Select to copy"
+      }
+      window.clearTimeout(copied.get(button))
+      copied.set(
+        button,
+        window.setTimeout(() => (state.textContent = "Copy"), 2000)
+      )
+    })
+  }
+  if (navigator.clipboard)
+    document.querySelectorAll<HTMLButtonElement>(".copy-button").forEach(wire)
+</script>

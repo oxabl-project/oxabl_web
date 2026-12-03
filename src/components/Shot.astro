@@ -4,6 +4,10 @@
 // paper theme; the page shows the one that matches the site theme. Both are
 // lazy, and a lazy image under `display: none` is never fetched, so a reader
 // downloads one set.
+//
+// A press on the figure opens it in a dialog at one CSS pixel for each pixel
+// of the VS Code window, so a phone reader can pan across it. The dialog's
+// images are lazy too and are fetched only when it opens.
 import type { ImageMetadata } from "astro"
 import { Picture } from "astro:assets"
 
@@ -14,17 +18,35 @@ interface Props {
   caption: string
   // The rendered width of the figure, for the `sizes` attribute.
   sizes: string
+  loading?: "lazy" | "eager"
   class?: string
 }
 
-const { light, dark, alt, caption, sizes, class: className } = Astro.props
+const {
+  light,
+  dark,
+  alt,
+  caption,
+  sizes,
+  loading = "lazy",
+  class: className,
+} = Astro.props
 const widths = [480, 720, 960, 1440, 1920, 2400].filter(
   (width) => width <= light.width
 )
+// The shots are taken at a scale of 2.
+const full = Math.round(light.width / 2)
+const id = `shot-${light.src.replace(/^.*\//, "").replace(/[^a-z0-9]+/gi, "-")}`
 ---
 
 <figure class:list={["min-w-0", className]}>
-  <div class="border border-rule-strong">
+  <button
+    type="button"
+    class="block w-full cursor-zoom-in border border-rule-strong"
+    aria-label={`Enlarge: ${caption}`}
+    aria-haspopup="dialog"
+    data-shot-open={id}
+  >
     <Picture
       src={light}
       alt={alt}
@@ -32,7 +54,7 @@ const widths = [480, 720, 960, 1440, 1920, 2400].filter(
       widths={widths}
       formats={["avif"]}
       fallbackFormat="webp"
-      loading="lazy"
+      loading={loading}
       decoding="async"
       class="block h-auto w-full"
       pictureAttributes={{ class: "dark:hidden" }}
@@ -44,13 +66,79 @@ const widths = [480, 720, 960, 1440, 1920, 2400].filter(
       widths={widths}
       formats={["avif"]}
       fallbackFormat="webp"
-      loading="lazy"
+      loading={loading}
       decoding="async"
       class="block h-auto w-full"
       pictureAttributes={{ class: "hidden dark:block" }}
     />
-  </div>
+  </button>
   <figcaption class="mt-3 font-chrome text-chrome text-ink-muted uppercase">
     {caption}
   </figcaption>
+  <dialog
+    id={id}
+    aria-label={caption}
+    class="fixed inset-0 h-full max-h-none w-full max-w-none overflow-auto bg-paper text-ink backdrop:bg-ink/25"
+    data-shot-dialog
+  >
+    <div
+      class="sticky top-0 left-0 z-10 flex min-h-[72px] items-center justify-between gap-6 border-b border-rule-strong bg-paper px-4 sm:px-6"
+    >
+      <p class="font-chrome text-chrome text-ink-muted uppercase">{caption}</p>
+      <button
+        type="button"
+        class="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center border border-rule-strong bg-transparent px-4 font-chrome text-chrome text-ink-muted uppercase hover:text-ink"
+        data-shot-close
+      >
+        close
+      </button>
+    </div>
+    <div class="p-4 sm:p-6">
+      <div class="w-max border border-rule-strong">
+        <Picture
+          src={light}
+          alt={alt}
+          sizes={`${full}px`}
+          widths={[light.width]}
+          formats={["avif"]}
+          fallbackFormat="webp"
+          loading="lazy"
+          decoding="async"
+          class="block h-auto max-w-none"
+          style={`width: ${full}px`}
+          pictureAttributes={{ class: "dark:hidden" }}
+        />
+        <Picture
+          src={dark}
+          alt={alt}
+          sizes={`${full}px`}
+          widths={[dark.width]}
+          formats={["avif"]}
+          fallbackFormat="webp"
+          loading="lazy"
+          decoding="async"
+          class="block h-auto max-w-none"
+          style={`width: ${full}px`}
+          pictureAttributes={{ class: "hidden dark:block" }}
+        />
+      </div>
+    </div>
+  </dialog>
 </figure>
+
+<script>
+  document.addEventListener("click", (event) => {
+    const target = event.target as Element | null
+    const open = target?.closest<HTMLElement>("[data-shot-open]")
+    if (open) {
+      const dialog = document.getElementById(open.dataset.shotOpen ?? "")
+      if (dialog instanceof HTMLDialogElement) dialog.showModal()
+      return
+    }
+    const dialog = target?.closest<HTMLDialogElement>("[data-shot-dialog]")
+    // A press on the close word, or on the dialog's own ground beside the
+    // image, closes it.
+    if (dialog && (target?.closest("[data-shot-close]") || target === dialog))
+      dialog.close()
+  })
+</script>

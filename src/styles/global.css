@@ -24,14 +24,12 @@
 @source "../components/MobileMenu.astro";
 @source "../components/Navbar.astro";
 @source "../components/Announcement.astro";
-@source "../components/HexHero.tsx";
 @source "../components/InstallCommand.astro";
 @source "../components/InstallGrid.astro";
 @source "../components/MobileCollapse.astro";
 @source "../components/TryOxabl.tsx";
 @source "../components/Playground.tsx";
 @source "../components/PipelineDiagram.astro";
-@source "../components/PipelineNode.astro";
 @source "../components/RunIt.tsx";
 @source "../components/SpeedCharts.astro";
 @source "../components/Surfaces.astro";
@@ -39,6 +37,8 @@
 @source "../components/Shot.astro";
 @source "../components/FeatureList.astro";
 @source "../components/Footer.astro";
+@source "../components/CopyButton.astro";
+@source "../components/ExtensionLinks.astro";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -72,6 +72,8 @@
 
   /* Signal on paper */
   --ok: oklch(0.62 0.14 150);
+  /* The icon's own green (public/favicon.svg): oxabl's bars in the speed block. */
+  --mark: #3f9142;
   --error: oklch(0.55 0.2 25);
   --warn: oklch(0.62 0.13 75);
 
@@ -146,6 +148,7 @@
   --color-syn-comment-print: var(--syn-comment-print);
   --color-syn-ident-print: var(--syn-ident-print);
   --color-ok: var(--ok);
+  --color-mark: var(--mark);
   --color-error: var(--error);
   --color-warn: var(--warn);
   --color-ok-screen: var(--ok-screen);
@@ -249,305 +252,8 @@
   border-radius: 0;
 }
 
-/* Static fallback for the framed shader screen. */
-.hero-grid {
-  background-color: var(--screen);
-  background-image:
-    linear-gradient(to right, var(--screen-rule) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--screen-rule) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-:root[data-hex-active] .hero-grid {
-  opacity: 0;
-}
-
 .vocabulary-field {
   mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
-}
-
-.pipeline-canvas {
-  min-width: 1200px;
-  color: var(--ink);
-}
-
-.pipeline-group-heading,
-.pipeline-analysis-out,
-.pipeline-sequence,
-.pipeline-node__name {
-  font-family: "Martian Mono Chrome", monospace;
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.pipeline-group-heading,
-.pipeline-analysis-out,
-.pipeline-sequence {
-  color: var(--ink-muted);
-}
-
-.pipeline-group-heading {
-  display: flex;
-  min-height: 72px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 24px;
-}
-
-.pipeline-group-heading--ruled {
-  margin-top: 48px;
-  border-top: 1px solid var(--ink);
-}
-
-.pipeline-spine-heading {
-  display: grid;
-  grid-template-columns: 18% 64% 18%;
-  justify-content: initial;
-}
-
-.pipeline-spine-heading > :first-child {
-  grid-column: 1;
-}
-
-.pipeline-spine-heading > :last-child {
-  grid-column: 2;
-}
-
-.pipeline-spine-row,
-.pipeline-analysis-out {
-  display: grid;
-  grid-template-columns: 18% 64% 18%;
-  align-items: stretch;
-}
-
-.pipeline-spine-row > .pipeline-node {
-  grid-column: 2;
-}
-
-/* A step of several crates at the same point in the pass: two columns of
-   nodes under one chrome caption, inside the spine's middle column. */
-.pipeline-spine-set {
-  display: grid;
-  grid-column: 2;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-}
-
-.pipeline-spine-set__heading {
-  grid-column: 1 / -1;
-  color: var(--ink-muted);
-  font-family: "Martian Mono Chrome", monospace;
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.pipeline-build-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-}
-
-.pipeline-build-row > .pipeline-node {
-  margin-inline: 12px;
-}
-
-.pipeline-sequence {
-  grid-column: 1;
-  align-self: center;
-  padding-right: 48px;
-  text-align: right;
-}
-
-.pipeline-spine-connector {
-  display: block;
-  width: 64%;
-  height: 24px;
-  margin-left: 18%;
-}
-
-.pipeline-analysis-out {
-  min-height: 48px;
-  align-items: center;
-}
-
-.pipeline-analysis-out span {
-  grid-column: 2;
-  text-align: right;
-}
-
-.pipeline-surface-row,
-.pipeline-shared-row {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  align-items: stretch;
-}
-
-.pipeline-surface-row > .pipeline-node {
-  grid-column: span 2;
-  margin-inline: 12px;
-}
-
-.pipeline-surface-connectors {
-  display: block;
-  width: 100%;
-  height: 72px;
-}
-
-.pipeline-shared-row {
-  position: relative;
-}
-
-.pipeline-shared-row > .pipeline-node {
-  margin-inline: 12px;
-}
-
-.pipeline-shared-row > .pipeline-node:nth-of-type(1) {
-  grid-column: 1 / span 2;
-}
-
-.pipeline-shared-row > .pipeline-node:nth-of-type(2) {
-  grid-column: 3 / span 4;
-}
-
-.pipeline-shared-row > .pipeline-node:nth-of-type(3) {
-  grid-column: 7 / span 2;
-}
-
-.pipeline-formatter-connector {
-  position: absolute;
-  top: calc(50% - 8px);
-  left: calc(25% - 12px);
-  width: 24px;
-  height: 16px;
-}
-
-.pipeline-foundation-row {
-  display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  align-items: stretch;
-  padding-bottom: 24px;
-}
-
-.pipeline-foundation-row > .pipeline-node {
-  grid-column: span 2;
-  margin-inline: 12px;
-}
-
-.pipeline-node {
-  min-width: 0;
-  padding: 24px;
-  border: 1px solid currentColor;
-}
-
-.pipeline-node__name {
-  display: block;
-  overflow-wrap: anywhere;
-}
-
-.pipeline-node__link {
-  text-decoration: underline;
-  text-decoration-color: var(--rule-strong);
-  text-underline-offset: 4px;
-}
-
-.pipeline-node__caption {
-  margin-top: 24px;
-  font-family: "IBM Plex Sans Variable", sans-serif;
-  font-size: 17px;
-  line-height: 28px;
-}
-
-.pipeline-connector line,
-.pipeline-connector path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.pipeline-connector polygon {
-  fill: var(--ink);
-}
-
-/* The stacked rendering of the crate graph. It is a sibling subtree of the
-   canvas above, not a restyling of it, and it only ever renders below `md`
-   because `md:hidden` on its wrapper is what scopes it — so none of these
-   rules carries a media query and none of them touches a `.pipeline-canvas`
-   descendant. The branching the canvas draws with SVG is deliberately absent
-   here; the `01`–`10` sequence numbers and a 24px connector rule carry the
-   order instead. */
-.pipeline-mobile {
-  color: var(--ink);
-}
-
-.pipeline-mobile-heading,
-.pipeline-mobile-sequence,
-.pipeline-mobile-out {
-  color: var(--ink-muted);
-  font-family: "Martian Mono Chrome", monospace;
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.pipeline-mobile-heading {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding: 24px;
-}
-
-/* The group's summary already ends on a 24px pad. */
-.mobile-collapse .pipeline-mobile-heading {
-  padding-top: 0;
-}
-
-.pipeline-mobile-stack {
-  display: flex;
-  flex-direction: column;
-  padding: 0 24px;
-}
-
-.pipeline-mobile-step {
-  display: flex;
-  flex-direction: column;
-}
-
-/* 16px of line plus 8px of lead: one baseline unit above the box it numbers. */
-.pipeline-mobile-sequence {
-  display: block;
-  padding-bottom: 8px;
-}
-
-.pipeline-mobile-connector {
-  width: 1px;
-  height: 24px;
-  margin: 0 auto;
-  background: currentColor;
-}
-
-.pipeline-mobile-out {
-  padding: 24px;
-  text-align: right;
-}
-
-.pipeline-mobile-set {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.pipeline-mobile-group {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding: 0 24px 24px;
 }
 
 /* MobileCollapse: closed by default below `md`, always open from `md` up.

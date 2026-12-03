@@ -16,16 +16,12 @@ const { class: className = "" } = Astro.props
 // the rules themselves, so there is nothing to carry over.
 const links = [
   { href: "https://docs.oxabl.org", label: "docs", external: false },
-  { href: "/vscode/", label: "vscode", external: false },
+  { href: "/#run", label: "install", external: false },
+  { href: "/vscode/", label: "VS Code", external: false },
   { href: "/#playground", label: "playground", external: false },
   {
     href: "https://github.com/oxabl-project/oxabl",
     label: "github",
-    external: true,
-  },
-  {
-    href: "https://crates.io/crates/oxabl",
-    label: "crates",
     external: true,
   },
 ]

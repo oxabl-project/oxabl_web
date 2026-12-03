@@ -2,6 +2,8 @@
 import Logo from "@/components/Logo.astro"
 import Navbar from "@/components/Navbar.astro"
 import MobileCollapse from "@/components/MobileCollapse.astro"
+import CopyButton from "@/components/CopyButton.astro"
+import ExtensionLinks from "@/components/ExtensionLinks.astro"
 import FeatureList from "@/components/FeatureList.astro"
 import Shot from "@/components/Shot.astro"
 import Footer from "@/components/Footer.astro"
@@ -25,6 +27,9 @@ import schemaDark from "@/assets/vscode/schema-dark.png"
 import debugLight from "@/assets/vscode/debug-light.png"
 import debugDark from "@/assets/vscode/debug-dark.png"
 
+// A feature, or a feature and the few words that say what it is.
+type Feature = string | [string, string]
+
 const code = "font-code text-code text-ink"
 const link =
   "text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink"
@@ -39,12 +44,12 @@ const pair =
 const full = "(min-width: 80rem) 1280px, calc(100vw - 3rem)"
 const wide = "(min-width: 80rem) 746px, (min-width: 48rem) 58vw, 100vw"
 
-const schema = [
-  "Tables, fields, indexes and sequences from your database",
+const schema: Feature[] = [
+  "Tables, fields, indexes and sequences from your schema",
   "ABL Schema view for detailed in-editor review of schema",
 ]
 
-const dbHints = [
+const dbHints: Feature[] = [
   "The index each search uses",
   "`WHOLE-INDEX` searches",
   "The lock a read takes by default",
@@ -52,28 +57,28 @@ const dbHints = [
   "Tables each routine reads and writes",
 ]
 
-const completion = [
+const completion: Feature[] = [
   "Statements valid at the cursor",
   "Tables, buffers and temp-tables",
   "Fields",
   "Variables and parameters",
   "Procedures, functions and methods, with parameter placeholders",
   "Class members, inherited ones included",
-  "Handle attributes and methods",
+  ["Handle attributes and methods", "after `SESSION:` or a `HANDLE`"],
   "Classes, interfaces and enums, with the `USING` added",
   "Programs and include files",
   "Preprocessor names",
 ]
 
-const hover = [
-  "Signatures",
+const hover: Feature[] = [
+  ["Signatures", "of procedures, functions and methods"],
   "Tables read, written and locked",
   "Field type, format, label and indexes",
   "Signature help",
   "Parameter-name hints",
 ]
 
-const diagnostics = [
+const diagnostics: Feature[] = [
   "oxabl lint findings",
   "Semantic errors",
   "OpenEdge compiler messages",
@@ -81,15 +86,15 @@ const diagnostics = [
   "Check Syntax on unsaved text",
 ]
 
-const sourceActions = [
+const sourceActions: Feature[] = [
   "Fix keyword case",
   "Expand abbreviations",
   "Organize `USING`s",
-  "Strip AppBuilder markup",
-  "Run on save",
+  ["Strip AppBuilder markup", "the `&ANALYZE` lines and their markers"],
+  ["Run on save", "any of these, as you choose"],
 ]
 
-const format = [
+const format: Feature[] = [
   "Format Document",
   "Format Selection",
   "Format on save",
@@ -106,28 +111,28 @@ const navigation = [
   ["Ctrl+Shift+O", "Outline"],
 ]
 
-const navigationMore = [
+const navigationMore: Feature[] = [
   "Type hierarchy",
   "Go to Super Method",
   "Links to include files and programs",
   "Highlight uses",
-  "Include file context",
+  ["Include file context", "check an include inside the program you pick"],
   "Inactive `&IF` branches dimmed",
-  "Expanded compile unit",
+  ["Expanded compile unit", "the source as the compiler reads it"],
 ]
 
-const debug = [
+const debug: Feature[] = [
   "Breakpoints in programs, include files and classes",
   "Conditions, hit counts and logpoints",
   "Locals, parameters, buffers, temp-tables and objects",
-  "Set Value",
+  ["Set Value", "change a variable while stopped"],
   "Debug Console",
   "PASOE agents",
   "AVMs in containers",
   "Attach to a running AVM",
 ]
 
-const openedgeTools = [
+const openedgeTools: Feature[] = [
   "Run Program",
   "Data Dictionary",
   "Procedure Editor",
@@ -135,23 +140,26 @@ const openedgeTools = [
   "AppBuilder (Windows)",
 ]
 
-const docs = [
+const docs: Feature[] = [
   "`Shift+F1` on keywords, functions, system handles and built-in classes",
   "Your project's OpenEdge version",
   "Search",
   "Offline once opened",
 ]
 
-const build = [
+const build: Feature[] = [
   "Builds on open and on save",
   "Compiles only what a change reaches",
-  "Local and shared compile cache",
+  ["Local and shared compile cache", "a compile made once is reused"],
   "Build progress in the status bar",
   "Compiler listing and debug listing",
   "XREF, as text or XML",
   "Preprocessed source",
-  "One language server per workspace folder",
-  "Workspace trust",
+  [
+    "One language server per workspace folder",
+    "each with its own include paths and schema",
+  ],
+  ["Workspace trust", "nothing builds or runs in an untrusted folder"],
 ]
 
 const agentTools = [
@@ -212,30 +220,7 @@ const mcpConfig = `{
             class="flex flex-col justify-center border-b border-rule p-6 sm:p-12"
           >
             <p class={label}>Install for Windows or Linux x86_64</p>
-            <div class="mt-6 grid border border-rule-strong">
-              <a
-                class="group flex items-center justify-between gap-3 border-b border-rule px-6 py-3"
-                href={VSCODE_MARKETPLACE}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span class="text-body text-ink">VS Code Marketplace</span>
-                <span class={`${label} group-hover:text-ink`} aria-hidden="true"
-                  >Open</span
-                >
-              </a>
-              <a
-                class="group flex items-center justify-between gap-3 px-6 py-3"
-                href={OPEN_VSX}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span class="text-body text-ink">Open VSX (Cursor)</span>
-                <span class={`${label} group-hover:text-ink`} aria-hidden="true"
-                  >Open</span
-                >
-              </a>
-            </div>
+            <ExtensionLinks class="mt-6" />
           </div>
         </div>
         <div class="p-6 sm:p-12">
@@ -348,7 +333,7 @@ const mcpConfig = `{
               }
             </dl>
           </div>
-          <FeatureList label="Also" items={navigationMore} columns={2} />
+          <FeatureList label="Also" items={navigationMore} columns={1} />
         </div>
       </div>
     </section>
@@ -446,7 +431,10 @@ const mcpConfig = `{
               </tbody>
             </table>
             <div class="p-6">
-              <h3 class={label}>MCP server</h3>
+              <div class="flex items-baseline justify-between gap-6">
+                <h3 class={label}>MCP server</h3>
+                <CopyButton text={mcpConfig} label="the MCP configuration" />
+              </div>
               <pre
                 class={`mt-3 overflow-x-auto ${code}`}><code>{mcpConfig}</code></pre>
               <h3 class={`mt-6 ${label}`}>Agent skill</h3>

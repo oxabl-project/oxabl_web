@@ -1,31 +1,41 @@
 ---
+import CopyButton from "@/components/CopyButton.astro"
 import { INSTALL_SCRIPT } from "@/lib/install"
 
+// One install command under a chrome label, with a copy button on the
+// label's row.
 interface Props {
+  label: string
+  command?: string
   class?: string
 }
 
-const { class: className } = Astro.props
+const { label, command = INSTALL_SCRIPT, class: className } = Astro.props
 // Narrow columns break the URL after a slash, not mid-word or at a hyphen.
-const parts = INSTALL_SCRIPT.split("/")
+const parts = command.split("/")
 ---
 
-<code
-  class:list={["block font-code text-code wrap-anywhere text-ink", className]}
-  >{
-    parts.map((part, index) => (
-      <>
-        {part.includes(" ") ? (
-          part
-        ) : (
-          <span class="whitespace-nowrap">{part}</span>
-        )}
-        {index < parts.length - 1 && (
-          <>
-            /<wbr />
-          </>
-        )}
-      </>
-    ))
-  }</code
->
+<div class:list={["min-w-0", className]}>
+  <div class="flex items-baseline justify-between gap-6">
+    <p class="font-chrome text-chrome text-ink-muted uppercase">{label}</p>
+    <CopyButton text={command} label={`the ${label} command`} />
+  </div>
+  <code class="mt-3 block font-code text-code wrap-anywhere text-ink"
+    >{
+      parts.map((part, index) => (
+        <>
+          {part.includes(" ") ? (
+            part
+          ) : (
+            <span class="whitespace-nowrap">{part}</span>
+          )}
+          {index < parts.length - 1 && (
+            <>
+              /<wbr />
+            </>
+          )}
+        </>
+      ))
+    }</code
+  >
+</div>

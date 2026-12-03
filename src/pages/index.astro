@@ -1,6 +1,6 @@
 ---
+import ExtensionLinks from "@/components/ExtensionLinks.astro"
 import Footer from "@/components/Footer.astro"
-import { HexHero } from "@/components/HexHero"
 import InstallCommand from "@/components/InstallCommand.astro"
 import InstallGrid from "@/components/InstallGrid.astro"
 import Logo from "@/components/Logo.astro"
@@ -15,6 +15,16 @@ import { TryOxabl } from "@/components/TryOxabl"
 import keywordCounts from "@/data/keyword-counts.json"
 import keywords from "@/data/keywords.json"
 import Layout from "@/layouts/main.astro"
+import { INSTALL_SCRIPT_WINDOWS, OPENEDGE_MIN } from "@/lib/install"
+import Shot from "@/components/Shot.astro"
+import completionDark from "@/assets/vscode/completion-dark.png"
+import completionLight from "@/assets/vscode/completion-light.png"
+import fixDark from "@/assets/vscode/fix-dark.png"
+import fixLight from "@/assets/vscode/fix-light.png"
+import hoverDark from "@/assets/vscode/hover-dark.png"
+import hoverLight from "@/assets/vscode/hover-light.png"
+import inlayDark from "@/assets/vscode/inlay-dark.png"
+import inlayLight from "@/assets/vscode/inlay-light.png"
 ---
 
 <Layout>
@@ -24,45 +34,93 @@ import Layout from "@/layouts/main.astro"
   <main>
     <section aria-labelledby="masthead-title" class="px-4 sm:px-6">
       <div
-        class="mx-auto my-12 flex w-full max-w-7xl flex-col border border-rule md:my-[72px] md:min-h-[min(78vh,760px)]"
+        class="mx-auto my-12 w-full max-w-7xl border border-rule md:my-[72px]"
       >
-        <div class="grid flex-1 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div class="grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <div
-            class="flex flex-col items-start justify-center gap-6 border-rule bg-paper p-6 sm:p-12 md:border-r md:p-6 lg:p-12 xl:p-[72px]"
+            class="flex flex-col items-start justify-center gap-6 border-b border-rule p-6 sm:p-12 lg:border-r"
           >
             <Logo size="lg" />
             <h1
               id="masthead-title"
-              class="max-w-[12ch] text-display font-medium"
+              class="max-w-[16ch] text-display font-medium"
             >
               ABL developers deserve modern toolchains.
             </h1>
             <p class="max-w-[60ch] text-body text-ink-muted">
               oxabl builds, checks and formats the ABL codebases that still run
-              essential businesses, and brings a language server to your editor.
-              Only the build needs an OpenEdge runtime.
+              essential businesses, and brings a language server and a debugger
+              to your editor. For OpenEdge {OPENEDGE_MIN} and later.
             </p>
-
-            <div class="w-full max-w-[36rem] border-t border-rule-strong pt-6">
-              <p class="font-chrome text-chrome text-ink-muted uppercase">
-                Install / Linux x86_64 · Windows via WSL
-              </p>
-              <InstallCommand class="mt-6" />
-            </div>
           </div>
-
           <div
-            class="relative hidden min-h-[360px] overflow-hidden bg-screen md:block md:min-h-[480px]"
+            class="flex min-w-0 flex-col justify-center border-b border-rule p-6 sm:p-12"
           >
-            <div class="hero-grid absolute inset-0" aria-hidden="true"></div>
-            <!-- 48rem, not 768px: this query has to resolve identically to the
-                 md: variant hiding the cell above, and Tailwind's md compiles
-                 to a rem breakpoint. With a px literal the two decouple as soon
-                 as the reader's default font size is not 16px, which either
-                 hydrates WebGL into a display:none box or leaves the cell
-                 visible with no shader in it. -->
-            <HexHero client:media="(min-width: 48rem)" />
+            <p class="font-chrome text-chrome text-ink-muted uppercase">
+              VS Code extension
+            </p>
+            <ExtensionLinks class="mt-3" />
+            <InstallCommand class="mt-6" label="CLI / Linux x86_64" />
+            <InstallCommand
+              class="mt-6"
+              label="CLI / Windows x86_64"
+              command={INSTALL_SCRIPT_WINDOWS}
+            />
           </div>
+        </div>
+        <div class="p-6 sm:p-12">
+          <Shot
+            light={completionLight}
+            dark={completionDark}
+            sizes="(min-width: 80rem) 1182px, calc(100vw - 6rem)"
+            loading="eager"
+            alt="VS Code with the oxabl extension: after Order.Ord the completion list offers OrderDate, Ordernum and OrderStatus with the field's type, format, label and index, beside the ABL Schema and ABL Documentation views in the sidebar."
+            caption="Fig. 1 / Completion after Table, with the schema and the docs beside it"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section
+      aria-labelledby="abl-title"
+      class="border-t border-rule px-4 sm:px-6"
+    >
+      <div class="mx-auto w-full max-w-7xl py-12 md:py-[72px]">
+        <div
+          class="flex flex-wrap items-baseline justify-between gap-x-12 gap-y-3"
+        >
+          <h2 id="abl-title" class="text-heading font-medium">
+            It knows your database
+          </h2>
+          <a
+            class="font-chrome text-chrome text-ink-muted uppercase hover:text-ink"
+            href="/vscode/">Every VS Code feature</a
+          >
+        </div>
+        <div class="mt-6 grid gap-12 md:grid-cols-2 md:items-start">
+          <div class="grid gap-12">
+            <Shot
+              light={inlayLight}
+              dark={inlayDark}
+              sizes="(min-width: 80rem) 616px, (min-width: 48rem) 46vw, 100vw"
+              alt="Inlay hints: index CustNum, WHOLE-INDEX after a FOR EACH Customer whose condition is on Phone, and SHARE-LOCK and index CustOrder after a FIND FIRST Order that names no lock. A lens above the procedure says it reads Customer and Order."
+              caption="Fig. 2 / The index each search uses, and the lock it takes"
+            />
+            <Shot
+              light={hoverLight}
+              dark={hoverDark}
+              sizes="(min-width: 80rem) 616px, (min-width: 48rem) 46vw, 100vw"
+              alt="Hover on RUN repriceOpenOrder shows PROCEDURE repriceOpenOrder (INPUT piOrderNum AS INTEGER) and its database effects: OrderLine, read EXCLUSIVE-LOCK, update."
+              caption="Fig. 3 / The tables a routine reads, writes and locks"
+            />
+          </div>
+          <Shot
+            light={fixLight}
+            dark={fixDark}
+            sizes="(min-width: 80rem) 616px, (min-width: 48rem) 46vw, 100vw"
+            alt="The quick fix Add NO-UNDO offered on a variable defined without NO-UNDO. The Problems panel below lists compiler messages from oxabl build next to oxabl findings: a FIND in a loop, a read with no lock phrase, an unused variable."
+            caption="Fig. 4 / Add NO-UNDO, with compiler messages beside the lint"
+          />
         </div>
       </div>
     </section>

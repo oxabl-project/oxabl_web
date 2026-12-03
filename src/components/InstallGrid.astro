@@ -1,104 +1,24 @@
 ---
+import CopyButton from "@/components/CopyButton.astro"
+import ExtensionLinks from "@/components/ExtensionLinks.astro"
 import InstallCommand from "@/components/InstallCommand.astro"
 import MobileCollapse from "@/components/MobileCollapse.astro"
 import {
   CARGO_INSTALL,
   CLI_VERSION,
-  OPEN_VSX,
-  VSCODE_MARKETPLACE,
+  INSTALL_SCRIPT_WINDOWS,
+  OPENEDGE_MIN,
 } from "@/lib/install"
 
-const inlineCode = "font-code text-code whitespace-nowrap text-ink"
----
-
-<div
-  class="grid border border-rule-strong lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
->
-  <div class="min-w-0 border-b border-rule lg:border-r lg:border-b-0">
-    <div class="border-b border-rule p-6 md:px-12">
-      <p class="font-chrome text-chrome text-ink-muted uppercase">
-        Install / Linux x86_64 · Windows via WSL
-      </p>
-      <InstallCommand class="mt-6" />
-      <p class="mt-6 text-body text-ink-muted">
-        Installs the release binary in <code class={inlineCode}
-          >~/.local/bin</code
-        > and keeps it current in the background. <code class={inlineCode}
-          >oxabl self-update</code
-        > updates it now.
-      </p>
-    </div>
-    <MobileCollapse
-      class="border-b border-rule"
-      bodyClass="px-6 pb-6 md:px-12 md:pt-6"
-      label="VS Code"
-      summary="The editor extension: installs the CLI and builds as you save."
-      desktopLabel
-    >
-      <p class="text-body text-ink-muted">
-        Install it from the <a
-          class="text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink"
-          href={VSCODE_MARKETPLACE}>VS Code Marketplace</a
-        > or <a
-          class="text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink"
-          href={OPEN_VSX}>Open VSX</a
-        >, on Windows or Linux. It brings the CLI, keeps both up to date, and
-        runs <code class={inlineCode}>oxabl build</code> as you save. <a
-          class="text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink"
-          href="/vscode/">What it does</a
-        >.
-      </p>
-    </MobileCollapse>
-    <MobileCollapse
-      bodyClass="px-6 pb-6 md:px-12 md:pt-6"
-      label="Other systems / from source"
-      summary="Build it with cargo where there is no release binary."
-      desktopLabel
-    >
-      <code
-        class="block overflow-x-auto font-code text-code whitespace-nowrap text-ink"
-        >{CARGO_INSTALL}</code
-      >
-      <p class="mt-6 text-body text-ink-muted">
-        This build does not update itself. Add <code class={inlineCode}
-          >--features remote-cache</code
-        > for the shared build cache.
-      </p>
-    </MobileCollapse>
-  </div>
-
-  <div class="grid min-w-0 sm:grid-cols-2">
-    <MobileCollapse
-      class="min-w-0 border-b border-rule sm:border-r"
-      bodyClass="px-6 pb-6 md:pt-6"
-      label="CLI / daily use"
-      summary="Check, format, explain, build, schema and the language server."
-      desktopLabel
-    >
-      <pre
-        class="overflow-x-auto font-code text-code text-ink"><code>{`oxabl check .
+const daily = `oxabl check .
 oxabl format src
 oxabl explain src/post.p
 oxabl build --plan
 oxabl build
 oxabl schema > oxabl.schema.json
-oxabl lsp`}</code></pre>
-      <p class="mt-6 font-chrome text-chrome text-ink-muted uppercase">
-        oxabl build needs OpenEdge workers
-      </p>
-      <p class="mt-3 font-chrome text-chrome text-ink-muted uppercase">
-        oxabl lsp requires a unix socket
-      </p>
-    </MobileCollapse>
-    <MobileCollapse
-      class="min-w-0 border-b border-rule"
-      bodyClass="px-6 pb-6 md:pt-6"
-      label="oxabl.toml / project root"
-      summary="Include paths, schema, strict lint groups and build workers."
-      desktopLabel
-    >
-      <pre
-        class="overflow-x-auto font-code text-code text-ink"><code>{`[workspace]
+oxabl lsp`
+
+const toml = `[workspace]
 name = "my-app"
 
 [workspace.sources]
@@ -117,7 +37,103 @@ rcode = "beside-source"
 
 [build.workers]
 command = ["_progres", "-b", "-q",
-  "-pf", "build.pf", "-p", "{program}"]`}</code></pre>
+  "-pf", "build.pf", "-p", "{program}"]`
+
+const ci = `- name: Install oxabl
+  run: |
+    base=https://github.com/oxabl-project/oxabl/releases/download/oxabl-v${CLI_VERSION}
+    curl -fsSL -O "$base/oxabl-x86_64-unknown-linux-musl"
+    curl -fsSL -O "$base/oxabl-x86_64-unknown-linux-musl.sha256"
+    sha256sum -c oxabl-x86_64-unknown-linux-musl.sha256
+    install -m 0755 oxabl-x86_64-unknown-linux-musl /usr/local/bin/oxabl
+- name: Check ABL
+  run: oxabl check .`
+
+const inlineCode = "font-code text-code whitespace-nowrap text-ink"
+---
+
+<div
+  class="grid border border-rule-strong lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+>
+  <div class="min-w-0 border-b border-rule lg:border-r lg:border-b-0">
+    <div class="border-b border-rule p-6 md:px-12">
+      <p class="font-chrome text-chrome text-ink-muted uppercase">
+        VS Code extension / Windows or Linux x86_64
+      </p>
+      <ExtensionLinks class="mt-3" />
+      <p class="mt-3 text-body text-ink-muted">
+        It brings the CLI and runs <code class={inlineCode}>oxabl build</code> as
+        you save. <a
+          class="text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink"
+          href="/vscode/">What it does</a
+        >.
+      </p>
+    </div>
+    <div class="border-b border-rule p-6 md:px-12">
+      <InstallCommand label="CLI / Linux x86_64" />
+      <InstallCommand
+        class="mt-6"
+        label="CLI / Windows x86_64"
+        command={INSTALL_SCRIPT_WINDOWS}
+      />
+      <p class="mt-6 text-body text-ink-muted">
+        Installs the release binary in <code class={inlineCode}
+          >~/.local/bin</code
+        >, or <code class={inlineCode}>%LOCALAPPDATA%\oxabl\bin</code> on Windows,
+        and keeps it current. <code class={inlineCode}>oxabl self-update</code> updates
+        it now.
+      </p>
+    </div>
+    <MobileCollapse
+      bodyClass="px-6 pb-6 md:px-12 md:pt-6"
+      label="Other systems / from source"
+      summary="Build it with cargo where there is no release binary."
+      desktopLabel
+    >
+      <div class="flex items-baseline justify-between gap-6">
+        <code
+          class="block min-w-0 overflow-x-auto font-code text-code whitespace-nowrap text-ink"
+          >{CARGO_INSTALL}</code
+        >
+        <CopyButton text={CARGO_INSTALL} label="the cargo command" />
+      </div>
+      <p class="mt-6 text-body text-ink-muted">
+        This build does not update itself. Add <code class={inlineCode}
+          >--features remote-cache</code
+        > for the shared build cache.
+      </p>
+    </MobileCollapse>
+  </div>
+
+  <div class="grid min-w-0 sm:grid-cols-2">
+    <MobileCollapse
+      class="min-w-0 border-b border-rule sm:border-r"
+      bodyClass="px-6 pb-6 md:pt-6"
+      label="CLI / daily use"
+      summary="Check, format, explain, build, schema and the language server."
+      desktopLabel
+    >
+      <div class="flex justify-end">
+        <CopyButton text={daily} label="the daily commands" />
+      </div>
+      <pre
+        class="overflow-x-auto font-code text-code text-ink"><code>{daily}</code></pre>
+      <p class="mt-6 font-chrome text-chrome text-ink-muted uppercase">
+        oxabl build needs OpenEdge {OPENEDGE_MIN} or later
+      </p>
+    </MobileCollapse>
+    <MobileCollapse
+      class="min-w-0 border-b border-rule"
+      bodyClass="px-6 pb-6 md:pt-6"
+      label="oxabl.toml / project root"
+      summary="Include paths, schema, strict lint groups and build workers."
+      desktopLabel
+    >
+      <div class="flex justify-end">
+        <CopyButton text={toml} label="the oxabl.toml" />
+      </div>
+      <pre
+        class="overflow-x-auto font-code text-code text-ink"><code>{toml}</code></pre>
     </MobileCollapse>
     <MobileCollapse
       class="min-w-0 sm:col-span-2"
@@ -126,16 +142,11 @@ command = ["_progres", "-b", "-q",
       summary="Install the pinned release, verify its checksum, run oxabl check."
       desktopLabel
     >
+      <div class="flex justify-end">
+        <CopyButton text={ci} label="the CI steps" />
+      </div>
       <pre
-        class="overflow-x-auto font-code text-code text-ink"><code>{`- name: Install oxabl
-  run: |
-    base=https://github.com/oxabl-project/oxabl/releases/download/oxabl-v${CLI_VERSION}
-    curl -fsSL -O "$base/oxabl-x86_64-unknown-linux-musl"
-    curl -fsSL -O "$base/oxabl-x86_64-unknown-linux-musl.sha256"
-    sha256sum -c oxabl-x86_64-unknown-linux-musl.sha256
-    install -m 0755 oxabl-x86_64-unknown-linux-musl /usr/local/bin/oxabl
-- name: Check ABL
-  run: oxabl check .`}</code></pre>
+        class="overflow-x-auto font-code text-code text-ink"><code>{ci}</code></pre>
     </MobileCollapse>
   </div>
 </div>
