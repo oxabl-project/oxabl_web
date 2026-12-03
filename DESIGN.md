@@ -222,7 +222,7 @@ One bordered box, split by a 1px vertical rule. Left: a single `oxabl check --js
 
 Every tab's output is a real transcript that was actually run. Crossfade opacity only, ~120ms, on the right panel alone — no slide, no scale, no height animation (which would reflow and break the baseline). Under `prefers-reduced-motion`, swap instantly with no transition.
 
-The `agent` tab is how AI capability appears on this site: fourth in a list of ordinary tools, as a demonstration rather than a claim. There is no AI section, and nothing above the fold mentions agents.
+The `agent` tab is how AI capability appears on the home page: fourth in a list of ordinary tools, as a demonstration rather than a claim. The home page has no AI section, and nothing above its fold mentions agents. The VS Code page has one agents block, low on the page, for the reason given under **The VS Code page**.
 
 ### The speed block
 
@@ -254,6 +254,35 @@ So the mobile page carries the primary audience's job in full — the thesis, th
 
 This is accepted rather than solved. The shader has never run below 768px, so nothing is lost there that a phone reader ever actually had; and a diagram that must be dragged sideways is not admired either, so the connected canvas was already failing its own job at that width. A law that removes something should say what it gives up, and this is what these ones give up.
 
+## The VS Code page
+
+`/vscode/` is the page for the VS Code extension. Its reader is the primary audience at the moment of choosing an editor: _"does this do what my current ABL extension does, and what does it do that mine does not?"_ It answers with real screenshots, one feature at a time, and every block ends in something the reader can check.
+
+| # | Block | Shape |
+| --- | --- | --- |
+| 1 | **Masthead** | One bordered panel: the heading cell and the install cell side by side from `lg` up, the full-width completion figure beneath them |
+| 2 | **Schema** | A full-width figure, then a figure and a caption-length paragraph side by side |
+| 3 | **Completion** | Prose beside a small figure, then a ruled grid of the places completion looks |
+| 4 | **Fix** | A full-width figure, then a three-cell ruled band |
+| 5 | **Navigate** | A full-width figure, a two-column list of keys and commands, a three-cell ruled band |
+| 6 | **Debug** | A full-width figure, then a three-cell ruled band |
+| 7 | **Docs** | Prose beside a large figure |
+| 8 | **Build** | Prose, then a 2×2 ruled grid |
+| 9 | **Agents** | A ruled table of the language model tools beside the MCP cell |
+| 10 | **Install** | A three-cell ruled band and one closing paragraph |
+
+The install links in the masthead are rows of a bordered box: a body-type name and a chrome `Open` word, `ink-muted` until hovered. They are links, not buttons, so law 2 has nothing to forbid.
+
+**A screenshot is a printed figure.** It sits in a 1px `--rule-strong` box with a chrome caption beneath it (`Fig. N / …`), on paper. It is a picture of the editor, not the editor, so law 3 makes it paper: nothing in it can be touched. Every shot is taken twice, in the **oxabl paper** VS Code theme, light and dark, which `scripts/vscode-shots/gen-theme.mjs` generates from the paper, print-syntax and signal tokens of this document. The page shows the one that matches the site theme (both are lazy, and the hidden one is never fetched). So every colour in a figure is a token of this document: the four syntax roles, and `--error` and `--warn` where VS Code reports a severity. The crop leaves out the title bar, which carries the VS Code logo in its own blue, and the status bar.
+
+**Only real output, law 5, holds for every figure.** The shots are of a real VS Code with the released extension, on a real project (the Sports2000 sample of the playground, with a few classes added) and, for the build and the debugger, a real OpenEdge 12.8 AVM with a database loaded from that `.df`. The diagnostics, the hover text, the variables and the console output are what that run produced. `scripts/vscode-shots/README.md` says how to take them again.
+
+**VS Code's own icons inside a figure are the figure's content,** as the Monaco suggest icons are in the playground. They are not site chrome, and they spend nothing from the closed pictogram list.
+
+**The agents block.** On this page agents get one block, the ninth, after every feature a person uses. An editor's agent tools are a feature of the extension, and the reader who wants them needs their names and the MCP command. It is a table and a config snippet, not a claim, and nothing above it mentions agents.
+
+**Below `md`** the long lists start closed (`MobileCollapse`): the places completion looks, the navigation commands, and the agent tools. The figures stay: on a phone they are small, but they show the reader what the editor looks like, and the captions carry what the figure says.
+
 ## Naming
 
 `oxabl`, lowercase, everywhere. No underscore, no `ox_abl`, no `Oxidized_ABL` tagline. The repo, the domain, the crates and the binary are all `oxabl`, and what people read should be what they type. "Oxidized X" is now a genre convention and reads as derivative rather than explanatory.
@@ -272,7 +301,9 @@ One artwork ships, tuned for 16px, encoded as both `favicon.svg` and `favicon.ic
 
 ## Navigation
 
-From 640px up, a single 1px-ruled bar: wordmark left, `docs` · `playground` · `github` · `crates` right. Nothing else. A sticky in-page anchor menu on a six-block single-page site is a template reflex.
+From 640px up, a single 1px-ruled bar: wordmark left, `docs` · `vscode` · `playground` · `github` · `crates` right. Nothing else. A sticky in-page anchor menu on a six-block single-page site is a template reflex.
+
+**Amended: `vscode` is the second link.** The site has a second page, `/vscode/` (see **The VS Code page**), and the bar is the only way to reach it from anywhere else on the site. `playground` points at `/#playground`, so it works from both pages. The bar and the menu panel carry the same list in the same order.
 
 **`docs` leads the links.** The bar once carried only the page's own anchor and two package hosts, because there was no manual to send anyone to. There is one now, at `docs.oxabl.org`, and it is the place a reader goes once this page has convinced them: a product site that does not link to its own documentation strands the reader at the exact moment they are ready to start. It leads because it is the destination most readers want next. The docs site's wordmark links back here, so the two read as one place.
 

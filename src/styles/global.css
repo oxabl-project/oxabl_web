@@ -18,6 +18,7 @@
 
 @source "../pages/index.astro";
 @source "../pages/404.astro";
+@source "../pages/vscode.astro";
 @source "../layouts/main.astro";
 @source "../components/Logo.astro";
 @source "../components/MobileMenu.astro";
@@ -35,6 +36,8 @@
 @source "../components/SpeedCharts.astro";
 @source "../components/Surfaces.astro";
 @source "../components/ThemeControl.astro";
+@source "../components/Shot.astro";
+@source "../components/Footer.astro";
 
 @custom-variant dark (&:is(.dark *));
 

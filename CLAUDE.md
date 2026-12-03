@@ -83,6 +83,20 @@ index under every URL).
   Cloudflare (covers `docs.` too), then submit the sitemap. A meta tag would go
   in the layout head; a file in `public/`.
 
+## The VS Code page (`/vscode/`)
+
+`src/pages/vscode.astro` presents the VS Code extension. Its figures are real
+screenshots in `src/assets/vscode/`, each in a light and a dark variant of the
+oxabl paper theme (`DESIGN.md`, "The VS Code page"). `src/components/Shot.astro`
+renders a pair as AVIF with a WebP fallback and shows the one that matches the
+site theme. `scripts/vscode-shots/README.md` says how to take the shots again:
+the sample project, the theme, the OpenEdge database and the scene script.
+
+The marketplace links and the extension identifier live in
+`src/lib/install.ts`. Copy about a feature follows the extension README at
+`~/work/oxabl/clients/vscode/README.md`; check a claim there before you change
+it.
+
 ## Regenerating the vendored keyword data
 
 `src/data/keyword-counts.json` and `src/data/keywords.json` feed the vocabulary

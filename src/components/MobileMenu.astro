@@ -16,7 +16,8 @@ const { class: className = "" } = Astro.props
 // the rules themselves, so there is nothing to carry over.
 const links = [
   { href: "https://docs.oxabl.org", label: "docs", external: false },
-  { href: "#playground", label: "playground", external: false },
+  { href: "/vscode/", label: "vscode", external: false },
+  { href: "/#playground", label: "playground", external: false },
   {
     href: "https://github.com/oxabl-project/oxabl",
     label: "github",
@@ -263,7 +264,8 @@ const links = [
     // recorded offset would fight it, and whichever ran last would win. Links
     // that open in a new tab leave this page exactly where it was, so they keep
     // the restore.
-    if (link.getAttribute("href")?.startsWith("#")) {
+    const url = new URL(link.href, location.href)
+    if (url.hash && url.pathname === location.pathname) {
       restoreScrollOnRelease = false
       returnFocusOnClose = false
       releaseScroll(false)

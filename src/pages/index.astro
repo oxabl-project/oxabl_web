@@ -1,4 +1,5 @@
 ---
+import Footer from "@/components/Footer.astro"
 import { HexHero } from "@/components/HexHero"
 import InstallCommand from "@/components/InstallCommand.astro"
 import InstallGrid from "@/components/InstallGrid.astro"
@@ -182,30 +183,5 @@ import Layout from "@/layouts/main.astro"
     </section>
   </main>
 
-  <footer class="border-t border-rule px-4 sm:px-6">
-    <div
-      class="mx-auto flex min-h-[96px] w-full max-w-7xl flex-wrap items-center gap-x-6 gap-y-6 py-6 font-chrome text-chrome text-ink-muted uppercase"
-    >
-      <a
-        class="hover:text-ink"
-        href="https://github.com/oxabl-project/oxabl"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Contribute on GitHub
-      </a>
-      <span>MIT licence</span>
-      <a
-        class="hover:text-ink"
-        href="https://crates.io/crates/oxabl"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        crates.io
-      </a>
-      <span class="sm:ml-auto">
-        Unofficial · no affiliation with Progress Software
-      </span>
-    </div>
-  </footer>
+  <Footer />
 </Layout>

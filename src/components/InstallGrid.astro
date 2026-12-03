@@ -1,7 +1,12 @@
 ---
 import InstallCommand from "@/components/InstallCommand.astro"
 import MobileCollapse from "@/components/MobileCollapse.astro"
-import { CARGO_INSTALL, CLI_VERSION, RELEASES } from "@/lib/install"
+import {
+  CARGO_INSTALL,
+  CLI_VERSION,
+  OPEN_VSX,
+  VSCODE_MARKETPLACE,
+} from "@/lib/install"
 
 const inlineCode = "font-code text-code whitespace-nowrap text-ink"
 ---
@@ -31,12 +36,17 @@ const inlineCode = "font-code text-code whitespace-nowrap text-ink"
       desktopLabel
     >
       <p class="text-body text-ink-muted">
-        Install the VSIX from the <a
+        Install it from the <a
           class="text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink"
-          href={RELEASES}>GitHub releases</a
-        >. It offers to install the CLI, keeps both up to date, and runs <code
-          class={inlineCode}>oxabl build</code
-        > as you save. On Windows, install it in a WSL window.
+          href={VSCODE_MARKETPLACE}>VS Code Marketplace</a
+        > or <a
+          class="text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink"
+          href={OPEN_VSX}>Open VSX</a
+        >, on Windows or Linux. It brings the CLI, keeps both up to date, and
+        runs <code class={inlineCode}>oxabl build</code> as you save. <a
+          class="text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink"
+          href="/vscode/">What it does</a
+        >.
       </p>
     </MobileCollapse>
     <MobileCollapse
