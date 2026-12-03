@@ -1,11 +1,9 @@
 ---
 // A bordered group: an optional chrome label over a bulleted list, one
-// feature per item. An item is a name, or a name and the few words that say
-// what it is, for a name a reader cannot be expected to know. Text in
-// backticks is set in code type.
+// feature per item. Text in backticks is set in code type.
 interface Props {
   label?: string
-  items: (string | [string, string])[]
+  items: string[]
   columns?: 1 | 2 | 3
   class?: string
 }
@@ -32,24 +30,13 @@ const parts = (text: string) => text.split("`")
     ]}
   >
     {
-      items.map((item) => {
-        const [name, note] = typeof item === "string" ? [item] : item
-        return (
-          <li class="text-body text-ink">
-            {parts(name).map((part, index) =>
-              index % 2 ? <code class={code}>{part}</code> : part
-            )}
-            {note && (
-              <span class="text-ink-muted">
-                {" · "}
-                {parts(note).map((part, index) =>
-                  index % 2 ? <code class={code}>{part}</code> : part
-                )}
-              </span>
-            )}
-          </li>
-        )
-      })
+      items.map((item) => (
+        <li class="text-body text-ink">
+          {parts(item).map((part, index) =>
+            index % 2 ? <code class={code}>{part}</code> : part
+          )}
+        </li>
+      ))
     }
   </ul>
 </div>

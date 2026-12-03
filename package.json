@@ -18,6 +18,7 @@
     "sources:check": "node scripts/check-tailwind-sources.mjs",
     "positions:test": "node --test scripts/test-positions.mjs",
     "playground:check": "node scripts/check-playground.mjs",
+    "layout:check": "node scripts/check-layout-shift.mjs",
     "example:check": "node --test scripts/check-example-project.mjs",
     "monaco-css:generate": "node scripts/generate-monaco-css.mjs",
     "monaco-css:check": "node scripts/generate-monaco-css.mjs --check",

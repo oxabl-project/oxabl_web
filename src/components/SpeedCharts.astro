@@ -7,7 +7,6 @@ type Bar = {
   bench: string
   value: number
   display: string
-  note?: string
   // Shown as a tag beside the label, because a 1-thread and a 16-thread run
   // share one chart and must not be read as the same kind of run.
   threads?: number
@@ -31,15 +30,13 @@ type Chart = {
   groups: Group[]
 }
 
-const failedNone = "0 of 10,386 files failed"
-
 const charts: Chart[] = [
   {
     id: "editor",
     title: "In-editor performance",
     caption:
       "A screen refreshes every 16.7 ms at 60 Hz. Each answer arrives before the next refresh.",
-    reference: { value: 16.7, label: "16.7 ms · one frame at 60 Hz" },
+    reference: { value: 16.7, label: "16.7 ms, one frame at 60 Hz" },
     groups: [
       {
         unit: "ms",
@@ -86,7 +83,7 @@ const charts: Chart[] = [
       "Every reference of a class and its 70 methods, across 2,000 programs that use it.",
     reference: {
       value: 100,
-      label: "100 ms · a response stops feeling instant",
+      label: "100 ms, a response stops feeling instant",
     },
     groups: [
       {
@@ -162,16 +159,6 @@ const charts: Chart[] = [
             bench: "compare.sh --threads 1",
             value: 13.6,
             display: "13.6 s",
-            note: failedNone,
-            threads: 1,
-          },
-          {
-            label: "Proparse (Consultingwerk 5.1.0)",
-            rival: true,
-            bench: "compare.sh --threads 1",
-            value: 165.5,
-            display: "166 s",
-            note: `${failedNone} · one thread only: its settings are process-wide`,
             threads: 1,
           },
           {
@@ -180,7 +167,6 @@ const charts: Chart[] = [
             bench: "compare.sh --threads 1",
             value: 260.2,
             display: "260 s",
-            note: failedNone,
             threads: 1,
           },
           {
@@ -188,7 +174,6 @@ const charts: Chart[] = [
             bench: "compare.sh --threads 16",
             value: 2.2,
             display: "2.2 s",
-            note: failedNone,
             threads: 16,
           },
           {
@@ -197,7 +182,6 @@ const charts: Chart[] = [
             bench: "compare.sh --threads 16",
             value: 85.5,
             display: "86 s",
-            note: failedNone,
             threads: 16,
           },
         ],
@@ -237,8 +221,7 @@ const charts: Chart[] = [
         ],
       },
       {
-        heading:
-          "Parse of all 10,386 files · the JVM runs with its default heap",
+        heading: "Parse of all 10,386 files, the JVM with its default heap",
         unit: "MB",
         bars: [
           {
@@ -246,14 +229,6 @@ const charts: Chart[] = [
             bench: "compare.sh --threads 1",
             value: 39,
             display: "39 MB",
-            threads: 1,
-          },
-          {
-            label: "Proparse (Consultingwerk 5.1.0)",
-            rival: true,
-            bench: "compare.sh --threads 1",
-            value: 864,
-            display: "864 MB",
             threads: 1,
           },
           {
@@ -343,7 +318,7 @@ const rowGrid = `${columns} md:items-center`
                   <span>{group.heading ?? "Lower is better"}</span>
                   <span class="shrink-0">
                     {group.heading
-                      ? `Lower is better · ${group.unit}`
+                      ? `Lower is better / ${group.unit}`
                       : group.unit}
                   </span>
                 </div>
@@ -402,11 +377,6 @@ const rowGrid = `${columns} md:items-center`
                           <p class="font-code text-code wrap-anywhere text-ink-muted">
                             {bar.bench}
                           </p>
-                          {bar.note && (
-                            <p class="font-code text-code text-ink-muted">
-                              {bar.note}
-                            </p>
-                          )}
                         </div>
                         <div class="flex items-center gap-4">
                           <div class="relative h-6 flex-1">
@@ -447,10 +417,10 @@ const rowGrid = `${columns} md:items-center`
   }
 
   <p class="font-chrome text-chrome text-ink-muted uppercase">
-    Measured 2026-11-27 · <a
+    Measured 2026-11-27 / <a
       href="https://github.com/oxabl-project/oxabl/commit/9370c9450673352675179d5759a561c1db122808"
       >oxabl 9370c94</a
-    > · Intel Core i7-11700 · 8 cores / 16 threads · 32 GiB RAM · Linux · Rust 1.100.0
-    · every input is synthetic or committed in the oxabl repository
+    >, Intel Core i7-11700, 8 cores and 16 threads, 32 GiB RAM, Linux, Rust
+    1.100.0. Every input is synthetic or committed in the oxabl repository.
   </p>
 </div>

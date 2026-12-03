@@ -199,6 +199,9 @@ async function checkLoadGate(browser, errors) {
   await page.goto(base)
   const load = page.locator("[data-playground-load]")
   await load.waitFor({ state: "visible" })
+  // The shell hydrates when it scrolls into view (`client:visible`), as a
+  // reader reaches it; the button stays disabled until then.
+  await load.scrollIntoViewIfNeeded()
   await page.waitForFunction(
     () => !document.querySelector("[data-playground-load]")?.disabled
   )

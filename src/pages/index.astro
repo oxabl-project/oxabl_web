@@ -45,13 +45,17 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
               id="masthead-title"
               class="max-w-[16ch] text-display font-medium"
             >
-              ABL developers deserve modern toolchains.
+              The modern ABL toolchain.
             </h1>
-            <p class="max-w-[60ch] text-body text-ink-muted">
-              oxabl builds, checks and formats the ABL codebases that still run
-              essential businesses, and brings a language server and a debugger
-              to your editor. For OpenEdge {OPENEDGE_MIN} and later.
-            </p>
+            <div class="max-w-[60ch] text-body text-ink-muted">
+              <p>
+                Build, lint, and format your codebase with oxabl, a language
+                server and debugger for your editor.
+              </p>
+              <p class="mt-3 font-chrome text-chrome uppercase">
+                OpenEdge {OPENEDGE_MIN}+
+              </p>
+            </div>
           </div>
           <div
             class="flex min-w-0 flex-col justify-center border-b border-rule p-6 sm:p-12"
@@ -75,7 +79,7 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
             sizes="(min-width: 80rem) 1182px, calc(100vw - 6rem)"
             loading="eager"
             alt="VS Code with the oxabl extension: after Order.Ord the completion list offers OrderDate, Ordernum and OrderStatus with the field's type, format, label and index, beside the ABL Schema and ABL Documentation views in the sidebar."
-            caption="Fig. 1 / Completion after Table, with the schema and the docs beside it"
+            caption="Fig. 1 / Completion after Table, with the outline, ABL Schema, and ABL Documentation in the sidebar"
           />
         </div>
       </div>
@@ -131,7 +135,7 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
       class="border-t border-rule px-4 sm:px-6"
     >
       <div class="mx-auto w-full max-w-7xl py-12 md:py-[72px]">
-        <TryOxabl client:idle />
+        <TryOxabl client:visible />
       </div>
     </section>
 
@@ -235,7 +239,7 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
           label="One output / four consumers"
           summary="One oxabl check --json run, read by jq, grep, a CI gate and an agent."
         >
-          <RunIt client:load />
+          <RunIt client:visible />
         </MobileCollapse>
       </div>
     </section>

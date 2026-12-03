@@ -1,7 +1,8 @@
 ---
 // A chrome word that copies `text` to the clipboard and says so for two
-// seconds. Without JavaScript or a clipboard it stays hidden: the snippet
-// beside it can still be selected by hand.
+// seconds. Until its script runs it is invisible but keeps its place, so
+// showing it does not reflow the snippet beside it. Without JavaScript the
+// snippet can still be selected by hand.
 interface Props {
   text: string
   label?: string
@@ -14,7 +15,7 @@ const { text, label = "snippet", class: className } = Astro.props
 <button
   type="button"
   class:list={[
-    "copy-button hidden cursor-pointer border-0 bg-transparent p-0 font-chrome text-chrome text-ink-muted uppercase hover:text-ink",
+    "copy-button invisible cursor-pointer border-0 bg-transparent p-0 font-chrome text-chrome text-ink-muted uppercase hover:text-ink",
     className,
   ]}
   data-copy={text}
@@ -28,16 +29,12 @@ const { text, label = "snippet", class: className } = Astro.props
   function wire(button: HTMLButtonElement) {
     if (button.dataset.copyWired) return
     button.dataset.copyWired = "1"
-    button.classList.remove("hidden")
+    button.classList.remove("invisible")
     button.addEventListener("click", async () => {
       const state = button.querySelector<HTMLElement>("[data-copy-state]")
       if (!state) return
-      try {
-        await navigator.clipboard.writeText(button.dataset.copy ?? "")
-        state.textContent = "Copied"
-      } catch {
-        state.textContent = "Select to copy"
-      }
+      const text = button.dataset.copy ?? ""
+      state.textContent = (await copy(text)) ? "Copied" : "Select to copy"
       window.clearTimeout(copied.get(button))
       copied.set(
         button,
@@ -45,6 +42,29 @@ const { text, label = "snippet", class: className } = Astro.props
       )
     })
   }
-  if (navigator.clipboard)
-    document.querySelectorAll<HTMLButtonElement>(".copy-button").forEach(wire)
+  // The Clipboard API exists only in a secure context (HTTPS or localhost).
+  // Elsewhere, such as a preview served over plain HTTP, copy from a
+  // selected text area.
+  async function copy(text: string): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      const area = document.createElement("textarea")
+      area.value = text
+      area.setAttribute("readonly", "")
+      area.style.position = "fixed"
+      area.style.opacity = "0"
+      document.body.append(area)
+      area.select()
+      try {
+        return document.execCommand("copy")
+      } catch {
+        return false
+      } finally {
+        area.remove()
+      }
+    }
+  }
+  document.querySelectorAll<HTMLButtonElement>(".copy-button").forEach(wire)
 </script>

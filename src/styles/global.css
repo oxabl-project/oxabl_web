@@ -2,19 +2,6 @@
 
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
-@import "@fontsource-variable/ibm-plex-sans";
-@import "@fontsource/michroma";
-@import "@fontsource/ibm-plex-mono";
-
-@font-face {
-  font-family: "Martian Mono Chrome";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400 500;
-  src: url("../assets/fonts/martian-mono-chrome.woff2")
-    format("woff2-variations");
-  unicode-range: U+0020-0040, U+0041-005A, U+005B-0060, U+007B-007E;
-}
 
 @source "../pages/index.astro";
 @source "../pages/404.astro";
@@ -109,11 +96,11 @@
 }
 
 @theme inline {
-  --font-wordmark: "Michroma", sans-serif;
-  --font-chrome: "Martian Mono Chrome", monospace;
-  --font-sans: "IBM Plex Sans Variable", sans-serif;
-  --font-code: "IBM Plex Mono", monospace;
-  --font-mono: "IBM Plex Mono", monospace;
+  --font-wordmark: var(--font-michroma);
+  --font-chrome: var(--font-martian-chrome);
+  --font-sans: var(--font-plex-sans);
+  --font-code: var(--font-plex-mono);
+  --font-mono: var(--font-plex-mono);
 
   --text-display: var(--type-display-size);
   --text-display--line-height: var(--type-display-line-height);
@@ -188,7 +175,7 @@
     margin: 0;
     background: var(--paper);
     color: var(--ink);
-    font-family: "IBM Plex Sans Variable", sans-serif;
+    font-family: var(--font-plex-sans);
   }
 
   a {

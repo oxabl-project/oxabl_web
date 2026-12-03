@@ -8,7 +8,8 @@ import FeatureList from "@/components/FeatureList.astro"
 import Shot from "@/components/Shot.astro"
 import Footer from "@/components/Footer.astro"
 import Layout from "@/layouts/main.astro"
-import { OPEN_VSX, VSCODE_MARKETPLACE, VSCODE_README } from "@/lib/install"
+import { OPEN_VSX, OPENEDGE_MIN, VSCODE_MARKETPLACE } from "@/lib/install"
+import { DOCS } from "@/lib/seo"
 
 import completionLight from "@/assets/vscode/completion-light.png"
 import completionDark from "@/assets/vscode/completion-dark.png"
@@ -27,9 +28,6 @@ import schemaDark from "@/assets/vscode/schema-dark.png"
 import debugLight from "@/assets/vscode/debug-light.png"
 import debugDark from "@/assets/vscode/debug-dark.png"
 
-// A feature, or a feature and the few words that say what it is.
-type Feature = string | [string, string]
-
 const code = "font-code text-code text-ink"
 const link =
   "text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink"
@@ -44,12 +42,12 @@ const pair =
 const full = "(min-width: 80rem) 1280px, calc(100vw - 3rem)"
 const wide = "(min-width: 80rem) 746px, (min-width: 48rem) 58vw, 100vw"
 
-const schema: Feature[] = [
+const schema: string[] = [
   "Tables, fields, indexes and sequences from your schema",
   "ABL Schema view for detailed in-editor review of schema",
 ]
 
-const dbHints: Feature[] = [
+const dbHints: string[] = [
   "The index each search uses",
   "`WHOLE-INDEX` searches",
   "The lock a read takes by default",
@@ -57,44 +55,43 @@ const dbHints: Feature[] = [
   "Tables each routine reads and writes",
 ]
 
-const completion: Feature[] = [
+const completion: string[] = [
   "Statements valid at the cursor",
   "Tables, buffers and temp-tables",
   "Fields",
   "Variables and parameters",
   "Procedures, functions and methods, with parameter placeholders",
   "Class members, inherited ones included",
-  ["Handle attributes and methods", "after `SESSION:` or a `HANDLE`"],
+  "Handle attributes and methods after `SESSION:` or a `HANDLE`",
   "Classes, interfaces and enums, with the `USING` added",
   "Programs and include files",
   "Preprocessor names",
 ]
 
-const hover: Feature[] = [
-  ["Signatures", "of procedures, functions and methods"],
+const hover: string[] = [
+  "Signatures of procedures, functions and methods",
   "Tables read, written and locked",
   "Field type, format, label and indexes",
   "Signature help",
   "Parameter-name hints",
 ]
 
-const diagnostics: Feature[] = [
+const diagnostics: string[] = [
   "oxabl lint findings",
   "Semantic errors",
-  "OpenEdge compiler messages",
+  "Errors and warnings of the OpenEdge compiler",
   "Quick fixes",
   "Check Syntax on unsaved text",
 ]
 
-const sourceActions: Feature[] = [
+const sourceActions: string[] = [
   "Fix keyword case",
   "Expand abbreviations",
   "Organize `USING`s",
-  ["Strip AppBuilder markup", "the `&ANALYZE` lines and their markers"],
-  ["Run on save", "any of these, as you choose"],
+  "Strip AppBuilder markup",
 ]
 
-const format: Feature[] = [
+const format: string[] = [
   "Format Document",
   "Format Selection",
   "Format on save",
@@ -111,28 +108,27 @@ const navigation = [
   ["Ctrl+Shift+O", "Outline"],
 ]
 
-const navigationMore: Feature[] = [
+const navigationMore: string[] = [
   "Type hierarchy",
   "Go to Super Method",
   "Links to include files and programs",
   "Highlight uses",
-  ["Include file context", "check an include inside the program you pick"],
+  "Check an include file inside the program you pick",
   "Inactive `&IF` branches dimmed",
-  ["Expanded compile unit", "the source as the compiler reads it"],
+  "Expanded compile unit, the source as the compiler reads it",
 ]
 
-const debug: Feature[] = [
+const debug: string[] = [
   "Breakpoints in programs, include files and classes",
   "Conditions, hit counts and logpoints",
   "Locals, parameters, buffers, temp-tables and objects",
-  ["Set Value", "change a variable while stopped"],
+  "Set Value",
   "Debug Console",
-  "PASOE agents",
   "AVMs in containers",
   "Attach to a running AVM",
 ]
 
-const openedgeTools: Feature[] = [
+const openedgeTools: string[] = [
   "Run Program",
   "Data Dictionary",
   "Procedure Editor",
@@ -140,26 +136,23 @@ const openedgeTools: Feature[] = [
   "AppBuilder (Windows)",
 ]
 
-const docs: Feature[] = [
+const docs: string[] = [
   "`Shift+F1` on keywords, functions, system handles and built-in classes",
   "Your project's OpenEdge version",
   "Search",
   "Offline once opened",
 ]
 
-const build: Feature[] = [
+const build: string[] = [
   "Builds on open and on save",
   "Compiles only what a change reaches",
-  ["Local and shared compile cache", "a compile made once is reused"],
+  "Local and shared compile cache",
   "Build progress in the status bar",
   "Compiler listing and debug listing",
   "XREF, as text or XML",
   "Preprocessed source",
-  [
-    "One language server per workspace folder",
-    "each with its own include paths and schema",
-  ],
-  ["Workspace trust", "nothing builds or runs in an untrusted folder"],
+  "One language server for each project in the workspace, with its own `oxabl.toml`",
+  "Nothing builds or runs in an untrusted folder",
 ]
 
 const agentTools = [
@@ -180,7 +173,7 @@ const agentTools = [
   ["#oxablDefinition", "Where a name is declared."],
   ["#oxablCompile", "The messages of the OpenEdge compiler for one file."],
   [
-    "#oxablXref · #oxablListing · #oxablDebugListing",
+    "#oxablXref, #oxablListing, #oxablDebugListing",
     "The compiler's views of one file.",
   ],
   ["#oxablBuild", "An incremental build of the project, after you confirm it."],
@@ -455,25 +448,32 @@ const mcpConfig = `{
             <h3 class={label}>Get it</h3>
             <p class="mt-3 text-body text-ink">
               <a class={link} href={VSCODE_MARKETPLACE}>VS Code Marketplace</a>{
-                " · "
+                " or "
               }<a class={link} href={OPEN_VSX}>Open VSX (Cursor)</a>
             </p>
           </div>
           <div>
             <h3 class={label}>Runs on</h3>
-            <p class="mt-3 text-body text-ink">Windows x86_64 · Linux x86_64</p>
+            <p class="mt-3 text-body text-ink">Windows and Linux, x86_64</p>
           </div>
           <div>
             <h3 class={label}>Needs</h3>
             <p class="mt-3 text-body text-ink">
-              VS Code 1.95+. OpenEdge for build, compile views and the debugger.
+              VS Code 1.95+. OpenEdge {OPENEDGE_MIN}+ for build, compile views
+              and the debugger.
             </p>
           </div>
         </div>
         <p class="mt-6 text-body text-ink-muted">
-          Every setting is in the <a class={link} href={VSCODE_README}
-            >extension README</a
-          >. Screenshots: VS Code, oxabl paper theme, Sports2000, OpenEdge 12.8.
+          Every setting is in the <a class={link} href={DOCS}>oxabl docs</a>.
+        </p>
+        <p class="mt-3 text-body text-ink-muted">
+          The screenshots show VS Code with the oxabl paper theme, OpenEdge 12.8
+          and the Sports2000 sample database. Progress, OpenEdge and Sports2000
+          are trademarks or property of Progress Software Corporation. Visual
+          Studio Code is a trademark of Microsoft. oxabl is not affiliated with,
+          endorsed by or sponsored by either company. The build, the compile
+          views and the debugger need your own licensed copy of OpenEdge.
         </p>
       </div>
     </section>

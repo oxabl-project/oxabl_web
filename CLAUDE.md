@@ -97,6 +97,17 @@ The marketplace links and the extension identifier live in
 `~/work/oxabl/clients/vscode/README.md`; check a claim there before you change
 it.
 
+## Layout shift and Lighthouse
+
+Nothing may move after the first paint (`DESIGN.md`, "Fonts"). After a change
+to fonts, the masthead or anything a script shows or hydrates, run
+`pnpm build && pnpm layout:check`. It loads `/` and `/vscode/` at 390 and
+1440 px with the fonts held back, lays each page out with and without
+JavaScript, and fails on any shift. Like `pnpm playground:check`, it needs a
+local Playwright browser and is not run in CI. Lighthouse on `/` and
+`/vscode/`, mobile and desktop, scores at least 99 in every category; the 404
+page's SEO score is low by design (`noindex`).
+
 ## The CLI version in the CI snippet
 
 `CLI_VERSION` in `src/lib/install.ts` is the oxabl release that the home page's

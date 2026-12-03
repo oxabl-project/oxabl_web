@@ -2,8 +2,8 @@
 import CopyButton from "@/components/CopyButton.astro"
 import { INSTALL_SCRIPT } from "@/lib/install"
 
-// One install command under a chrome label, with a copy button on the
-// label's row.
+// One install command under a chrome label, in a ruled box with its copy
+// button beside it, the way ExtensionLinks puts `Open` beside a marketplace.
 interface Props {
   label: string
   command?: string
@@ -16,26 +16,32 @@ const parts = command.split("/")
 ---
 
 <div class:list={["min-w-0", className]}>
-  <div class="flex items-baseline justify-between gap-6">
-    <p class="font-chrome text-chrome text-ink-muted uppercase">{label}</p>
-    <CopyButton text={command} label={`the ${label} command`} />
-  </div>
-  <code class="mt-3 block font-code text-code wrap-anywhere text-ink"
-    >{
-      parts.map((part, index) => (
-        <>
-          {part.includes(" ") ? (
-            part
-          ) : (
-            <span class="whitespace-nowrap">{part}</span>
-          )}
-          {index < parts.length - 1 && (
-            <>
-              /<wbr />
-            </>
-          )}
-        </>
-      ))
-    }</code
+  <p class="font-chrome text-chrome text-ink-muted uppercase">{label}</p>
+  <div
+    class="mt-3 flex items-center justify-between gap-6 border border-rule-strong px-6 py-3"
   >
+    <code class="block min-w-0 font-code text-code wrap-anywhere text-ink"
+      >{
+        parts.map((part, index) => (
+          <>
+            {part.includes(" ") ? (
+              part
+            ) : (
+              <span class="whitespace-nowrap">{part}</span>
+            )}
+            {index < parts.length - 1 && (
+              <>
+                /<wbr />
+              </>
+            )}
+          </>
+        ))
+      }</code
+    >
+    <CopyButton
+      class="shrink-0"
+      text={command}
+      label={`the ${label} command`}
+    />
+  </div>
 </div>

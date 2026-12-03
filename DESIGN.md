@@ -55,6 +55,14 @@ Only two weights are permitted: 400 and 500. Wordmark, structural chrome, body, 
 
 The Michroma webfont is an accepted delivery choice for this version. Replacing the wordmark with optically corrected SVG outlines remains a deferred payload and optical-refinement task, not a current specification violation.
 
+### Fonts
+
+**Nothing on the page moves after it first paints.** The four faces load through Astro's font API (`fonts` in `astro.config.mjs`) from the installed `@fontsource` packages, latin subset only. Each face is preloaded, and Astro adds a fallback face with matched metrics. Each face is `font-display: optional`: a face that is not there for the first paint is not swapped in later, so the reader keeps the matched fallback for that page view, and the next page has the face from cache. `swap` was measured and rejected: a matched fallback has the same average width, not the same line breaks, so a late swap rewrapped the masthead and moved the figure under it.
+
+The same law covers scripts. An element that a script shows reserves its space before the script runs (`invisible`, not `hidden`, for the copy button), and an island renders the same markup on the server as after hydration. `pnpm layout:check` fails on any shift: it loads each page with the fonts held back and lays it out with and without JavaScript.
+
+Astro gives each face a generated family name. Code that names a face reads it from its CSS variable (`--font-plex-mono` in `monacoAbl.ts`), never from a string.
+
 ## Color
 
 Two materials: **paper** and **screen**. Paper is warm-neutral with near-zero chroma. Screen is near-black with a whisper of hue 150 — a green-phosphor cast that is unmistakable when you look at it and invisible as "a green website."
@@ -168,18 +176,18 @@ Under the dark theme, page ground (L 0.17) and screen ground (L 0.13) sit 1.05:1
 
 Eight blocks. No two share a shape — that is what gives the page rhythm under a single grid law. Density varies per block: uniform `py-24` is what made the old page read as one long section.
 
-| #   | Block          | Shape                                                                                                             | Material                         |
-| --- | -------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| —   | **Announcement** | One line above the bar, only while there is news; see **The announcement**                                        | paper                            |
-| 1   | **Masthead**   | One bordered panel: the thesis cell and the install cell side by side from `lg` up, the full-width completion figure beneath them | paper |
-| 2   | **Built for ABL** | Three VS Code figures of what oxabl knows about the database, and a link to the VS Code page | paper |
-| 3   | **Playground** | Full-width interactive project workbench; see **The playground** | screen |
-| 4   | **Vocabulary** | One enormous keyword count, beneath it the real keyword list as a dense monospace field | paper |
-| 5   | **What it is** | Centered wordmark-face heading, a full-width lead line, one ruled band of three icons | paper |
-| 6   | **Speed**      | Ruled bar charts, one per thing a developer measures, each bar a measured figure; see **The speed block** | paper |
-| 7   | **Pipeline**   | Five boxed stages in order (read, preprocess, parse, analyze, answer); see **The pipeline block** | paper |
-| 8   | **Run it**     | Install (VS Code first, then the CLI for Linux and Windows, then from source), CLI invocations, an `oxabl.toml`, a CI snippet, and the one-output-many-consumers block | paper + screen |
-| —   | **Footer**     | Contribute line, license, crates links, the no-affiliation disclaimer                                             | paper                            |
+| #   | Block             | Shape                                                                                                                                                                  | Material       |
+| --- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| —   | **Announcement**  | One line above the bar, only while there is news; see **The announcement**                                                                                             | paper          |
+| 1   | **Masthead**      | One bordered panel: the thesis cell and the install cell side by side from `lg` up, the full-width completion figure beneath them                                      | paper          |
+| 2   | **Built for ABL** | Three VS Code figures of what oxabl knows about the database, and a link to the VS Code page                                                                           | paper          |
+| 3   | **Playground**    | Full-width interactive project workbench; see **The playground**                                                                                                       | screen         |
+| 4   | **Vocabulary**    | One enormous keyword count, beneath it the real keyword list as a dense monospace field                                                                                | paper          |
+| 5   | **What it is**    | Centered wordmark-face heading, a full-width lead line, one ruled band of three icons                                                                                  | paper          |
+| 6   | **Speed**         | Ruled bar charts, one per thing a developer measures, each bar a measured figure; see **The speed block**                                                              | paper          |
+| 7   | **Pipeline**      | Five boxed stages in order (read, preprocess, parse, analyze, answer); see **The pipeline block**                                                                      | paper          |
+| 8   | **Run it**        | Install (VS Code first, then the CLI for Linux and Windows, then from source), CLI invocations, an `oxabl.toml`, a CI snippet, and the one-output-many-consumers block | paper + screen |
+| —   | **Footer**        | Contribute line, license, crates links, the no-affiliation disclaimer                                                                                                  | paper          |
 
 Block 6 needs no second rendering below `md`: a bar chart reflows by itself, and each label moves above its bar. Block 7's stages stack in one column.
 
@@ -187,7 +195,7 @@ The speed block comes before the pipeline: a reader first wants to know whether 
 
 **Long blocks start closed below `md`.** A block that would run several phone screens — the secondary cells of the install block (VS Code, from source, CLI, `oxabl.toml`, CI) and the consumer block — is a native `<details>` (`MobileCollapse.astro`). Closed, it shows its chrome label, a `Show`/`Hide` state word in chrome on the same row, and one `body` sentence saying what is inside, so the closed page still reads as a summary of everything on it. The state word is a word, not a chevron: the pictogram list stays closed. The install command itself never collapses — it is the primary audience's job. From `md` up every such block is always open and its summary is not rendered (`::details-content`); a browser without that pseudo-element keeps the summary as a working toggle at every width rather than hiding content it could not open. Opening and closing is instant, with no height animation.
 
-The thesis sentence is **"ABL developers deserve modern toolchains."** It leads the masthead. It was previously buried two-thirds down the page under a green eyebrow label while the hero opened with a feature list.
+The thesis sentence is **"The modern ABL toolchain."** It leads the masthead, and the social card repeats it. Under it, one sentence says what oxabl does, and the supported OpenEdge version stands alone in `chrome` (`OpenEdge 12.8+`), so a reader can rule oxabl in or out before reading on.
 
 **The reader is an ABL developer, so the page leads with the editor.** The install cell names the VS Code extension first and the CLI second, because most ABL developers meet oxabl in their editor. Block 2 shows, in real screenshots, what no other ABL tool shows: the index a search uses, the lock a read takes, the tables a routine touches. Crate names and Rust internals belong in the repository and the docs, not on this page.
 
@@ -197,7 +205,7 @@ Block 2 is a full-width `screen`-material project workbench running `oxabl_wasm`
 
 **It loads on a click, never by itself.** The editor and the engine are about 1.7 MB, so the page never downloads them on load, on scroll into view, or by prefetch. Until the click, block 2 is a static `screen` panel with the same chrome bar, one button, `Load demo playground`, and one `code` line that says what the click loads and how much. A visitor who never clicks pays nothing for the playground. `pnpm playground:check` fails if any of these files is requested before the click.
 
-- **Chrome bar:** top bar in `chrome` type (`Playground / sports2000 project` · `oxabl_wasm · web worker`), followed by an action/status bar carrying the live severity dot, summary readout, and square-bordered chrome controls: `Format`, `Hints` (`On`/`Off`), and `Reset`.
+- **Chrome bar:** top bar in `chrome` type (`Playground / sports2000 project` · `oxabl_wasm, web worker`), followed by an action/status bar carrying the live severity dot, summary readout, and square-bordered chrome controls: `Format`, `Hints` (`On`/`Off`), and `Reset`.
 - **Three-pane desktop layout:** divided by 1px `--screen-rule` lines, with no shadows and no border radius — including CSS overrides that strip `border-radius` and `box-shadow` from Monaco's `.monaco-hover` and `.suggest-widget` overlays.
   - **Left rail (`~200px`):** plain-text virtual file list (`oxabl.toml`, `src/order-fulfillment.p`, `src/credit-check.p`, `inc/order-totals.i`, `schema/sp2k.df`) with diagnostic counts per file and **no file icons**, honoring the closed pictogram list.
   - **Center:** Monaco editor (`min-h-[528px]`, 22 × 24px grid units), loaded by the button and mounted at once, with no entrance animation (law 4). Minimap is always off.
@@ -262,7 +270,7 @@ Every command or snippet that a reader would paste has a copy control: the word 
 | 9   | **Agents**     | A ruled table of the language model tools beside the MCP cell                                                                      |
 | 10  | **Install**    | Three unboxed cells and one closing line                                                                                           |
 
-**The page names features; it does not explain them.** The reader knows what completion and a debugger are. Each block is a heading, a figure and `FeatureList` rows: one group in a 1px `--rule-strong` box, an optional `chrome` label over a bulleted list in `body` type, one feature on each item, with no prose. The box groups the features and the bullets separate them, so there are no rules between items. An item names a feature in the reader's terms (_schema_, not _`.df`_). Where the name alone does not say what the feature is (_Expanded compile unit_, _Workspace trust_), the item carries a few words after a `·` in `ink-muted` (_the source as the compiler reads it_). Every other item is the name alone: a reader does not need code completion explained. A figure caption names what the figure shows in a few words (_Fig. 6 / Go to Implementation_). A row says what oxabl does (_Tables, buffers and temp-tables_), not how or why. The install block gives the two marketplaces, the platforms and the requirements, and nothing about how the extension installs or updates itself.
+**The page names features; it does not explain them.** The reader knows what completion and a debugger are. Each block is a heading, a figure and `FeatureList` rows: one group in a 1px `--rule-strong` box, an optional `chrome` label over a bulleted list in `body` type, one feature on each item, with no prose. The box groups the features and the bullets separate them, so there are no rules between items. An item names a feature in the reader's terms (_schema_, not _`.df`_). Where the name alone does not say what the feature is, the item says it in one plain phrase (_Expanded compile unit, the source as the compiler reads it_). Every other item is the name alone: a reader does not need code completion explained. No item and no label joins two parts with a middle dot (`·`) or another separator that nobody types: write the words a person would write. A figure caption names what the figure shows in a few words (_Fig. 6 / Go to Implementation_). A row says what oxabl does (_Tables, buffers and temp-tables_), not how or why. The install block gives the two marketplaces, the platforms and the requirements, and nothing about how the extension installs or updates itself.
 
 The install links in the masthead are rows of a bordered box: a body-type name and a chrome `Open` word, `ink-muted` until hovered. They are links, not buttons, so law 2 has nothing to forbid.
 

@@ -12,8 +12,6 @@ export const VSCODE_EXTENSION_ID = "oxabl-project.oxabl"
 export const VSCODE_MARKETPLACE = `https://marketplace.visualstudio.com/items?itemName=${VSCODE_EXTENSION_ID}`
 export const OPEN_VSX = "https://open-vsx.org/extension/oxabl-project/oxabl"
 export const VSCODE_INSTALL = `code --install-extension ${VSCODE_EXTENSION_ID}`
-export const VSCODE_README =
-  "https://github.com/oxabl-project/oxabl/blob/master/clients/vscode/README.md"
 // The release the CI snippet pins. scripts/update-cli-version.mjs keeps it at
 // the newest oxabl-v* release (the cli-version workflow runs it every night).
 export const CLI_VERSION = "9.0.0"

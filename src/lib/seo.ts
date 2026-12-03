@@ -10,5 +10,5 @@ export const DESCRIPTION =
   "Fast, open source toolchain for Progress OpenEdge ABL, written in Rust: incremental builds, lint, format, a language server and a VS Code extension. Unofficial and unaffiliated."
 
 export const OG_IMAGE_PATH = "/og.png"
-export const OG_IMAGE_ALT = "oxabl: ABL developers deserve modern toolchains."
+export const OG_IMAGE_ALT = "oxabl: The modern ABL toolchain."
 export const OG_IMAGE_SIZE = { width: 1200, height: 630 }

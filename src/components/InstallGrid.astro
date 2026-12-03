@@ -76,13 +76,6 @@ const inlineCode = "font-code text-code whitespace-nowrap text-ink"
         label="CLI / Windows x86_64"
         command={INSTALL_SCRIPT_WINDOWS}
       />
-      <p class="mt-6 text-body text-ink-muted">
-        Installs the release binary in <code class={inlineCode}
-          >~/.local/bin</code
-        >, or <code class={inlineCode}>%LOCALAPPDATA%\oxabl\bin</code> on Windows,
-        and keeps it current. <code class={inlineCode}>oxabl self-update</code> updates
-        it now.
-      </p>
     </div>
     <MobileCollapse
       bodyClass="px-6 pb-6 md:px-12 md:pt-6"
@@ -97,11 +90,6 @@ const inlineCode = "font-code text-code whitespace-nowrap text-ink"
         >
         <CopyButton text={CARGO_INSTALL} label="the cargo command" />
       </div>
-      <p class="mt-6 text-body text-ink-muted">
-        This build does not update itself. Add <code class={inlineCode}
-          >--features remote-cache</code
-        > for the shared build cache.
-      </p>
     </MobileCollapse>
   </div>
 

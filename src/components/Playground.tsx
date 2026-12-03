@@ -1,6 +1,5 @@
 import * as React from "react"
 import {
-  CONFIG_PATH,
   DEFAULT_FILE,
   DEFAULT_PROJECT,
   folderOf,
@@ -8,6 +7,7 @@ import {
 } from "@/data/playground/project"
 import {
   EDITOR_OPTIONS,
+  editorFont,
   diagnosticsToMarkers,
   formatEdits,
   modelUri,
@@ -85,15 +85,15 @@ function problemsOf(path: string, report: FileReport | undefined): Problem[] {
 function failureHeadline(failure: OxablFailure): string {
   switch (failure.kind) {
     case "crash":
-      return `Internal error · engine ${failure.version} · recovered`
+      return `Internal error in engine ${failure.version}, recovered`
     case "timeout":
-      return "Engine timed out · restarted"
+      return "Engine timed out, restarted"
     case "unsupported":
       return "Unsupported browser"
     case "stale-artifact":
-      return "Engine build mismatch · reload required"
+      return "Engine build mismatch, reload required"
     case "load":
-      return "Engine failed to load · try again"
+      return "Engine failed to load, try again"
   }
 }
 
@@ -130,6 +130,8 @@ type Session = {
 
 export function Playground() {
   const containerRef = React.useRef<HTMLDivElement>(null)
+  const rootRef = React.useRef<HTMLDivElement>(null)
+  const [expanded, setExpanded] = React.useState(false)
   const session = React.useRef<Session | null>(null)
   const hintsOnRef = React.useRef(true)
   const failureRef = React.useRef<OxablFailure | null>(null)
@@ -244,8 +246,8 @@ export function Playground() {
       )
       setStatus(
         total === 0
-          ? `Clean · ${elapsed}ms`
-          : `${pluralize(total, "problem")} · ${elapsed}ms`
+          ? `Clean, ${elapsed} ms`
+          : `${pluralize(total, "problem")}, ${elapsed} ms`
       )
       setBusy(false)
       refreshInlayHints()
@@ -260,7 +262,7 @@ export function Playground() {
         if (disposed) return
         setStatus(
           error !== null
-            ? `Formatter left source unchanged · ${error}`
+            ? `Formatter left source unchanged: ${error}`
             : changed
               ? "Formatted"
               : "Already formatted"
@@ -315,7 +317,7 @@ export function Playground() {
         return
       }
       await analyzeAll()
-      setStatus((text) => `Reset · ${text}`)
+      setStatus((text) => `Reset, ${text}`)
     }
 
     for (const [path, model] of models) {
@@ -367,7 +369,7 @@ export function Playground() {
     // The editor font must be loaded before Monaco measures its glyphs.
     void (async () => {
       try {
-        await document.fonts.load('14px "IBM Plex Mono"')
+        await document.fonts.load(`14px ${editorFont()}`)
       } catch {
         // Measure with the fallback; the editor stays usable.
       }
@@ -498,11 +500,50 @@ export function Playground() {
     )
   }
 
+  // The browser's full screen where the page may take it. Elsewhere (an
+  // iPhone gives full screen only to video) the playground covers the
+  // window instead. Either way the editor and the problems fill the height.
+  function onToggleExpanded() {
+    const root = rootRef.current
+    if (!root) return
+    if (document.fullscreenElement) {
+      void document.exitFullscreen()
+      return
+    }
+    if (!expanded && document.fullscreenEnabled) {
+      root.requestFullscreen().catch(() => setExpanded(true))
+      return
+    }
+    setExpanded(!expanded)
+  }
+
+  React.useEffect(() => {
+    const sync = () =>
+      setExpanded(document.fullscreenElement === rootRef.current)
+    document.addEventListener("fullscreenchange", sync)
+    return () => document.removeEventListener("fullscreenchange", sync)
+  }, [])
+
+  React.useEffect(() => {
+    if (!expanded || document.fullscreenElement) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExpanded(false)
+    }
+    document.addEventListener("keydown", onKey)
+    return () => document.removeEventListener("keydown", onKey)
+  }, [expanded])
+
   return (
-    <div className="screen-material border border-screen-rule bg-screen text-screen-ink">
+    <div
+      ref={rootRef}
+      data-playground-expanded={expanded}
+      className={`screen-material border border-screen-rule bg-screen text-screen-ink ${
+        expanded ? "fixed inset-0 z-50 flex flex-col overflow-auto" : ""
+      }`}
+    >
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-3 border-b border-screen-rule px-4 py-3 font-chrome text-chrome uppercase md:py-0">
         <span className="text-screen-ink">Playground / sports2000 project</span>
-        <span className="text-screen-ink-muted">oxabl_wasm · web worker</span>
+        <span className="text-screen-ink-muted">oxabl_wasm, web worker</span>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-screen-rule px-4 py-3 md:px-6">
@@ -540,10 +581,23 @@ export function Playground() {
           >
             Reset
           </button>
+          <button
+            type="button"
+            aria-pressed={expanded}
+            onClick={onToggleExpanded}
+            data-playground-expand
+            className={BUTTON}
+          >
+            {expanded ? "Exit full screen" : "Full screen"}
+          </button>
         </div>
       </div>
 
-      <div className="grid md:grid-cols-[14rem_minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)_20rem]">
+      <div
+        className={`grid md:grid-cols-[14rem_minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)_20rem] ${
+          expanded ? "min-h-0 flex-1 lg:grid-rows-[minmax(0,1fr)]" : ""
+        }`}
+      >
         <nav
           aria-label="Project files"
           className="border-b border-screen-rule py-3 md:border-r md:border-b-0 lg:row-span-1"
@@ -574,23 +628,29 @@ export function Playground() {
           </div>
         </nav>
 
-        <div className="min-w-0 border-b border-screen-rule lg:border-b-0">
+        <div className="min-h-0 min-w-0 border-b border-screen-rule lg:border-b-0">
           <div
             ref={containerRef}
             data-playground-editor
             data-active-file={activePath}
-            className="h-[528px] w-full overflow-hidden"
+            className={`w-full overflow-hidden ${
+              expanded ? "h-[calc(100dvh-14rem)] lg:h-full" : "h-[528px]"
+            }`}
           />
         </div>
 
-        <div className="min-w-0 border-t border-screen-rule lg:border-t-0 lg:border-l">
+        <div className="min-h-0 min-w-0 border-t border-screen-rule lg:border-t-0 lg:border-l">
           <div className="flex min-h-12 items-center justify-between border-b border-screen-rule px-4 font-chrome text-chrome uppercase">
             <span className="text-screen-ink">Problems</span>
             <span className="text-screen-ink-muted" data-playground-count>
               {problemCount}
             </span>
           </div>
-          <div className="max-h-[336px] overflow-y-auto lg:h-[480px] lg:max-h-none">
+          <div
+            className={`max-h-[336px] overflow-y-auto lg:max-h-none ${
+              expanded ? "lg:h-[calc(100%-3rem)]" : "lg:h-[480px]"
+            }`}
+          >
             {failure ? (
               <div className="p-4 font-code text-code">
                 <p className="text-screen-ink">
@@ -623,7 +683,7 @@ export function Playground() {
               </div>
             ) : clean ? (
               <div className="m-4 border border-ok-screen p-4 font-code text-code text-ok-screen">
-                <p>PASS · no diagnostics</p>
+                <p>PASS, no diagnostics</p>
                 <p className="mt-2 text-screen-ink-muted">
                   Every file in the project is clean.
                 </p>
@@ -688,9 +748,8 @@ export function Playground() {
       </div>
 
       <div className="flex min-h-[72px] items-center border-t border-screen-rule px-4 py-3 font-code text-code text-screen-ink-muted md:px-6">
-        Monaco and oxabl_wasm run in this browser, the engine in a web worker,
-        over a virtual Sports2000 project with its schema. Nothing you type
-        leaves the page. Edit {CONFIG_PATH} to change the lint rules.
+        oxabl compiled to WebAssembly runs in your browser with an example
+        Sports2000 project.
       </div>
     </div>
   )

@@ -54,7 +54,14 @@ export { monaco }
 export const WORKSPACE_URI_PREFIX = "file:///workspace/"
 export const THEME_LIGHT_HOST = "oxabl-screen-light-host"
 export const THEME_DARK_HOST = "oxabl-screen-dark-host"
-export const EDITOR_FONT = '"IBM Plex Mono", monospace'
+// The code font as the page declares it. Astro's font API gives the face a
+// generated family name, so it is read from the CSS variable, not spelled out.
+export function editorFont(): string {
+  const declared = getComputedStyle(document.documentElement)
+    .getPropertyValue("--font-plex-mono")
+    .trim()
+  return declared || "monospace"
+}
 
 export function modelUri(path: string): monaco.Uri {
   return monaco.Uri.parse(WORKSPACE_URI_PREFIX + path)
@@ -443,7 +450,7 @@ export function setupMonaco(): void {
 
 export const EDITOR_OPTIONS: monaco.editor.IStandaloneEditorConstructionOptions =
   {
-    fontFamily: EDITOR_FONT,
+    fontFamily: editorFont(),
     fontSize: 14,
     lineHeight: 24,
     fontLigatures: false,
@@ -459,7 +466,7 @@ export const EDITOR_OPTIONS: monaco.editor.IStandaloneEditorConstructionOptions 
     hideCursorInOverviewRuler: true,
     overviewRulerBorder: false,
     fixedOverflowWidgets: true,
-    inlayHints: { enabled: "on", fontSize: 12, fontFamily: EDITOR_FONT },
+    inlayHints: { enabled: "on", fontSize: 12, fontFamily: editorFont() },
     bracketPairColorization: { enabled: false },
     guides: { bracketPairs: false, indentation: true },
     // Suggestions are the engine's alone: no word-based filler beside them.
