@@ -264,7 +264,7 @@ The install block ends its left column with a `Supply chain and tests` cell: the
 
 ### The replaces block
 
-An ABL developer understands a new tool fastest by the tools it replaces. Under the Proparse chart, one ruled table names the job, the tool an ABL shop uses for it today and what in oxabl does it: Riverside's VS Code extension, SonarQube, Proparse and PCT. Name only tools oxabl really replaces for that job. Progress Developer Studio is not on the list: VS Code replaces it, and it has features oxabl does not. Below `md` each row stacks as job, old tool, oxabl.
+An ABL developer understands a new tool fastest by the tools it replaces. Under the Proparse chart, one ruled table names the job, the tool an ABL shop may use for it today (_If you use today_) and what oxabl offers for it (_oxabl offers_). The wording is gentle on purpose: it says where oxabl fits, not that the other tool is wrong: Riverside's VS Code extension, SonarQube, Proparse and PCT. Name only tools oxabl really replaces for that job. Progress Developer Studio is not on the list: VS Code replaces it, and it has features oxabl does not. Below `md` each row stacks as job, old tool, oxabl.
 
 ### The lint block
 

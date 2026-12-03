@@ -16,7 +16,7 @@ const rows = [
   {
     job: "Parse",
     instead: "Proparse",
-    use: "The oxabl parser, in every command",
+    use: "The oxabl parser, built into every command",
     code: false,
   },
   { job: "Build", instead: "PCT", use: "oxabl build", code: true },
@@ -36,8 +36,12 @@ const cell = "px-4 py-3"
       class="border-b border-rule-strong font-chrome text-chrome text-ink-muted uppercase"
     >
       <th scope="col" class={`${cell} font-normal md:w-1/5`}>Job</th>
-      <th scope="col" class={`${cell} font-normal md:w-2/5`}>Instead of</th>
-      <th scope="col" class={`${cell} font-normal`}>Use</th>
+      <th scope="col" class={`${cell} font-normal md:w-2/5`}
+        >If you use today</th
+      >
+      <th scope="col" class={`${cell} font-normal`}
+        ><span class="normal-case">oxabl</span> offers</th
+      >
     </tr>
   </thead>
   <tbody>
