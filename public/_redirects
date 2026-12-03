@@ -1,0 +1,4 @@
+# The install commands on the site fetch these paths (src/lib/install.ts).
+# They redirect to the scripts in the oxabl repository, so there is one copy.
+/install https://raw.githubusercontent.com/oxabl-project/oxabl/master/scripts/install.sh 302
+/install.ps1 https://raw.githubusercontent.com/oxabl-project/oxabl/master/scripts/install.ps1 302

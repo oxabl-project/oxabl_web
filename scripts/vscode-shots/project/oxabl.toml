@@ -1,0 +1,27 @@
+[workspace]
+name = "sports2000"
+
+[workspace.sources]
+directories = ["src"]
+include_paths = ["src", "inc"]
+
+[workspace.schema]
+files = ["schema/sports2000.df"]
+
+[workspace.preprocessor]
+proversion = "12.8"
+opsys = "UNIX"
+
+[workspace.lint]
+enable = ["strict.locks", "strict.transactions", "strict.access"]
+
+[workspace.style]
+indent_size = 4
+keyword_case = "Uppercase"
+
+[build]
+output = ".oxabl/rcode"
+
+[build.workers]
+command = ["_progres", "-b", "-q", "-db", "sports2000", "-H", "localhost", "-S", "20931", "-p", "{program}"]
+count = 2

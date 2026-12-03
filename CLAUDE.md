@@ -58,6 +58,15 @@ index under every URL).
   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set
 - The workflow reads both from the repository's Actions secrets.
 
+## Install redirects
+
+The install commands (`src/lib/install.ts`) fetch `https://oxabl.org/install`
+and `https://oxabl.org/install.ps1`. `public/_redirects` sends each with a 302
+to its script in the oxabl repository, so the scripts have one copy. `pnpm
+seo:check` fails when `dist/_redirects` lacks either rule or holds any other
+rule; `pnpm seo:check --live` checks that oxabl.org answers both with the 302.
+Check a change locally with `pnpm dlx wrangler@4 dev` and `curl -I`.
+
 ## SEO
 
 - `src/lib/seo.ts` holds the site URL, default title and description, and the
@@ -82,6 +91,41 @@ index under every URL).
 - Search Console: verify the _Domain_ property with a DNS TXT record in
   Cloudflare (covers `docs.` too), then submit the sitemap. A meta tag would go
   in the layout head; a file in `public/`.
+
+## The VS Code page (`/vscode/`)
+
+`src/pages/vscode.astro` presents the VS Code extension. Its figures are real
+screenshots in `src/assets/vscode/`, each in a light and a dark variant of the
+oxabl paper theme (`DESIGN.md`, "The VS Code page"). `src/components/Shot.astro`
+renders a pair as AVIF with a WebP fallback and shows the one that matches the
+site theme. `scripts/vscode-shots/README.md` says how to take the shots again:
+the sample project, the theme, the OpenEdge database and the scene script.
+
+The marketplace links and the extension identifier live in
+`src/lib/install.ts`. Copy about a feature follows the extension README at
+`~/work/oxabl/clients/vscode/README.md`; check a claim there before you change
+it.
+
+## Layout shift and Lighthouse
+
+Nothing may move after the first paint (`DESIGN.md`, "Fonts"). After a change
+to fonts, the masthead or anything a script shows or hydrates, run
+`pnpm build && pnpm layout:check`. It loads `/` and `/vscode/` at 390 and
+1440 px with the fonts held back, lays each page out with and without
+JavaScript, and fails on any shift. Like `pnpm playground:check`, it needs a
+local Playwright browser and is not run in CI. Lighthouse on `/` and
+`/vscode/`, mobile and desktop, scores at least 99 in every category; the 404
+page's SEO score is low by design (`noindex`).
+
+## The CLI version in the CI snippet
+
+`CLI_VERSION` in `src/lib/install.ts` is the oxabl release that the home page's
+CI snippet pins. `.github/workflows/cli-version.yml` runs
+`scripts/update-cli-version.mjs` every night: it sets the newest `oxabl-v*`
+release that has the Linux binary and its checksum, commits to `master` and
+starts the deploy. GitHub's "latest" release is the VS Code extension, so the
+script reads the tags, not `releases/latest`. `node
+scripts/update-cli-version.mjs --check` exits 1 when the pin is out of date.
 
 ## Regenerating the vendored keyword data
 
@@ -118,6 +162,19 @@ Check that the vendored data still exactly matches a read-only oxabl workspace:
 pnpm keywords:check -- /home/evanr/work/oxabl
 ```
 
+## Vendored test counts
+
+`src/data/test-counts.json` holds the number of tests and fuzz targets in the
+oxabl repository, for the install block. Regenerate and check it with:
+
+```
+pnpm tests:generate -- ~/work/oxabl
+pnpm tests:check -- ~/work/oxabl
+```
+
+The page rounds the test count down to the hundred; the check fails only when
+that rounded figure or the fuzz target count changes.
+
 ## Vendored Sports2000 schema (`src/data/playground/sp2k.df`)
 
 The playground's virtual project uses `src/data/playground/sp2k.df`, a verbatim
@@ -138,16 +195,10 @@ lists every file that uses classes with an `@source` line. A new component
 without one renders with its classes silently missing (dev and build alike).
 `pnpm sources:check` (CI runs it before the build) fails on such a file.
 
-## The check JSON example
+## The oxabl.toml example
 
-The consumer block in `src/components/RunIt.tsx` shows `oxabl check src --json`
-run in `examples/check` (the fixture is oxabl's
-`crates/oxabl_analyze/tests/fixtures/undefined_symbol.p`). Its output is vendored
-as `src/data/check-output.json`, and the four consumer tabs are transcripts of
-real runs against that file. After a CLI change, rerun it from `examples/check`
-with the released binary, diff it against the vendored file, and rerun every
-consumer whose input changed. The `oxabl.toml` shown beside the CLI lines must
-parse: check it with `oxabl build --print-config` in a copy of that directory.
+The `oxabl.toml` in the install block (`src/components/InstallGrid.astro`) must
+parse: check it with `oxabl build --print-config` in a scratch directory.
 
 ## Benchmark figures
 

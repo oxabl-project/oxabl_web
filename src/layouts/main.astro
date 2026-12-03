@@ -1,4 +1,5 @@
 ---
+import { Font } from "astro:assets"
 import "@/styles/global.css"
 import {
   DESCRIPTION,
@@ -48,7 +49,7 @@ const structuredData = {
       url: `${SITE}/`,
       description,
       applicationCategory: "DeveloperApplication",
-      operatingSystem: "Linux",
+      operatingSystem: "Windows, Linux",
       sameAs: [REPO, CRATE],
       isAccessibleForFree: true,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -72,6 +73,10 @@ const structuredData = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Font cssVariable="--font-plex-sans" preload />
+    <Font cssVariable="--font-plex-mono" preload />
+    <Font cssVariable="--font-martian-chrome" preload />
+    <Font cssVariable="--font-michroma" preload />
     <meta name="description" content={description} />
     <meta
       name="theme-color"
@@ -133,6 +138,12 @@ const structuredData = {
         if (dark) root.classList.add("dark")
         root.dataset.themeMode = mode
         root.style.colorScheme = dark ? "dark" : "light"
+        // The install commands for the reader's system come first.
+        const platform =
+          (navigator.userAgentData && navigator.userAgentData.platform) ||
+          navigator.platform ||
+          ""
+        if (/win/i.test(platform)) root.dataset.os = "windows"
       })()
     </script>
     <title>{title}</title>

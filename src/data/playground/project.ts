@@ -1,5 +1,5 @@
 /**
- * The playground's virtual project: five files, shown in this order in the
+ * The playground's virtual project: six files, shown in this order in the
  * file rail. `scripts/check-example-project.mjs` runs the same files through
  * the vendored engine and asserts the findings the playground promises.
  */
@@ -9,6 +9,7 @@ import config from "./oxabl.toml?raw"
 import orderTotals from "./inc/order-totals.i?raw"
 import orderFulfillment from "./src/order-fulfillment.p?raw"
 import creditCheck from "./src/credit-check.p?raw"
+import salesReport from "./src/sales-report.p?raw"
 import sp2k from "./sp2k.df?raw"
 
 export type PlaygroundLanguage = "abl" | "toml" | "abl-df"
@@ -26,6 +27,7 @@ export const DEFAULT_PROJECT: readonly PlaygroundFile[] = [
   { path: CONFIG_PATH, language: "toml", text: config },
   { path: "src/order-fulfillment.p", language: "abl", text: orderFulfillment },
   { path: "src/credit-check.p", language: "abl", text: creditCheck },
+  { path: "src/sales-report.p", language: "abl", text: salesReport },
   { path: "inc/order-totals.i", language: "abl", text: orderTotals },
   { path: "schema/sp2k.df", language: "abl-df", text: sp2k },
 ]

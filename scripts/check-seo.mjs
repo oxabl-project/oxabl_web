@@ -36,7 +36,10 @@ async function get(path) {
       return null
     }
   }
-  const file = join(dist, path === "/" ? "index.html" : path.replace(/^\//, ""))
+  const file = join(
+    dist,
+    path.replace(/^\//, "") + (path.endsWith("/") ? "index.html" : "")
+  )
   if (!existsSync(file)) return null
   const bytes = readFileSync(file)
   return {
@@ -237,6 +240,42 @@ if (robots) {
   }
 }
 
+// Every page besides the home page: its own canonical, title and description.
+for (const path of ["/vscode/"]) {
+  const page = await get(path)
+  check(page?.status === 200, `${path} is served with status 200`)
+  if (!page) continue
+  const html = page.text
+  const canonicals = [...html.matchAll(/<link\s[^>]*rel="canonical"[^>]*>/g)]
+  check(
+    canonicals.length === 1 &&
+      attr(canonicals[0][0], "href") === `${site}${path}`,
+    `${path} has exactly one canonical, ${site}${path}`
+  )
+  check(
+    metaContent(html, "property", "og:url")[0] === `${site}${path}`,
+    `${path} og:url is ${site}${path}`
+  )
+  const title = /<title>([^<]*)<\/title>/.exec(html)?.[1].trim() ?? ""
+  const homeTitle = /<title>([^<]*)<\/title>/.exec(home?.text ?? "")?.[1].trim()
+  check(
+    title.length >= 10 && title !== homeTitle,
+    `${path} has a title of its own`
+  )
+  const description = metaContent(html, "name", "description")
+  check(
+    description.length === 1 &&
+      description[0].length >= 50 &&
+      description[0] !==
+        metaContent(home?.text ?? "", "name", "description")[0],
+    `${path} has one description of its own`
+  )
+  check(
+    !robotsMetas(html).some(blocksIndexing),
+    `${path} has no noindex robots meta`
+  )
+}
+
 const index = await get("/sitemap-index.xml")
 check(
   index?.status === 200 && index.text.includes("sitemap-0.xml"),
@@ -246,6 +285,10 @@ const map = await get("/sitemap-0.xml")
 check(
   map?.status === 200 && map.text.includes(`<loc>${site}/</loc>`),
   "sitemap-0.xml lists the home page"
+)
+check(
+  map?.text.includes(`<loc>${site}/vscode/</loc>`) ?? false,
+  "sitemap-0.xml lists /vscode/"
 )
 check(!/<loc>[^<]*404/.test(map?.text ?? ""), "sitemap omits the 404")
 if (!live && map) {
@@ -289,18 +332,54 @@ if (notFound) {
   check(!/ld\+json/.test(notFound.text), "the 404 page has no JSON-LD")
 }
 
+// The install commands fetch these paths; each redirects to its script in the
+// oxabl repository. No other redirect may exist: a redirect changes what
+// crawlers see without touching the HTML.
+const scripts =
+  "https://raw.githubusercontent.com/oxabl-project/oxabl/master/scripts"
+const installRedirects = new Map([
+  ["/install", `${scripts}/install.sh`],
+  ["/install.ps1", `${scripts}/install.ps1`],
+])
+
 if (live) {
   const unknown = await get(`/no-such-page-${Date.now()}`)
   check(
     unknown?.status === 404,
     "an unknown path answers 404, not the home page"
   )
-} else {
-  // Headers and redirects change what crawlers see without touching the HTML.
-  for (const file of ["_headers", "_redirects"]) {
+  for (const [path, target] of installRedirects) {
+    const res = await get(path)
     check(
-      !existsSync(join(dist, file)),
-      `dist/${file} is absent (this check does not read it)`
+      res?.status === 302 && res.headers.get("location") === target,
+      `${path} redirects (302) to ${target}, got ${res?.status} ${res?.headers.get("location")}`
+    )
+  }
+} else {
+  check(
+    !existsSync(join(dist, "_headers")),
+    "dist/_headers is absent (this check does not read it)"
+  )
+  const rules = existsSync(join(dist, "_redirects"))
+    ? readFileSync(join(dist, "_redirects"), "utf8")
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line && !line.startsWith("#"))
+        .map((line) => line.split(/\s+/))
+    : []
+  const found = new Map(
+    rules.map(([from, to, code]) => [from, `${to} ${code}`])
+  )
+  for (const [path, target] of installRedirects) {
+    check(
+      found.get(path) === `${target} 302`,
+      `dist/_redirects sends ${path} to ${target} with a 302`
+    )
+  }
+  for (const [from] of rules) {
+    check(
+      installRedirects.has(from),
+      `dist/_redirects holds only the install redirects, not ${from}`
     )
   }
   let wrangler = null

@@ -2,22 +2,37 @@
 // The speed block (DESIGN.md, "The speed block"): one ruled bar chart for each
 // thing a developer measures. Every figure is a measured result; `bench` names
 // the benchmark in the oxabl repository that produced it. Lower is better.
+import { LINT_FILE, LINT_WORKSPACE } from "@/lib/figures"
+
+interface Props {
+  // Render only these charts, or every chart but these. The home page shows
+  // the Proparse chart under the masthead and the rest in the speed block.
+  only?: string[]
+  skip?: string[]
+  // The level of the chart titles: 3 inside the speed block, 2 where a chart
+  // stands alone as a block.
+  level?: 2 | 3
+}
+
+const { only, skip = [], level = 3 } = Astro.props
+const Title = level === 2 ? "h2" : "h3"
 type Bar = {
   label: string
   bench: string
   value: number
   display: string
-  note?: string
   // Shown as a tag beside the label, because a 1-thread and a 16-thread run
   // share one chart and must not be read as the same kind of run.
   threads?: number
+  // Another tool's figure. Its bar stays an outline; oxabl's is filled.
+  rival?: boolean
 }
 
 // A group has its own scale and unit. Groups split one chart only where one
 // scale would hide the smaller figures; bars inside a group always share one.
 type Group = {
   heading?: string
-  unit: string
+  unit: "ms" | "s" | "MB"
   bars: Bar[]
 }
 
@@ -25,19 +40,21 @@ type Chart = {
   id: string
   title: string
   caption: string
+  // For a chart that compares oxabl with another tool: what the ratio of
+  // the two figures means ("faster"). The readout beside the title gives the
+  // ratio for each thread count, computed from the bars.
+  advantage?: string
   reference?: { value: number; label: string }
   groups: Group[]
 }
 
-const failedNone = "0 of 10,386 files failed"
-
-const charts: Chart[] = [
+const allCharts: Chart[] = [
   {
     id: "editor",
     title: "In-editor performance",
     caption:
       "A screen refreshes every 16.7 ms at 60 Hz. Each answer arrives before the next refresh.",
-    reference: { value: 16.7, label: "16.7 ms · one frame at 60 Hz" },
+    reference: { value: 16.7, label: "16.7 ms, one frame at 60 Hz" },
     groups: [
       {
         unit: "ms",
@@ -84,7 +101,7 @@ const charts: Chart[] = [
       "Every reference of a class and its 70 methods, across 2,000 programs that use it.",
     reference: {
       value: 100,
-      label: "100 ms · a response stops feeling instant",
+      label: "100 ms, a response stops feeling instant",
     },
     groups: [
       {
@@ -102,7 +119,7 @@ const charts: Chart[] = [
   },
   {
     id: "format-lint",
-    title: "Format & Lint Speed",
+    title: "Format and lint",
     caption:
       "From the command line, on one program and on a 10,386-file workspace.",
     groups: [
@@ -118,14 +135,14 @@ const charts: Chart[] = [
           },
           {
             label: "Lint",
-            bench: "check/file",
-            value: 3.1,
-            display: "3.1 ms",
+            bench: LINT_FILE.bench,
+            value: LINT_FILE.value,
+            display: LINT_FILE.display,
           },
         ],
       },
       {
-        heading: "10,386 files, 4.07 million lines, 16 threads",
+        heading: `${LINT_WORKSPACE.files} files, ${LINT_WORKSPACE.lines} lines, ${LINT_WORKSPACE.threads} threads`,
         unit: "s",
         bars: [
           {
@@ -137,10 +154,10 @@ const charts: Chart[] = [
           },
           {
             label: "Lint every file",
-            bench: "scripts/bench/cli.sh check-ws",
-            value: 6.2,
-            display: "6.2 s",
-            threads: 16,
+            bench: LINT_WORKSPACE.bench,
+            value: LINT_WORKSPACE.value,
+            display: LINT_WORKSPACE.display,
+            threads: LINT_WORKSPACE.threads,
           },
         ],
       },
@@ -149,8 +166,9 @@ const charts: Chart[] = [
   {
     id: "proparse",
     title: "Proparse vs. oxabl",
+    advantage: "faster",
     caption:
-      "Preprocess, lex and parse all 10,386 files into a syntax tree. Proparse times are warm JVM passes.",
+      "Preprocess, lex and parse 10,386 files into a syntax tree. Proparse times are warm JVM passes.",
     groups: [
       {
         unit: "s",
@@ -160,23 +178,14 @@ const charts: Chart[] = [
             bench: "compare.sh --threads 1",
             value: 13.6,
             display: "13.6 s",
-            note: failedNone,
-            threads: 1,
-          },
-          {
-            label: "Proparse (Consultingwerk 5.1.0)",
-            bench: "compare.sh --threads 1",
-            value: 165.5,
-            display: "166 s",
-            note: `${failedNone} · one thread only: its settings are process-wide`,
             threads: 1,
           },
           {
             label: "Proparse (Riverside 3.11.1)",
+            rival: true,
             bench: "compare.sh --threads 1",
             value: 260.2,
             display: "260 s",
-            note: failedNone,
             threads: 1,
           },
           {
@@ -184,15 +193,14 @@ const charts: Chart[] = [
             bench: "compare.sh --threads 16",
             value: 2.2,
             display: "2.2 s",
-            note: failedNone,
             threads: 16,
           },
           {
             label: "Proparse (Riverside 3.11.1)",
+            rival: true,
             bench: "compare.sh --threads 16",
             value: 85.5,
             display: "86 s",
-            note: failedNone,
             threads: 16,
           },
         ],
@@ -202,11 +210,12 @@ const charts: Chart[] = [
   {
     id: "memory",
     title: "Memory",
+    advantage: "less memory",
     caption:
       "Peak resident memory of the process, as the operating system counts it.",
     groups: [
       {
-        heading: "oxabl in daily use",
+        heading: "In daily use",
         unit: "MB",
         bars: [
           {
@@ -232,8 +241,7 @@ const charts: Chart[] = [
         ],
       },
       {
-        heading:
-          "Parse of all 10,386 files · the JVM runs with its default heap",
+        heading: "Parse of 10,386 files, the JVM with its default heap",
         unit: "MB",
         bars: [
           {
@@ -244,14 +252,8 @@ const charts: Chart[] = [
             threads: 1,
           },
           {
-            label: "Proparse (Consultingwerk 5.1.0)",
-            bench: "compare.sh --threads 1",
-            value: 864,
-            display: "864 MB",
-            threads: 1,
-          },
-          {
             label: "Proparse (Riverside 3.11.1)",
+            rival: true,
             bench: "compare.sh --threads 1",
             value: 1864,
             display: "1,864 MB",
@@ -266,6 +268,7 @@ const charts: Chart[] = [
           },
           {
             label: "Proparse (Riverside 3.11.1)",
+            rival: true,
             bench: "compare.sh --threads 16",
             value: 8580,
             display: "8,580 MB",
@@ -276,6 +279,39 @@ const charts: Chart[] = [
     ],
   },
 ]
+
+const charts = allCharts.filter(
+  (chart) =>
+    (only === undefined || only.includes(chart.id)) && !skip.includes(chart.id)
+)
+
+const unitNames: Record<Group["unit"], string> = {
+  ms: "Milliseconds",
+  s: "Seconds",
+  MB: "Megabytes",
+}
+
+// "19× faster on 1 thread, 39× on 16 threads": for each thread count, the
+// other tool's figure over oxabl's.
+function ratios(chart: Chart): string | undefined {
+  if (!chart.advantage) return undefined
+  const parts: string[] = []
+  for (const group of chart.groups) {
+    for (const ours of group.bars.filter((bar) => !bar.rival)) {
+      const theirs = group.bars.find(
+        (bar) => bar.rival && bar.threads === ours.threads
+      )
+      if (!theirs || !ours.threads) continue
+      const ratio = Math.round(theirs.value / ours.value)
+      parts.push(
+        parts.length === 0
+          ? `${ratio}× ${chart.advantage} on ${threadTag(ours.threads)}`
+          : `${ratio}× on ${threadTag(ours.threads)}`
+      )
+    }
+  }
+  return parts.length > 0 ? parts.join(", ") : undefined
+}
 
 // The scale of a group starts at zero and ends a little past its largest
 // figure or the chart's reference line, so neither touches the edge.
@@ -321,9 +357,16 @@ const rowGrid = `${columns} md:items-center`
   {
     charts.map((chart) => (
       <figure aria-labelledby={`speed-${chart.id}`}>
-        <h3 id={`speed-${chart.id}`} class="text-heading font-medium">
-          {chart.title}
-        </h3>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-12 gap-y-3">
+          <Title id={`speed-${chart.id}`} class="text-heading font-medium">
+            {chart.title}
+          </Title>
+          {ratios(chart) && (
+            <p class="font-chrome text-chrome text-ink uppercase">
+              {ratios(chart)}
+            </p>
+          )}
+        </div>
         <p class="mt-2 text-body text-ink-muted">{chart.caption}</p>
         <div class="mt-6 border border-rule-strong">
           {chart.groups.map((group) => {
@@ -335,8 +378,8 @@ const rowGrid = `${columns} md:items-center`
                   <span>{group.heading ?? "Lower is better"}</span>
                   <span class="shrink-0">
                     {group.heading
-                      ? `Lower is better · ${group.unit}`
-                      : group.unit}
+                      ? `Lower is better / ${unitNames[group.unit]}`
+                      : unitNames[group.unit]}
                   </span>
                 </div>
                 <div class="relative">
@@ -394,16 +437,16 @@ const rowGrid = `${columns} md:items-center`
                           <p class="font-code text-code wrap-anywhere text-ink-muted">
                             {bar.bench}
                           </p>
-                          {bar.note && (
-                            <p class="font-code text-code text-ink-muted">
-                              {bar.note}
-                            </p>
-                          )}
                         </div>
                         <div class="flex items-center gap-4">
                           <div class="relative h-6 flex-1">
                             <div
-                              class="absolute inset-y-0 left-0 border border-rule-strong"
+                              class:list={[
+                                "absolute inset-y-0 left-0",
+                                bar.rival
+                                  ? "border border-rule-strong"
+                                  : "bg-mark",
+                              ]}
                               style={`width: ${percent(bar.value, scale)}`}
                             />
                             {reference && (
@@ -433,11 +476,20 @@ const rowGrid = `${columns} md:items-center`
     ))
   }
 
-  <p class="font-chrome text-chrome text-ink-muted uppercase">
-    Measured 2026-11-27 · <a
-      href="https://github.com/oxabl-project/oxabl/commit/9370c9450673352675179d5759a561c1db122808"
-      >oxabl 9370c94</a
-    > · Intel Core i7-11700 · 8 cores / 16 threads · 32 GiB RAM · Linux · Rust 1.100.0
-    · every input is synthetic or committed in the oxabl repository
-  </p>
+  {
+    // The machine line belongs to the speed block, where every chart is.
+    only === undefined && (
+      <p class="font-chrome text-chrome text-ink-muted uppercase">
+        Measured 2026-11-27 /{" "}
+        <a
+          class="link text-ink"
+          href="https://github.com/oxabl-project/oxabl/commit/9370c9450673352675179d5759a561c1db122808"
+        >
+          commit 9370c94
+        </a>
+        , Intel Core i7-11700, 8 cores and 16 threads, 32 GiB RAM, Linux, Rust
+        1.100.0. Every input is synthetic or a committed fixture.
+      </p>
+    )
+  }
 </div>

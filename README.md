@@ -7,7 +7,7 @@ Part of the [`<kbd>` tag](https://github.com/evanbrobertson) brand family.
 ## Stack
 
 - [Astro](https://astro.build) 6
-- React islands for the playground, consumer tabs, and hex shader
+- React islands for the playground
 - Tailwind CSS 4
 - Michroma / Martian Mono / IBM Plex Sans / IBM Plex Mono
 
@@ -59,12 +59,12 @@ instance, so the next click works without a page reload.
 That module, not the component, is where engine failures are classified, because
 the four kinds are not interchangeable:
 
-| Kind | Meaning | Retryable? |
-| --- | --- | --- |
-| `crash` | A Rust panic trapped the module. Already healed by the time you see it. | Yes — the whole point |
-| `load` | Fetch or startup failed, possibly a flaky network on an 828 KB download. | Yes |
-| `unsupported` | The engine cannot compile or instantiate the module. | No — controls stay disabled |
-| `stale-artifact` | The module loaded but lacks the recovery exports, i.e. this `src/wasm/` is older than this code. | No — reload required |
+| Kind             | Meaning                                                                                          | Retryable?                  |
+| ---------------- | ------------------------------------------------------------------------------------------------ | --------------------------- |
+| `crash`          | A Rust panic trapped the module. Already healed by the time you see it.                          | Yes — the whole point       |
+| `load`           | Fetch or startup failed, possibly a flaky network on an 828 KB download.                         | Yes                         |
+| `unsupported`    | The engine cannot compile or instantiate the module.                                             | No — controls stay disabled |
+| `stale-artifact` | The module loaded but lacks the recovery exports, i.e. this `src/wasm/` is older than this code. | No — reload required        |
 
 The last one matters because nothing enforces lockstep between the two repos:
 `src/wasm/` is copied in by hand and neither repo's CI checks it. Rather than

@@ -74,7 +74,7 @@ const card = h(
               color: color.ink,
               maxWidth: 600,
             },
-            "ABL developers deserve modern toolchains."
+            "Cutting-edge, fast ABL tooling."
           ),
         ]
       ),

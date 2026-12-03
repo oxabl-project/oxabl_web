@@ -2,39 +2,31 @@
 
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
-@import "@fontsource-variable/ibm-plex-sans";
-@import "@fontsource/michroma";
-@import "@fontsource/ibm-plex-mono";
-
-@font-face {
-  font-family: "Martian Mono Chrome";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400 500;
-  src: url("../assets/fonts/martian-mono-chrome.woff2")
-    format("woff2-variations");
-  unicode-range: U+0020-0040, U+0041-005A, U+005B-0060, U+007B-007E;
-}
 
 @source "../pages/index.astro";
 @source "../pages/404.astro";
+@source "../pages/vscode.astro";
 @source "../layouts/main.astro";
 @source "../components/Logo.astro";
 @source "../components/MobileMenu.astro";
 @source "../components/Navbar.astro";
 @source "../components/Announcement.astro";
-@source "../components/HexHero.tsx";
 @source "../components/InstallCommand.astro";
 @source "../components/InstallGrid.astro";
 @source "../components/MobileCollapse.astro";
 @source "../components/TryOxabl.tsx";
 @source "../components/Playground.tsx";
 @source "../components/PipelineDiagram.astro";
-@source "../components/PipelineNode.astro";
-@source "../components/RunIt.tsx";
 @source "../components/SpeedCharts.astro";
 @source "../components/Surfaces.astro";
 @source "../components/ThemeControl.astro";
+@source "../components/Shot.astro";
+@source "../components/FeatureList.astro";
+@source "../components/Replaces.astro";
+@source "../components/LintRules.astro";
+@source "../components/Footer.astro";
+@source "../components/CopyButton.astro";
+@source "../components/ExtensionLinks.astro";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -68,6 +60,8 @@
 
   /* Signal on paper */
   --ok: oklch(0.62 0.14 150);
+  /* The icon's own green (public/favicon.svg): oxabl's bars in the speed block. */
+  --mark: #3f9142;
   --error: oklch(0.55 0.2 25);
   --warn: oklch(0.62 0.13 75);
 
@@ -76,8 +70,8 @@
   --error-screen: oklch(0.7 0.18 25);
   --warn-screen: oklch(0.8 0.12 75);
 
-  --type-display-size: 2.25rem;
-  --type-display-line-height: 2.5rem;
+  --type-display-size: 2.5rem;
+  --type-display-line-height: 3rem;
 }
 
 .dark {
@@ -103,15 +97,15 @@
 }
 
 @theme inline {
-  --font-wordmark: "Michroma", sans-serif;
-  --font-chrome: "Martian Mono Chrome", monospace;
-  --font-sans: "IBM Plex Sans Variable", sans-serif;
-  --font-code: "IBM Plex Mono", monospace;
-  --font-mono: "IBM Plex Mono", monospace;
+  --font-wordmark: var(--font-michroma);
+  --font-chrome: var(--font-martian-chrome);
+  --font-sans: var(--font-plex-sans);
+  --font-code: var(--font-plex-mono);
+  --font-mono: var(--font-plex-mono);
 
   --text-display: var(--type-display-size);
   --text-display--line-height: var(--type-display-line-height);
-  --text-display--letter-spacing: -0.02em;
+  --text-display--letter-spacing: -0.03em;
   --text-heading: 1.5rem;
   --text-heading--line-height: 2rem;
   --text-body: 1.0625rem;
@@ -142,6 +136,7 @@
   --color-syn-comment-print: var(--syn-comment-print);
   --color-syn-ident-print: var(--syn-ident-print);
   --color-ok: var(--ok);
+  --color-mark: var(--mark);
   --color-error: var(--error);
   --color-warn: var(--warn);
   --color-ok-screen: var(--ok-screen);
@@ -151,8 +146,8 @@
 
 @media (min-width: 48rem) {
   :root {
-    --type-display-size: 3.5rem;
-    --type-display-line-height: 3.75rem;
+    --type-display-size: 4.5rem;
+    --type-display-line-height: 4.5rem;
   }
 }
 
@@ -181,7 +176,7 @@
     margin: 0;
     background: var(--paper);
     color: var(--ink);
-    font-family: "IBM Plex Sans Variable", sans-serif;
+    font-family: var(--font-plex-sans);
   }
 
   a {
@@ -245,305 +240,8 @@
   border-radius: 0;
 }
 
-/* Static fallback for the framed shader screen. */
-.hero-grid {
-  background-color: var(--screen);
-  background-image:
-    linear-gradient(to right, var(--screen-rule) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--screen-rule) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-:root[data-hex-active] .hero-grid {
-  opacity: 0;
-}
-
 .vocabulary-field {
   mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
-}
-
-.pipeline-canvas {
-  min-width: 1200px;
-  color: var(--ink);
-}
-
-.pipeline-group-heading,
-.pipeline-analysis-out,
-.pipeline-sequence,
-.pipeline-node__name {
-  font-family: "Martian Mono Chrome", monospace;
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.pipeline-group-heading,
-.pipeline-analysis-out,
-.pipeline-sequence {
-  color: var(--ink-muted);
-}
-
-.pipeline-group-heading {
-  display: flex;
-  min-height: 72px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 24px;
-}
-
-.pipeline-group-heading--ruled {
-  margin-top: 48px;
-  border-top: 1px solid var(--ink);
-}
-
-.pipeline-spine-heading {
-  display: grid;
-  grid-template-columns: 18% 64% 18%;
-  justify-content: initial;
-}
-
-.pipeline-spine-heading > :first-child {
-  grid-column: 1;
-}
-
-.pipeline-spine-heading > :last-child {
-  grid-column: 2;
-}
-
-.pipeline-spine-row,
-.pipeline-analysis-out {
-  display: grid;
-  grid-template-columns: 18% 64% 18%;
-  align-items: stretch;
-}
-
-.pipeline-spine-row > .pipeline-node {
-  grid-column: 2;
-}
-
-/* A step of several crates at the same point in the pass: two columns of
-   nodes under one chrome caption, inside the spine's middle column. */
-.pipeline-spine-set {
-  display: grid;
-  grid-column: 2;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-}
-
-.pipeline-spine-set__heading {
-  grid-column: 1 / -1;
-  color: var(--ink-muted);
-  font-family: "Martian Mono Chrome", monospace;
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.pipeline-build-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-}
-
-.pipeline-build-row > .pipeline-node {
-  margin-inline: 12px;
-}
-
-.pipeline-sequence {
-  grid-column: 1;
-  align-self: center;
-  padding-right: 48px;
-  text-align: right;
-}
-
-.pipeline-spine-connector {
-  display: block;
-  width: 64%;
-  height: 24px;
-  margin-left: 18%;
-}
-
-.pipeline-analysis-out {
-  min-height: 48px;
-  align-items: center;
-}
-
-.pipeline-analysis-out span {
-  grid-column: 2;
-  text-align: right;
-}
-
-.pipeline-surface-row,
-.pipeline-shared-row {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  align-items: stretch;
-}
-
-.pipeline-surface-row > .pipeline-node {
-  grid-column: span 2;
-  margin-inline: 12px;
-}
-
-.pipeline-surface-connectors {
-  display: block;
-  width: 100%;
-  height: 72px;
-}
-
-.pipeline-shared-row {
-  position: relative;
-}
-
-.pipeline-shared-row > .pipeline-node {
-  margin-inline: 12px;
-}
-
-.pipeline-shared-row > .pipeline-node:nth-of-type(1) {
-  grid-column: 1 / span 2;
-}
-
-.pipeline-shared-row > .pipeline-node:nth-of-type(2) {
-  grid-column: 3 / span 4;
-}
-
-.pipeline-shared-row > .pipeline-node:nth-of-type(3) {
-  grid-column: 7 / span 2;
-}
-
-.pipeline-formatter-connector {
-  position: absolute;
-  top: calc(50% - 8px);
-  left: calc(25% - 12px);
-  width: 24px;
-  height: 16px;
-}
-
-.pipeline-foundation-row {
-  display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  align-items: stretch;
-  padding-bottom: 24px;
-}
-
-.pipeline-foundation-row > .pipeline-node {
-  grid-column: span 2;
-  margin-inline: 12px;
-}
-
-.pipeline-node {
-  min-width: 0;
-  padding: 24px;
-  border: 1px solid currentColor;
-}
-
-.pipeline-node__name {
-  display: block;
-  overflow-wrap: anywhere;
-}
-
-.pipeline-node__link {
-  text-decoration: underline;
-  text-decoration-color: var(--rule-strong);
-  text-underline-offset: 4px;
-}
-
-.pipeline-node__caption {
-  margin-top: 24px;
-  font-family: "IBM Plex Sans Variable", sans-serif;
-  font-size: 17px;
-  line-height: 28px;
-}
-
-.pipeline-connector line,
-.pipeline-connector path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.pipeline-connector polygon {
-  fill: var(--ink);
-}
-
-/* The stacked rendering of the crate graph. It is a sibling subtree of the
-   canvas above, not a restyling of it, and it only ever renders below `md`
-   because `md:hidden` on its wrapper is what scopes it — so none of these
-   rules carries a media query and none of them touches a `.pipeline-canvas`
-   descendant. The branching the canvas draws with SVG is deliberately absent
-   here; the `01`–`10` sequence numbers and a 24px connector rule carry the
-   order instead. */
-.pipeline-mobile {
-  color: var(--ink);
-}
-
-.pipeline-mobile-heading,
-.pipeline-mobile-sequence,
-.pipeline-mobile-out {
-  color: var(--ink-muted);
-  font-family: "Martian Mono Chrome", monospace;
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.pipeline-mobile-heading {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding: 24px;
-}
-
-/* The group's summary already ends on a 24px pad. */
-.mobile-collapse .pipeline-mobile-heading {
-  padding-top: 0;
-}
-
-.pipeline-mobile-stack {
-  display: flex;
-  flex-direction: column;
-  padding: 0 24px;
-}
-
-.pipeline-mobile-step {
-  display: flex;
-  flex-direction: column;
-}
-
-/* 16px of line plus 8px of lead: one baseline unit above the box it numbers. */
-.pipeline-mobile-sequence {
-  display: block;
-  padding-bottom: 8px;
-}
-
-.pipeline-mobile-connector {
-  width: 1px;
-  height: 24px;
-  margin: 0 auto;
-  background: currentColor;
-}
-
-.pipeline-mobile-out {
-  padding: 24px;
-  text-align: right;
-}
-
-.pipeline-mobile-set {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.pipeline-mobile-group {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding: 0 24px 24px;
 }
 
 /* MobileCollapse: closed by default below `md`, always open from `md` up.
@@ -617,4 +315,40 @@
     transition-property: none !important;
     animation: none !important;
   }
+}
+
+/* The install commands for the reader's system come first. The theme script in
+   the layout sets data-os before the first paint, so nothing moves. */
+:root[data-os="windows"] [data-install-os="windows"] {
+  order: -1;
+}
+
+/* A text link is underlined and ends with an arrow that says where it goes:
+   down to a block of this page, across to another page of the site, or out
+   to another site. The arrow is drawn in the link's own colour. */
+.link {
+  --link-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M2 8h12M9 3l5 5-5 5'/%3E%3C/svg%3E");
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 4px;
+}
+.link:hover {
+  text-decoration-color: currentColor;
+}
+.link[href^="#"],
+.link[href^="/#"] {
+  --link-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M8 2v12M3 9l5 5 5-5'/%3E%3C/svg%3E");
+}
+.link[href^="http"] {
+  --link-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M5 3h8v8M13 3 3 13'/%3E%3C/svg%3E");
+}
+.link::after {
+  content: "";
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-left: 0.35em;
+  background-color: currentColor;
+  mask: var(--link-arrow) center / contain no-repeat;
 }

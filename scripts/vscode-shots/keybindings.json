@@ -1,0 +1,93 @@
+[
+  {
+    "key": "ctrl+alt+f1",
+    "command": "workbench.action.closePanel"
+  },
+  {
+    "key": "ctrl+alt+f2",
+    "command": "editor.action.showHover",
+    "when": "editorTextFocus"
+  },
+  {
+    "key": "ctrl+alt+f3",
+    "command": "workbench.action.files.revert"
+  },
+  {
+    "key": "ctrl+alt+f4",
+    "command": "workbench.action.closeAllEditors"
+  },
+  {
+    "key": "ctrl+alt+f5",
+    "command": "workbench.action.terminal.killAll"
+  },
+  {
+    "key": "ctrl+alt+f6",
+    "command": "oxabl.schema.focus"
+  },
+  {
+    "key": "ctrl+alt+f7",
+    "command": "editor.action.peekImplementation",
+    "when": "editorTextFocus"
+  },
+  {
+    "key": "ctrl+alt+f8",
+    "command": "notifications.clearAll"
+  },
+  {
+    "key": "ctrl+alt+f9",
+    "command": "workbench.actions.view.problems"
+  },
+  {
+    "key": "ctrl+alt+f10",
+    "command": "workbench.files.action.focusFilesExplorer"
+  },
+  {
+    "key": "ctrl+alt+f11",
+    "command": "workbench.action.closeAuxiliaryBar"
+  },
+  {
+    "key": "ctrl+alt+f12",
+    "command": "oxabl.docs.openAtCursor",
+    "when": "editorTextFocus"
+  },
+  {
+    "key": "ctrl+shift+alt+f1",
+    "command": "workbench.view.debug"
+  },
+  {
+    "key": "ctrl+shift+alt+f2",
+    "command": "workbench.debug.action.focusVariablesView"
+  },
+  {
+    "key": "ctrl+shift+alt+f3",
+    "command": "workbench.action.debug.stop"
+  },
+  {
+    "key": "ctrl+shift+alt+f4",
+    "command": "workbench.view.explorer"
+  },
+  {
+    "key": "ctrl+shift+alt+f5",
+    "command": "editor.action.showReferences"
+  },
+  {
+    "key": "ctrl+shift+alt+f6",
+    "command": "references-view.showCallHierarchy"
+  },
+  {
+    "key": "ctrl+shift+alt+f7",
+    "command": "workbench.action.revertAndCloseActiveEditor"
+  },
+  {
+    "key": "ctrl+shift+alt+f8",
+    "command": "workbench.debug.viewlet.action.removeAllBreakpoints"
+  },
+  {
+    "key": "ctrl+shift+alt+f9",
+    "command": "workbench.action.reloadWindow"
+  },
+  {
+    "key": "ctrl+shift+alt+f10",
+    "command": "workbench.debug.action.focusRepl"
+  }
+]

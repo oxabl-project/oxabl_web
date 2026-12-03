@@ -1,6 +1,7 @@
 // Runs the vendored engine over the playground's example project and asserts
 // what the playground promises: the planted findings, the inlay hints, the
-// go-to-definition targets, completion and the formatter bail. A change to the
+// go-to-definition targets, completion, the formatter bail and the file the
+// formatter lays out. A change to the
 // example ABL, the config or src/wasm/ that loses one of them fails here
 // instead of in front of a reader.
 import assert from "node:assert/strict"
@@ -14,9 +15,11 @@ const read = (path) => readFileSync(join(dir, path), "utf8")
 
 const MAIN = "src/order-fulfillment.p"
 const CREDIT = "src/credit-check.p"
+const MESSY = "src/sales-report.p"
 const files = {
   [MAIN]: read(MAIN),
   [CREDIT]: read(CREDIT),
+  [MESSY]: read(MESSY),
   "inc/order-totals.i": read("inc/order-totals.i"),
 }
 
@@ -194,5 +197,29 @@ describe("example project against the vendored engine", () => {
     const credit = call("project_format", CREDIT)
     assert.equal(credit.changed, false)
     assert.match(credit.error ?? "", /parse errors/)
+  })
+
+  it("sales-report.p is clean ABL whose layout the formatter fixes", () => {
+    assert.deepEqual(codes(MESSY), [], "the messy file has no findings")
+    const first = call("project_format", MESSY)
+    assert.equal(first.error, null)
+    assert.equal(first.changed, true, "Format has a layout to fix")
+    assert.match(
+      first.source,
+      /\n    FOR EACH OrderLine OF Order NO-LOCK:\n        dTotal/
+    )
+    assert.doesNotMatch(first.source, /\n\n\n/, "blank-line runs collapse")
+    // The demo shows off Format, so the result must look finished: no mess
+    // left that the formatter does not touch (spaces inside a line).
+    assert.doesNotMatch(
+      first.source,
+      /\S +[.,:]$/m,
+      "no space before a period, comma or colon"
+    )
+    assert.doesNotMatch(first.source, /\S {2,}\S/, "no runs of spaces")
+    call("project_update_file", MESSY, first.source)
+    const second = call("project_format", MESSY)
+    assert.equal(second.changed, false, "a second Format changes nothing")
+    call("project_update_file", MESSY, files[MESSY])
   })
 })

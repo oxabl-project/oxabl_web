@@ -20,6 +20,7 @@ import type {
   ResolveCompletionResponse,
   WireCompletionList,
   WireHover,
+  WorkerReady,
   WorkerRequest,
   WorkerResponse,
 } from "./oxablClient"
@@ -299,6 +300,18 @@ async function handleRequest(req: WorkerRequest): Promise<WorkerResponse> {
     return { id: req.id, ok: false, failure: classify(error) }
   }
 }
+
+// Load the engine at once and say so. The client starts its per-request
+// deadlines only after this message, so a slow download is never mistaken
+// for a hung engine.
+void load().then(
+  () => self.postMessage({ ready: true } satisfies WorkerReady),
+  (error: unknown) =>
+    self.postMessage({
+      ready: false,
+      failure: classify(error),
+    } satisfies WorkerReady)
+)
 
 self.addEventListener("message", (event: MessageEvent<WorkerRequest>) => {
   void handleRequest(event.data).then((response) => {
