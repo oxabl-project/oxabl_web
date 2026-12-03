@@ -3,6 +3,7 @@ import CopyButton from "@/components/CopyButton.astro"
 import ExtensionLinks from "@/components/ExtensionLinks.astro"
 import InstallCommand from "@/components/InstallCommand.astro"
 import MobileCollapse from "@/components/MobileCollapse.astro"
+import testCounts from "@/data/test-counts.json"
 import {
   CARGO_INSTALL,
   CLI_VERSION,
@@ -49,6 +50,12 @@ const ci = `- name: Install oxabl
 - name: Check ABL
   run: oxabl check .`
 
+// The test count rounds down to the hundred: it is a lower bound
+// (scripts/generate-test-counts.mjs).
+const testsFloor = (Math.floor(testCounts.tests / 100) * 100).toLocaleString(
+  "en-US"
+)
+
 const inlineCode = "font-code text-code whitespace-nowrap text-ink"
 ---
 
@@ -63,10 +70,7 @@ const inlineCode = "font-code text-code whitespace-nowrap text-ink"
       <ExtensionLinks class="mt-3" />
       <p class="mt-3 text-body text-ink-muted">
         It brings the CLI and runs <code class={inlineCode}>oxabl build</code> as
-        you save. <a
-          class="text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink"
-          href="/vscode/">What it does</a
-        >.
+        you save. <a class="link text-ink" href="/vscode/">What it does</a>.
       </p>
     </div>
     <div class="flex flex-col gap-6 border-b border-rule p-6 md:px-12">
@@ -93,7 +97,7 @@ const inlineCode = "font-code text-code whitespace-nowrap text-ink"
     </MobileCollapse>
     <div class="border-t border-rule p-6 md:px-12">
       <p class="font-chrome text-chrome text-ink-muted uppercase">
-        Supply chain
+        Supply chain and tests
       </p>
       <ul
         class="mt-3 grid list-disc gap-y-2 pl-5 text-body text-ink marker:text-ink-muted"
@@ -104,6 +108,10 @@ const inlineCode = "font-code text-code whitespace-nowrap text-ink"
           A SHA-256 checksum for every download, checked by the install script
         </li>
         <li>No telemetry</li>
+        <li>
+          Over {testsFloor} tests, and {testCounts.fuzzTargets} fuzz targets that
+          run every night
+        </li>
       </ul>
     </div>
   </div>

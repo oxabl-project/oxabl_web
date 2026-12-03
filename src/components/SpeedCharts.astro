@@ -32,7 +32,7 @@ type Bar = {
 // scale would hide the smaller figures; bars inside a group always share one.
 type Group = {
   heading?: string
-  unit: string
+  unit: "ms" | "s" | "MB"
   bars: Bar[]
 }
 
@@ -40,6 +40,10 @@ type Chart = {
   id: string
   title: string
   caption: string
+  // For a chart that compares oxabl with another tool: what the ratio of
+  // the two figures means ("faster"). The readout beside the title gives the
+  // ratio for each thread count, computed from the bars.
+  advantage?: string
   reference?: { value: number; label: string }
   groups: Group[]
 }
@@ -162,8 +166,9 @@ const allCharts: Chart[] = [
   {
     id: "proparse",
     title: "Proparse vs. oxabl",
+    advantage: "faster",
     caption:
-      "Preprocess, lex and parse all 10,386 files into a syntax tree. Proparse times are warm JVM passes.",
+      "Preprocess, lex and parse 10,386 files into a syntax tree. Proparse times are warm JVM passes.",
     groups: [
       {
         unit: "s",
@@ -205,6 +210,7 @@ const allCharts: Chart[] = [
   {
     id: "memory",
     title: "Memory",
+    advantage: "less memory",
     caption:
       "Peak resident memory of the process, as the operating system counts it.",
     groups: [
@@ -235,7 +241,7 @@ const allCharts: Chart[] = [
         ],
       },
       {
-        heading: "Parse of all 10,386 files, the JVM with its default heap",
+        heading: "Parse of 10,386 files, the JVM with its default heap",
         unit: "MB",
         bars: [
           {
@@ -278,6 +284,34 @@ const charts = allCharts.filter(
   (chart) =>
     (only === undefined || only.includes(chart.id)) && !skip.includes(chart.id)
 )
+
+const unitNames: Record<Group["unit"], string> = {
+  ms: "Milliseconds",
+  s: "Seconds",
+  MB: "Megabytes",
+}
+
+// "19× faster on 1 thread, 39× on 16 threads": for each thread count, the
+// other tool's figure over oxabl's.
+function ratios(chart: Chart): string | undefined {
+  if (!chart.advantage) return undefined
+  const parts: string[] = []
+  for (const group of chart.groups) {
+    for (const ours of group.bars.filter((bar) => !bar.rival)) {
+      const theirs = group.bars.find(
+        (bar) => bar.rival && bar.threads === ours.threads
+      )
+      if (!theirs || !ours.threads) continue
+      const ratio = Math.round(theirs.value / ours.value)
+      parts.push(
+        parts.length === 0
+          ? `${ratio}× ${chart.advantage} on ${threadTag(ours.threads)}`
+          : `${ratio}× on ${threadTag(ours.threads)}`
+      )
+    }
+  }
+  return parts.length > 0 ? parts.join(", ") : undefined
+}
 
 // The scale of a group starts at zero and ends a little past its largest
 // figure or the chart's reference line, so neither touches the edge.
@@ -323,9 +357,16 @@ const rowGrid = `${columns} md:items-center`
   {
     charts.map((chart) => (
       <figure aria-labelledby={`speed-${chart.id}`}>
-        <Title id={`speed-${chart.id}`} class="text-heading font-medium">
-          {chart.title}
-        </Title>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-12 gap-y-3">
+          <Title id={`speed-${chart.id}`} class="text-heading font-medium">
+            {chart.title}
+          </Title>
+          {ratios(chart) && (
+            <p class="font-chrome text-chrome text-ink uppercase">
+              {ratios(chart)}
+            </p>
+          )}
+        </div>
         <p class="mt-2 text-body text-ink-muted">{chart.caption}</p>
         <div class="mt-6 border border-rule-strong">
           {chart.groups.map((group) => {
@@ -337,8 +378,8 @@ const rowGrid = `${columns} md:items-center`
                   <span>{group.heading ?? "Lower is better"}</span>
                   <span class="shrink-0">
                     {group.heading
-                      ? `Lower is better / ${group.unit}`
-                      : group.unit}
+                      ? `Lower is better / ${unitNames[group.unit]}`
+                      : unitNames[group.unit]}
                   </span>
                 </div>
                 <div class="relative">
@@ -440,7 +481,10 @@ const rowGrid = `${columns} md:items-center`
     only === undefined && (
       <p class="font-chrome text-chrome text-ink-muted uppercase">
         Measured 2026-11-27 /{" "}
-        <a href="https://github.com/oxabl-project/oxabl/commit/9370c9450673352675179d5759a561c1db122808">
+        <a
+          class="link text-ink"
+          href="https://github.com/oxabl-project/oxabl/commit/9370c9450673352675179d5759a561c1db122808"
+        >
           oxabl 9370c94
         </a>
         , Intel Core i7-11700, 8 cores and 16 threads, 32 GiB RAM, Linux, Rust

@@ -162,6 +162,19 @@ Check that the vendored data still exactly matches a read-only oxabl workspace:
 pnpm keywords:check -- /home/evanr/work/oxabl
 ```
 
+## Vendored test counts
+
+`src/data/test-counts.json` holds the number of tests and fuzz targets in the
+oxabl repository, for the install block. Regenerate and check it with:
+
+```
+pnpm tests:generate -- ~/work/oxabl
+pnpm tests:check -- ~/work/oxabl
+```
+
+The page rounds the test count down to the hundred; the check fails only when
+that rounded figure or the fuzz target count changes.
+
 ## Vendored Sports2000 schema (`src/data/playground/sp2k.df`)
 
 The playground's virtual project uses `src/data/playground/sp2k.df`, a verbatim

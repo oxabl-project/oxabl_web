@@ -176,17 +176,19 @@ Under the dark theme, page ground (L 0.17) and screen ground (L 0.13) sit 1.05:1
 
 ## Page structure
 
-Nine blocks. No two share a shape — that is what gives the page rhythm under a single grid law. Density varies per block: uniform `py-24` is what made the old page read as one long section.
+Eleven blocks. No two share a shape — that is what gives the page rhythm under a single grid law. Density varies per block: uniform `py-24` is what made the old page read as one long section.
 
 | #   | Block             | Shape                                                                                                                                                                  | Material       |
 | --- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
 | —   | **Announcement**  | One line above the bar, only while there is news; see **The announcement**                                                                                             | paper          |
 | 1   | **Masthead**      | One bordered panel: the thesis cell and the install cell side by side from `lg` up, the full-width completion figure beneath them                                      | paper          |
 | 1a  | **Proparse**      | The Proparse comparison chart of the speed block, alone, with a link down to every benchmark                                                                           | paper          |
+| 1b  | **Replaces**      | A ruled table: the job, the tool an ABL shop uses for it today, and what in oxabl does it; see **The replaces block**                                                  | paper          |
 | 2   | **Built for ABL** | Three VS Code figures of what oxabl knows about the database, and a link to the VS Code page                                                                           | paper          |
 | 3   | **Playground**    | Interactive project workbench on a `screen` band that runs the full width of the window; see **The playground**                                                        | screen         |
 | 4   | **Vocabulary**    | One enormous keyword count, beneath it the real keyword list as a dense monospace field                                                                                | paper          |
 | 5   | **What it is**    | Centered wordmark-face heading, a full-width lead line, one ruled band of three icons                                                                                  | paper          |
+| 5a  | **Lint rules**    | Eight rules in a ruled two-column grid, with a link to every rule; see **The lint block**                                                                              | paper          |
 | 6   | **Speed**         | Ruled bar charts, one per thing a developer measures, each bar a measured figure; see **The speed block**                                                              | paper          |
 | 7   | **Pipeline**      | Five boxed stages in order (read, preprocess, parse, analyze, answer); see **The pipeline block**                                                                      | paper          |
 | 8   | **Run it**        | Install (VS Code first, then the CLI for Linux and Windows, then from source), CLI invocations, an `oxabl.toml`, a CI snippet, and the one-output-many-consumers block | paper + screen |
@@ -262,7 +264,27 @@ One ruled box with five cells, one for each stage of what oxabl does to a progra
 
 ### The supply-chain cell
 
-The install block ends its left column with a `Supply chain` cell: the licence, where the release binaries are built, the SHA-256 checksum the install script checks, and no telemetry. A developer in an ABL shop has to clear a new tool with IT, and these are the first questions IT asks. Every item must be true of the current release; a fact that stops being true leaves the list in the same change.
+The install block ends its left column with a `Supply chain and tests` cell: the licence, where the release binaries are built, the SHA-256 checksum the install script checks, no telemetry, and the number of tests and nightly fuzz targets. The test count is vendored in `src/data/test-counts.json` by `pnpm tests:generate -- <oxabl checkout>` and shown rounded down to the hundred, because it counts `#[test]` functions and misses generated cases, so it is a lower bound. A developer in an ABL shop has to clear a new tool with IT, and these are the first questions IT asks. Every item must be true of the current release; a fact that stops being true leaves the list in the same change.
+
+### The replaces block
+
+An ABL developer understands a new tool fastest by the tools it replaces. Under the Proparse chart, one ruled table names the job, the tool an ABL shop uses for it today and what in oxabl does it: Riverside's VS Code extension, SonarQube, Proparse and PCT. Name only tools oxabl really replaces for that job. Progress Developer Studio is not on the list: VS Code replaces it, and it has features oxabl does not. Below `md` each row stacks as job, old tool, oxabl.
+
+### The lint block
+
+Above the speed block, eight lint rules that an ABL developer recognises at once (locks, transactions, `NO-UNDO`, N+1 finds), each as its code, its name in `code` and one sentence on what it reports, with a link to every rule. The codes and names must match the rule list in the oxabl repository. The link goes to that list until the docs have a rules page.
+
+### Speed readouts
+
+A chart that compares oxabl with another tool carries a `chrome` readout beside its title: the ratio of the two figures for each thread count, computed from the bars (_19× faster on 1 thread, 39× on 16 threads_). A group's unit is spelled out in its heading row (_Seconds_, not _s_).
+
+### The masthead mark and the 404 message
+
+Two quiet nods to the reader's language, both in the type the place already uses. Where the masthead's vertical rule meets the rule above the figure, the word `NO-UNDO` sits on the line in `chrome`, `ink-muted`, from `lg` up: the phrase every ABL developer has typed most. The 404 page prints the compiler's syntax error with the address the reader asked for: `** Unable to understand after -- "/path". (247)`. Neither is explained. There is no third; a page full of jokes stops being a reference.
+
+### Text links
+
+A text link is underlined in `--rule-strong`, `--ink` when hovered, and ends with a 1px arrow in the link's colour that says where it goes: down to a block of this page, across to another page of the site, or out (up and right) to another site (`.link` in `global.css`, which picks the arrow from the `href`). A reader must see a link as a link without hovering it. The arrows are a named exception to the closed pictogram list: they are part of the link, like an underline, and never stand alone. Navigation bars, the extension rows and buttons are controls, not text links, and keep their own look.
 
 ### Copy buttons
 

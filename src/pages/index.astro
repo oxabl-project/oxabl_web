@@ -3,11 +3,13 @@ import ExtensionLinks from "@/components/ExtensionLinks.astro"
 import Footer from "@/components/Footer.astro"
 import InstallCommand from "@/components/InstallCommand.astro"
 import InstallGrid from "@/components/InstallGrid.astro"
+import LintRules from "@/components/LintRules.astro"
 import Logo from "@/components/Logo.astro"
 import MobileCollapse from "@/components/MobileCollapse.astro"
 import Announcement from "@/components/Announcement.astro"
 import Navbar from "@/components/Navbar.astro"
 import PipelineDiagram from "@/components/PipelineDiagram.astro"
+import Replaces from "@/components/Replaces.astro"
 import { RunIt } from "@/components/RunIt"
 import SpeedCharts from "@/components/SpeedCharts.astro"
 import Surfaces from "@/components/Surfaces.astro"
@@ -39,8 +41,16 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
       >
         <div class="grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <div
-            class="flex flex-col items-start justify-center gap-6 border-b border-rule-strong p-6 sm:p-12 lg:border-r"
+            class="relative flex flex-col items-start justify-center gap-6 border-b border-rule-strong p-6 sm:p-12 lg:border-r"
           >
+            {
+              /* Where the masthead's rules cross: the phrase every ABL
+                developer has typed most (DESIGN.md, "The masthead mark"). */
+            }
+            <span
+              class="absolute right-0 bottom-0 hidden translate-x-1/2 translate-y-1/2 bg-paper px-2 font-chrome text-chrome text-ink-muted uppercase lg:block"
+              aria-hidden="true">NO-UNDO</span
+            >
             <Logo size="lg" />
             <h1
               id="masthead-title"
@@ -115,9 +125,21 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
       <div class="mx-auto w-full max-w-7xl py-12 md:py-[72px]">
         <SpeedCharts only={["proparse"]} level={2} />
         <a
-          class="mt-6 inline-block font-chrome text-chrome text-ink-muted uppercase hover:text-ink"
+          class="link mt-6 inline-block font-chrome text-chrome text-ink uppercase"
           href="#speed">Every benchmark, and the machine it ran on</a
         >
+      </div>
+    </section>
+
+    <section
+      aria-labelledby="replaces-title"
+      class="border-t border-rule px-4 sm:px-6"
+    >
+      <div class="mx-auto w-full max-w-7xl py-12 md:py-[72px]">
+        <h2 id="replaces-title" class="text-heading font-medium">
+          What oxabl replaces
+        </h2>
+        <Replaces class="mt-6" />
       </div>
     </section>
 
@@ -130,10 +152,10 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
           class="flex flex-wrap items-baseline justify-between gap-x-12 gap-y-3"
         >
           <h2 id="abl-title" class="text-heading font-medium">
-            It knows your database
+            oxabl knows your database
           </h2>
           <a
-            class="font-chrome text-chrome text-ink-muted uppercase hover:text-ink"
+            class="link font-chrome text-chrome text-ink uppercase"
             href="/vscode/">Every VS Code feature</a
           >
         </div>
@@ -234,6 +256,16 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
           a language server. Run it from the CLI, in VS Code, or in your CI.
         </p>
         <Surfaces class="mt-12" />
+      </div>
+    </section>
+
+    <section
+      id="lint"
+      aria-labelledby="lint-title"
+      class="border-t border-rule px-4 sm:px-6"
+    >
+      <div class="mx-auto w-full max-w-7xl py-[72px]">
+        <LintRules />
       </div>
     </section>
 

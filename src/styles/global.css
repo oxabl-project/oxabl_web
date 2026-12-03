@@ -23,6 +23,8 @@
 @source "../components/ThemeControl.astro";
 @source "../components/Shot.astro";
 @source "../components/FeatureList.astro";
+@source "../components/Replaces.astro";
+@source "../components/LintRules.astro";
 @source "../components/Footer.astro";
 @source "../components/CopyButton.astro";
 @source "../components/ExtensionLinks.astro";
@@ -320,4 +322,34 @@
    the layout sets data-os before the first paint, so nothing moves. */
 :root[data-os="windows"] [data-install-os="windows"] {
   order: -1;
+}
+
+/* A text link is underlined and ends with an arrow that says where it goes:
+   down to a block of this page, across to another page of the site, or out
+   to another site. The arrow is drawn in the link's own colour. */
+.link {
+  --link-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M2 8h12M9 3l5 5-5 5'/%3E%3C/svg%3E");
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 4px;
+}
+.link:hover {
+  text-decoration-color: currentColor;
+}
+.link[href^="#"],
+.link[href^="/#"] {
+  --link-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M8 2v12M3 9l5 5 5-5'/%3E%3C/svg%3E");
+}
+.link[href^="http"] {
+  --link-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M5 3h8v8M13 3 3 13'/%3E%3C/svg%3E");
+}
+.link::after {
+  content: "";
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-left: 0.35em;
+  background-color: currentColor;
+  mask: var(--link-arrow) center / contain no-repeat;
 }

@@ -1,0 +1,80 @@
+---
+// A short list of the lint rules an ABL developer feels first, with a link to
+// every rule (DESIGN.md, "The lint block"). Codes, names and what each
+// reports follow the rule list in the oxabl repository (RULES).
+const RULES =
+  "https://github.com/oxabl-project/oxabl/blob/master/crates/oxabl/skill/references/rules.md"
+
+const rules = [
+  {
+    code: "DB001",
+    name: "find-in-loop",
+    reports: "A FIND that runs once for each row of a FOR EACH.",
+  },
+  {
+    code: "LK001",
+    name: "default-lock",
+    reports: "A read with no lock phrase, which takes SHARE-LOCK.",
+  },
+  {
+    code: "LK003",
+    name: "lock-upgrade-in-loop",
+    reports:
+      "A NO-LOCK read upgraded to EXCLUSIVE-LOCK on every pass of a loop.",
+  },
+  {
+    code: "TX002",
+    name: "procedure-wide-transaction",
+    reports: "A main block that is a transaction, so it spans the procedure.",
+  },
+  {
+    code: "TX006",
+    name: "missing-no-undo",
+    reports: "A variable, parameter or temp-table without NO-UNDO, with a fix.",
+  },
+  {
+    code: "NL003",
+    name: "field-after-failed-find",
+    reports: "A field read after FIND ... NO-ERROR with no AVAILABLE test.",
+  },
+  {
+    code: "HD003",
+    name: "persistent-procedure-leak",
+    reports: "A persistent procedure that nothing deletes.",
+  },
+  {
+    code: "CL003",
+    name: "signature-mismatch",
+    reports: "A RUN whose arguments do not match the callee's parameters.",
+  },
+]
+---
+
+<div>
+  <div class="flex flex-wrap items-baseline justify-between gap-x-12 gap-y-3">
+    <h2 id="lint-title" class="text-heading font-medium">Lint rules</h2>
+    <a class="link font-chrome text-chrome text-ink uppercase" href={RULES}
+      >Every rule</a
+    >
+  </div>
+  <p class="mt-2 text-body text-ink-muted">
+    From the strict groups, which you turn on in <code
+      class="font-code text-code text-ink">oxabl.toml</code
+    >.
+  </p>
+  <ul
+    class="mt-6 grid list-none border-t border-l border-rule-strong md:grid-cols-2"
+  >
+    {
+      rules.map((rule) => (
+        <li class="border-r border-b border-rule-strong px-4 py-3">
+          <p class="flex flex-wrap items-baseline gap-x-3">
+            <code class="font-code text-code text-ink">{rule.code}</code>
+            <code class="font-code text-code text-ink-muted">{rule.name}</code>
+          </p>
+          <p class="mt-1 text-body text-ink">{rule.reports}</p>
+        </li>
+      ))
+    }
+  </ul>
+</div>

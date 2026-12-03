@@ -14,9 +14,20 @@ import Layout from "@/layouts/main.astro"
       <h1 class="max-w-[16ch] text-heading font-medium">
         There is no page at this address.
       </h1>
-      <a class="text-body text-ink underline underline-offset-4" href="/"
-        >Go to the oxabl home page</a
-      >
+      {
+        /* The compiler's syntax error, which every ABL developer knows by its
+          number (DESIGN.md, "The 404 page"). The script puts in the address
+          the reader asked for before the first paint. */
+      }
+      <p class="font-code text-code wrap-anywhere text-ink-muted">
+        ** Unable to understand after -- "<span data-missing-path>/</span>".
+        (247)
+      </p>
+      <script is:inline>
+        document.querySelector("[data-missing-path]").textContent =
+          location.pathname
+      </script>
+      <a class="link text-body text-ink" href="/">Go to the oxabl home page</a>
     </div>
   </main>
 </Layout>

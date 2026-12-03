@@ -23,7 +23,9 @@
     "monaco-css:generate": "node scripts/generate-monaco-css.mjs",
     "monaco-css:check": "node scripts/generate-monaco-css.mjs --check",
     "keywords:generate": "node scripts/generate-keyword-data.mjs",
-    "keywords:check": "node scripts/generate-keyword-data.mjs --check"
+    "keywords:check": "node scripts/generate-keyword-data.mjs --check",
+    "tests:generate": "node scripts/generate-test-counts.mjs",
+    "tests:check": "node scripts/generate-test-counts.mjs --check"
   },
   "dependencies": {
     "@astrojs/react": "^6.0.2",

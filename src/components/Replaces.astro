@@ -1,0 +1,67 @@
+---
+// The tools an ABL shop uses today, and what in oxabl does the same job
+// (DESIGN.md, "The replaces block").
+interface Props {
+  class?: string
+}
+
+const rows = [
+  {
+    job: "Editor",
+    instead: "Riverside's VS Code extension",
+    use: "The oxabl VS Code extension",
+    code: false,
+  },
+  { job: "Lint", instead: "SonarQube", use: "oxabl check", code: true },
+  {
+    job: "Parse",
+    instead: "Proparse",
+    use: "The oxabl parser, in every command",
+    code: false,
+  },
+  { job: "Build", instead: "PCT", use: "oxabl build", code: true },
+]
+const { class: className } = Astro.props
+const cell = "px-4 py-3"
+---
+
+<table
+  class:list={[
+    "w-full border-collapse border border-rule-strong text-left",
+    className,
+  ]}
+>
+  <thead class="max-md:sr-only">
+    <tr
+      class="border-b border-rule-strong font-chrome text-chrome text-ink-muted uppercase"
+    >
+      <th scope="col" class={`${cell} font-normal md:w-1/5`}>Job</th>
+      <th scope="col" class={`${cell} font-normal md:w-2/5`}>Instead of</th>
+      <th scope="col" class={`${cell} font-normal`}>Use</th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      rows.map((row) => (
+        <tr class="grid border-b border-rule last:border-b-0 md:table-row">
+          <th
+            scope="row"
+            class={`${cell} pb-0 font-chrome text-chrome font-normal text-ink-muted uppercase md:pb-3`}
+          >
+            {row.job}
+          </th>
+          <td class={`${cell} py-0 text-body text-ink-muted md:py-3`}>
+            {row.instead}
+          </td>
+          <td class={`${cell} pt-0 md:pt-3`}>
+            {row.code ? (
+              <code class="font-code text-code text-ink">{row.use}</code>
+            ) : (
+              <span class="text-body text-ink">{row.use}</span>
+            )}
+          </td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

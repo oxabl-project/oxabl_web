@@ -18,30 +18,34 @@ const {
   class: className,
   "data-install-os": os,
 } = Astro.props
-// Narrow columns break the URL after a slash, not mid-word or at a hyphen,
-// and the pipe stays with the program it feeds.
-const parts = command.replace(" | ", " |\u00a0").split("/")
+// A narrow column breaks the line between words or after a slash of the URL,
+// never inside a word, and the pipe stays with the program it feeds.
+const words = command
+  .replace(" | ", " |\u00a0")
+  .split(" ")
+  .map((word) => word.split("/"))
 ---
 
 <div class:list={["min-w-0", className]} data-install-os={os}>
   <p class="font-chrome text-chrome text-ink-muted uppercase">{label}</p>
   <div
-    class="mt-3 flex items-center justify-between gap-6 border border-rule-strong px-6 py-3"
+    class="mt-3 flex items-center justify-between gap-4 border border-rule-strong px-6 py-3"
   >
-    <code class="block min-w-0 font-code text-code wrap-anywhere text-ink"
+    <code class="block min-w-0 font-code text-code break-words text-ink"
       >{
-        parts.map((part, index) => (
+        words.map((pieces, index) => (
           <>
-            {part.includes(" ") ? (
-              part
-            ) : (
-              <span class="whitespace-nowrap">{part}</span>
-            )}
-            {index < parts.length - 1 && (
+            {index > 0 && " "}
+            {pieces.map((piece, at) => (
               <>
-                /<wbr />
+                <span class="whitespace-nowrap">{piece}</span>
+                {at < pieces.length - 1 && (
+                  <>
+                    /<wbr />
+                  </>
+                )}
               </>
-            )}
+            ))}
           </>
         ))
       }</code
