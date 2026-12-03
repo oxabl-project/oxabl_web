@@ -2,15 +2,11 @@
 import Logo from "@/components/Logo.astro"
 import Navbar from "@/components/Navbar.astro"
 import MobileCollapse from "@/components/MobileCollapse.astro"
+import FeatureList from "@/components/FeatureList.astro"
 import Shot from "@/components/Shot.astro"
 import Footer from "@/components/Footer.astro"
 import Layout from "@/layouts/main.astro"
-import {
-  OPEN_VSX,
-  VSCODE_EXTENSION_ID,
-  VSCODE_MARKETPLACE,
-  VSCODE_README,
-} from "@/lib/install"
+import { OPEN_VSX, VSCODE_MARKETPLACE, VSCODE_README } from "@/lib/install"
 
 import completionLight from "@/assets/vscode/completion-light.png"
 import completionDark from "@/assets/vscode/completion-dark.png"
@@ -34,78 +30,130 @@ const link =
   "text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-ink"
 const section = "border-t border-rule px-4 sm:px-6"
 const inner = "mx-auto w-full max-w-7xl py-12 md:py-[72px]"
-const prose = "max-w-[68ch] text-body text-ink-muted"
 const label = "font-chrome text-chrome font-normal text-ink-muted uppercase"
+const pair =
+  "grid gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-start"
 
 // Content widths, for `sizes`: the content box is max-w-7xl (1280px) less
 // the section gutters.
 const full = "(min-width: 80rem) 1280px, calc(100vw - 3rem)"
 const wide = "(min-width: 80rem) 746px, (min-width: 48rem) 58vw, 100vw"
-const half = "(min-width: 80rem) 640px, (min-width: 48rem) 50vw, 100vw"
 
-const completes = [
-  [
-    "At a statement start",
-    "The statements that are valid in the scope: no METHOD in a procedure file, no PROCEDURE in a method.",
-  ],
-  [
-    "After FIND FIRST or FOR EACH",
-    "The buffers, temp-tables and tables. After Customer. come its fields; in a WHERE, the fields of the statement's records come first.",
-  ],
-  [
-    "After obj: or a class name",
-    "The members that the receiver reaches, inherited ones too, with the access rules of the class you are in.",
-  ],
-  [
-    "After SESSION: or a HANDLE",
-    "The attributes and methods of the handle type. The type comes from the statements that store into the variable.",
-  ],
-  [
-    "After AS, NEW or INHERITS",
-    "The classes, interfaces and enums of the include path and the built-in classes. A missing USING line is added for you.",
-  ],
-  [
-    "After RUN or {",
-    "The internal procedures and the programs on the include path, the include files, and after {& the preprocessor names.",
-  ],
+const schema = [
+  "Tables, fields, indexes and sequences from `.df` files",
+  "No database connection",
+  "ABL Schema view",
+  "A page for each table",
+]
+
+const dbHints = [
+  "The index each search uses",
+  "`WHOLE-INDEX` searches",
+  "The lock a read takes by default",
+  "Transaction and buffer scope",
+  "Tables each routine reads and writes",
+]
+
+const completion = [
+  "Statements valid at the cursor",
+  "Tables, buffers and temp-tables",
+  "Fields",
+  "Variables and parameters",
+  "Procedures, functions and methods, with parameter placeholders",
+  "Class members, inherited ones included",
+  "Handle attributes and methods",
+  "Classes, interfaces and enums, with the `USING` added",
+  "Programs and include files",
+  "Preprocessor names",
+]
+
+const hover = [
+  "Signatures",
+  "Tables read, written and locked",
+  "Field type, format, label and indexes",
+  "Signature help",
+  "Parameter-name hints",
+]
+
+const diagnostics = [
+  "oxabl lint findings",
+  "Semantic errors",
+  "OpenEdge compiler messages",
+  "Quick fixes",
+  "Check Syntax on unsaved text",
+]
+
+const sourceActions = [
+  "Fix keyword case",
+  "Expand abbreviations",
+  "Organize `USING`s",
+  "Strip AppBuilder markup",
+  "Run on save",
+]
+
+const format = [
+  "Format Document",
+  "Format Selection",
+  "Format on save",
+  "Format on paste",
 ]
 
 const navigation = [
-  [
-    "F12",
-    "Go to Definition",
-    "Variables, buffers, procedures, methods and classes, also in include files. RUN x.p opens the program, a table opens the .df.",
-  ],
-  [
-    "Shift+Alt+F12",
-    "Find All References",
-    "Every use, also in files that are not open. When the list can be short, it says why.",
-  ],
-  [
-    "F2",
-    "Rename Symbol",
-    "Renames in each file that uses the name, or refuses with the reason. It never makes a partial edit.",
-  ],
-  [
-    "Ctrl+F12",
-    "Go to Implementation",
-    "The classes that implement an interface or override a method, through any number of levels.",
-  ],
-  [
-    "Shift+Alt+H",
-    "Call Hierarchy",
-    "The callers of a routine and the calls it makes. A call that only runs at run time is marked.",
-  ],
-  [
-    "Ctrl+T",
-    "Go to Symbol in Workspace",
-    "Classes, procedures, functions and files of the whole workspace.",
-  ],
-  [
-    "Ctrl+Shift+O",
-    "Outline",
-    "The declarations of the file, with those of its include files under each {file.i}.",
-  ],
+  ["F12", "Go to Definition"],
+  ["Ctrl+F12", "Go to Implementation"],
+  ["Shift+Alt+F12", "Find All References"],
+  ["F2", "Rename Symbol"],
+  ["Shift+Alt+H", "Call Hierarchy"],
+  ["Ctrl+T", "Go to Symbol in Workspace"],
+  ["Ctrl+Shift+O", "Outline"],
+]
+
+const navigationMore = [
+  "Type hierarchy",
+  "Go to Super Method",
+  "Links to include files and programs",
+  "Highlight uses",
+  "Include file context",
+  "Inactive `&IF` branches dimmed",
+  "Expanded compile unit",
+]
+
+const debug = [
+  "Breakpoints in programs, include files and classes",
+  "Conditions, hit counts and logpoints",
+  "Locals, parameters, buffers, temp-tables and objects",
+  "Set Value",
+  "Debug Console",
+  "PASOE agents",
+  "AVMs in containers",
+  "Attach to a running AVM",
+]
+
+const openedgeTools = [
+  "Run Program",
+  "Data Dictionary",
+  "Procedure Editor",
+  "ProEnv",
+  "AppBuilder (Windows)",
+]
+
+const docs = [
+  "`Shift+F1` on keywords, functions, system handles and built-in classes",
+  "Your project's OpenEdge version",
+  "Search",
+  "Offline once opened",
+]
+
+const build = [
+  "Builds on open and on save",
+  "Compiles only what a change reaches",
+  "Local and shared compile cache",
+  "Build progress in the status bar",
+  "Compiler listing and debug listing",
+  "XREF, as text or XML",
+  "Preprocessed source",
+  "One language server per workspace folder",
+  "Workspace trust",
 ]
 
 const agentTools = [
@@ -127,7 +175,7 @@ const agentTools = [
   ["#oxablCompile", "The messages of the OpenEdge compiler for one file."],
   [
     "#oxablXref · #oxablListing · #oxablDebugListing",
-    "The compiler's views of one file. No r-code is written.",
+    "The compiler's views of one file.",
   ],
   ["#oxablBuild", "An incremental build of the project, after you confirm it."],
 ]
@@ -161,12 +209,6 @@ const mcpConfig = `{
             <h1 id="vscode-title" class="max-w-[14ch] text-display font-medium">
               ABL deserves a modern editor.
             </h1>
-            <p class="max-w-[60ch] text-body text-ink-muted">
-              The oxabl extension reads your whole project: the include files,
-              the classes and the <code class={code}>.df</code> schema. It completes,
-              navigates, fixes, builds and debugs ABL, and shows the Progress documentation
-              beside your code.
-            </p>
           </div>
           <div
             class="flex flex-col justify-center border-b border-rule p-6 sm:p-12"
@@ -196,15 +238,6 @@ const mcpConfig = `{
                 >
               </a>
             </div>
-            <code class={`mt-6 block ${code}`}
-              >code --install-extension <span class="whitespace-nowrap"
-                >{VSCODE_EXTENSION_ID}</span
-              ></code
-            >
-            <p class="mt-6 text-body text-ink-muted">
-              It installs the oxabl CLI for you and keeps both up to date. Open
-              VSX serves VSCodium and the other editors built on VS Code.
-            </p>
           </div>
         </div>
         <div class="p-6 sm:p-12">
@@ -221,17 +254,8 @@ const mcpConfig = `{
 
     <section aria-labelledby="schema-title" class={section}>
       <div class={inner}>
-        <h2 id="schema-title" class="text-heading font-medium">
-          The schema, with no database connection
-        </h2>
-        <p class={`mt-6 ${prose}`}>
-          oxabl reads the <code class={code}>.df</code> files that <code
-            class={code}>oxabl.toml</code
-          > names. Completion offers the tables and their fields. Hover shows the
-          type, format, label and indexes of a field. The ABL Schema view lists each
-          table, field, index and sequence, and opens a page for a table. No database
-          runs, and no connection string goes into the editor.
-        </p>
+        <h2 id="schema-title" class="text-heading font-medium">Schema</h2>
+        <FeatureList class="mt-6" label="Reads" items={schema} columns={2} />
         <Shot
           class="mt-12"
           light={schemaLight}
@@ -240,10 +264,8 @@ const mcpConfig = `{
           alt="The ABL Schema view in the Explorer, with the Customer table open: its fields with type and label, and its indexes. Beside it, the Customer table page lists the database, the description, the 18 fields with type, format, label, initial value and description, and the 5 indexes."
           caption="Fig. 2 / The ABL Schema view and the page of the Customer table"
         />
-
-        <div
-          class="mt-12 grid gap-12 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-start"
-        >
+        <div class={`mt-12 ${pair}`}>
+          <FeatureList label="Database hints" items={dbHints} columns={1} />
           <Shot
             light={inlayLight}
             dark={inlayDark}
@@ -251,36 +273,18 @@ const mcpConfig = `{
             alt="A procedure with inlay hints: index CustNum, WHOLE-INDEX after a FOR EACH Customer whose condition is on Phone, and SHARE-LOCK and index CustOrder after a FIND FIRST Order that names no lock. A lens above the procedure says it reads Customer and Order."
             caption="Fig. 3 / Inlay hints for the index, the lock and the tables read"
           />
-          <div>
-            <h3 class={label}>Database inlay hints</h3>
-            <p class={`mt-6 ${prose}`}>
-              Short labels show what ABL does not. The index that a search uses,
-              and <code class={code}>WHOLE-INDEX</code> when no condition brackets
-              it. The <code class={code}>SHARE-LOCK</code> that a read takes when
-              it names no lock. Where a transaction and a buffer scope really start
-              and end. A lens above each routine names the tables it reads and writes.
-            </p>
-          </div>
         </div>
       </div>
     </section>
 
     <section aria-labelledby="write-title" class={section}>
       <div class={inner}>
-        <div
-          class="grid gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-start"
-        >
-          <div>
-            <h2 id="write-title" class="text-heading font-medium">
-              Completion that knows the scope
-            </h2>
-            <p class={`mt-6 ${prose}`}>
-              The language server knows what the cursor needs. Choose a
-              procedure, a function or a method, and the call is written with
-              one placeholder for each parameter. Signature help and
-              parameter-name hints follow the call.
-            </p>
-          </div>
+        <h2 id="write-title" class="text-heading font-medium">
+          Code completion
+        </h2>
+        <FeatureList class="mt-6" label="Completes" items={completion} />
+        <div class={`mt-12 ${pair}`}>
+          <FeatureList label="Hover and hints" items={hover} columns={1} />
           <Shot
             light={hoverLight}
             dark={hoverDark}
@@ -289,46 +293,19 @@ const mcpConfig = `{
             caption="Fig. 4 / Hover shows the tables a routine reads, writes and locks"
           />
         </div>
-
-        <MobileCollapse
-          class="mt-12 border border-rule-strong md:border-0"
-          label="Where completion looks"
-          summary="Six places where the list holds only what fits."
-        >
-          <dl
-            class="grid border-t border-rule sm:grid-cols-2 md:border md:border-rule-strong lg:grid-cols-3"
-          >
-            {
-              completes.map(([where, what], index) => (
-                <div
-                  class:list={[
-                    "border-rule p-6",
-                    index < completes.length - 1 && "border-b",
-                    "sm:odd:border-r sm:[&:nth-last-child(-n+2)]:border-b-0",
-                    "lg:odd:border-r-0 lg:[&:not(:nth-child(3n))]:border-r lg:[&:nth-last-child(-n+3)]:border-b-0",
-                  ]}
-                >
-                  <dt class={label}>{where}</dt>
-                  <dd class="mt-3 text-body text-ink-muted">{what}</dd>
-                </div>
-              ))
-            }
-          </dl>
-        </MobileCollapse>
       </div>
     </section>
 
     <section aria-labelledby="fix-title" class={section}>
       <div class={inner}>
         <h2 id="fix-title" class="text-heading font-medium">
-          Lint, compiler messages and fixes in one place
+          Diagnostics and quick fixes
         </h2>
-        <p class={`mt-6 ${prose}`}>
-          oxabl's findings, the semantic errors and the messages of the OpenEdge
-          compiler arrive in one Problems panel. A finding with a fix has a
-          light bulb, and <code class={code}>oxabl check --fix</code> writes the same
-          fixes in CI.
-        </p>
+        <FeatureList
+          class="mt-6"
+          label="In the Problems panel"
+          items={diagnostics}
+        />
         <Shot
           class="mt-12"
           light={fixLight}
@@ -337,112 +314,51 @@ const mcpConfig = `{
           alt="The quick fix Add NO-UNDO offered on a variable defined without NO-UNDO. The Problems panel below lists compiler messages from oxabl build, such as an unknown field, next to oxabl findings: a FIND in a loop, a read with no lock phrase, an unused variable."
           caption="Fig. 5 / A quick fix, and compiler messages beside the lint"
         />
-        <div class="mt-12 grid border border-rule-strong md:grid-cols-3">
-          <div class="border-b border-rule p-6 md:border-r md:border-b-0">
-            <h3 class={label}>Source actions</h3>
-            <p class="mt-3 text-body text-ink-muted">
-              Fix keyword case. Expand abbreviations: <code class={code}
-                >DEF VAR</code
-              > becomes <code class={code}>DEFINE VARIABLE</code>. Organize
-              USINGs. Strip AppBuilder markup. Each one runs on save if you ask.
-            </p>
-          </div>
-          <div class="border-b border-rule p-6 md:border-r md:border-b-0">
-            <h3 class={label}>Format</h3>
-            <p class="mt-3 text-body text-ink-muted">
-              Format on save, Format Selection and format on paste. A file that
-              cannot be formatted byte for byte safely stays unchanged.
-            </p>
-          </div>
-          <div class="p-6">
-            <h3 class={label}>Check syntax</h3>
-            <p class="mt-3 text-body text-ink-muted">
-              Check Syntax with the Compiler compiles the text of the editor,
-              unsaved edits included, and writes no r-code.
-            </p>
-          </div>
+        <div class="mt-12 grid gap-12 md:grid-cols-2">
+          <FeatureList
+            label="Source actions"
+            items={sourceActions}
+            columns={2}
+          />
+          <FeatureList label="Format" items={format} columns={2} />
         </div>
       </div>
     </section>
 
     <section aria-labelledby="navigate-title" class={section}>
       <div class={inner}>
-        <h2 id="navigate-title" class="text-heading font-medium">
-          Navigate a whole codebase
-        </h2>
-        <p class={`mt-6 ${prose}`}>
-          Navigation reaches the files you have not opened. When a list can be
-          short, because a call is made at run time or a file cannot be read, it
-          says so.
-        </p>
+        <h2 id="navigate-title" class="text-heading font-medium">Navigation</h2>
         <Shot
-          class="mt-12"
+          class="mt-6"
           light={implLight}
           dark={implDark}
           sizes={full}
           alt="Go to Implementation on the CanOrder method of the interface ICreditPolicy opens a peek view with two implementations, in CreditPolicy.cls and StrictCreditPolicy.cls."
           caption="Fig. 6 / The implementations of an interface method"
         />
-        <MobileCollapse
-          class="mt-12 border border-rule-strong md:border-0"
-          label="Commands"
-          summary="Seven ways to move through the code, with their keys."
-        >
-          <dl
-            class="grid border-t border-rule px-6 md:grid-cols-2 md:gap-x-12 md:px-0"
-          >
-            {
-              navigation.map(([key, name, what]) => (
-                <div class="grid grid-cols-[10rem_minmax(0,1fr)] content-start gap-x-6 border-b border-rule py-3 last:border-b-0 md:last:border-b">
-                  <dt class="contents">
-                    <span class={`${code} whitespace-nowrap`}>{key}</span>
-                    <span class="text-body text-ink">{name}</span>
-                  </dt>
-                  <dd class="col-start-2 text-body text-ink-muted">{what}</dd>
-                </div>
-              ))
-            }
-          </dl>
-        </MobileCollapse>
-        <div class="mt-12 grid border border-rule-strong md:grid-cols-3">
-          <div class="border-b border-rule p-6 md:border-r md:border-b-0">
-            <h3 class={label}>Include context</h3>
-            <p class="mt-3 text-body text-ink-muted">
-              An include file has no meaning alone. Pick a file that includes
-              it, and its diagnostics are those of that file.
-            </p>
+        <div class="mt-12 grid gap-12 md:grid-cols-2">
+          <div class="min-w-0">
+            <h3 class={label}>Commands</h3>
+            <dl class="mt-3 border-t border-rule">
+              {
+                navigation.map(([key, name]) => (
+                  <div class="grid grid-cols-[10rem_minmax(0,1fr)] gap-x-6 border-b border-rule py-3">
+                    <dt class={`${code} whitespace-nowrap`}>{key}</dt>
+                    <dd class="text-body text-ink">{name}</dd>
+                  </div>
+                ))
+              }
+            </dl>
           </div>
-          <div class="border-b border-rule p-6 md:border-r md:border-b-0">
-            <h3 class={label}>Inactive branches</h3>
-            <p class="mt-3 text-body text-ink-muted">
-              The <code class={code}>&amp;IF</code> branches that the preprocessor
-              does not compile are dimmed, from the settings of <code
-                class={code}>oxabl.toml</code
-              >.
-            </p>
-          </div>
-          <div class="p-6">
-            <h3 class={label}>Expanded unit</h3>
-            <p class="mt-3 text-body text-ink-muted">
-              Open the source as the compiler reads it, with each include folded
-              in place. F12 on a line opens the line that wrote it.
-            </p>
-          </div>
+          <FeatureList label="Also" items={navigationMore} columns={2} />
         </div>
       </div>
     </section>
 
     <section aria-labelledby="debug-title" class={section}>
       <div class={inner}>
-        <h2 id="debug-title" class="text-heading font-medium">
-          Debug on the OpenEdge runtime
-        </h2>
-        <p class={`mt-6 ${prose}`}>
-          Press F5 on a program. The debugger starts it with the command of{" "}
-          <code class={code}>oxabl.toml</code> and stops at your breakpoints, also
-          in include files and classes. The Variables view shows the locals, the parameters,
-          the buffers with their fields, the temp-tables and the objects.
-        </p>
+        <h2 id="debug-title" class="text-heading font-medium">Debugger</h2>
+        <FeatureList class="mt-6" label="Debugs" items={debug} />
         <Shot
           class="mt-12"
           light={debugLight}
@@ -451,30 +367,11 @@ const mcpConfig = `{
           alt="A debug session stopped at a breakpoint in credit-review.p. The Variables view shows the locals oPolicy, dHeadroom = -248 and iStopped = 1, and the Customer buffer with its fields, such as Name = Go Fishing Ltd and CreditLimit = 3500. The Debug Console shows the output of a DISPLAY statement."
           caption="Fig. 7 / A breakpoint in a real AVM, with the Customer buffer in the Variables view"
         />
-        <div class="mt-12 grid border border-rule-strong md:grid-cols-3">
-          <div class="border-b border-rule p-6 md:border-r md:border-b-0">
-            <h3 class={label}>Conditions and logpoints</h3>
-            <p class="mt-3 text-body text-ink-muted">
-              A breakpoint takes a condition, a hit count or a log message. The
-              debugger reads them itself and never runs program code to decide a
-              stop.
-            </p>
-          </div>
-          <div class="border-b border-rule p-6 md:border-r md:border-b-0">
-            <h3 class={label}>PASOE, containers, attach</h3>
-            <p class="mt-3 text-body text-ink-muted">
-              Debug code with the PROPATH and the databases of a PASOE agent, in
-              an AVM in a container, or attach to an AVM that waits on a port.
-            </p>
-          </div>
-          <div class="p-6">
-            <h3 class={label}>Run and the tools</h3>
-            <p class="mt-3 text-body text-ink-muted">
-              Run Program, the Data Dictionary, the Procedure Editor and ProEnv
-              start with the same settings. On Windows, the AppBuilder too.
-            </p>
-          </div>
-        </div>
+        <FeatureList
+          class="mt-12"
+          label="OpenEdge tools"
+          items={openedgeTools}
+        />
       </div>
     </section>
 
@@ -483,20 +380,16 @@ const mcpConfig = `{
         <div
           class="grid gap-12 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:items-start"
         >
-          <div>
+          <div class="min-w-0">
             <h2 id="docs-title" class="text-heading font-medium">
-              The Progress documentation, at the cursor
+              Progress documentation
             </h2>
-            <p class={`mt-6 ${prose}`}>
-              Press <code class={code}>Shift+F1</code> on a keyword, a built-in function,
-              a system handle or a built-in class. The language server knows what
-              the name is, so the page is the right one, for the OpenEdge version
-              of your project.
-            </p>
-            <p class={`mt-6 ${prose}`}>
-              Search the contents as you type. A page you opened stays on your
-              machine and opens offline.
-            </p>
+            <FeatureList
+              class="mt-6"
+              label="At the cursor"
+              items={docs}
+              columns={1}
+            />
           </div>
           <Shot
             light={docsLight}
@@ -511,63 +404,16 @@ const mcpConfig = `{
 
     <section aria-labelledby="build-title" class={section}>
       <div class={inner}>
-        <h2 id="build-title" class="text-heading font-medium">
-          Builds as you save
-        </h2>
-        <p class={`mt-6 ${prose}`}>
-          With a worker command in <code class={code}>oxabl.toml</code>, the
-          extension runs <code class={code}>oxabl build</code> when the folder opens
-          and after each save. A save compiles only what the change reaches. The local
-          and the shared compile cache give back the rest, and the compiler's messages
-          land in the Problems panel.
-        </p>
-        <dl class="mt-12 grid border border-rule-strong sm:grid-cols-2">
-          <div class="border-b border-rule p-6 sm:border-r">
-            <dt class={label}>Compile views</dt>
-            <dd class="mt-3 text-body text-ink-muted">
-              The compiler listing, the debug listing, the XREF as text or XML,
-              and the preprocessed source, beside the file. No r-code is
-              written.
-            </dd>
-          </div>
-          <div class="border-b border-rule p-6">
-            <dt class={label}>Status bar</dt>
-            <dd class="mt-3 text-body text-ink-muted">
-              The units done and the share of the workspace that needs no
-              compile. A failed unit stays until the next good build.
-            </dd>
-          </div>
-          <div class="border-b border-rule p-6 sm:border-r sm:border-b-0">
-            <dt class={label}>Workspace trust</dt>
-            <dd class="mt-3 text-body text-ink-muted">
-              A build runs the worker command of the folder, so nothing builds,
-              runs or debugs in a folder you did not trust.
-            </dd>
-          </div>
-          <div class="p-6">
-            <dt class={label}>Several folders</dt>
-            <dd class="mt-3 text-body text-ink-muted">
-              Each folder of the window gets its own language server, its own
-              include paths and its own schema.
-            </dd>
-          </div>
-        </dl>
+        <h2 id="build-title" class="text-heading font-medium">Build</h2>
+        <FeatureList class="mt-6" label="With oxabl build" items={build} />
       </div>
     </section>
 
     <section aria-labelledby="agents-title" class={section}>
       <div class={inner}>
-        <h2 id="agents-title" class="text-heading font-medium">
-          The same answers for your agent
-        </h2>
-        <p class={`mt-6 ${prose}`}>
-          Agents in the editor, such as Copilot agent mode, get language model
-          tools that ask oxabl. They read your unsaved text and give the answers
-          the editor gives. A tool that runs the compiler asks you first, every
-          time.
-        </p>
+        <h2 id="agents-title" class="text-heading font-medium">Agents</h2>
         <MobileCollapse
-          class="mt-12 border border-rule-strong md:border-0"
+          class="mt-6 border border-rule-strong md:border-0"
           label="Language model tools / MCP"
           summary="Eleven tools for agents in the editor, and an MCP server for any other agent."
         >
@@ -602,19 +448,12 @@ const mcpConfig = `{
               </tbody>
             </table>
             <div class="p-6">
-              <h3 class={label}>MCP server / any agent</h3>
-              <p class="mt-3 text-body text-ink-muted">
-                <code class={code}>oxabl mcp</code> gives the same answers over the
-                Model Context Protocol, to an agent outside the editor. It shares
-                the analysis of an editor that has the workspace open.
-              </p>
+              <h3 class={label}>MCP server</h3>
               <pre
-                class={`mt-6 overflow-x-auto ${code}`}><code>{mcpConfig}</code></pre>
-              <p class="mt-6 text-body text-ink-muted">
-                <code class={code}>oxabl: Install agent skill</code> teaches coding
-                agents to run <code class={code}>oxabl check</code>, <code
-                  class={code}>format</code
-                > and <code class={code}>build</code>.
+                class={`mt-3 overflow-x-auto ${code}`}><code>{mcpConfig}</code></pre>
+              <h3 class={`mt-6 ${label}`}>Agent skill</h3>
+              <p class="mt-3 text-body text-ink">
+                <code class={code}>oxabl: Install agent skill</code>
               </p>
             </div>
           </div>
@@ -627,41 +466,30 @@ const mcpConfig = `{
         <h2 id="install-title" class="text-heading font-medium">Install</h2>
         <div class="mt-6 grid border border-rule-strong md:grid-cols-3">
           <div class="border-b border-rule p-6 md:border-r md:border-b-0">
-            <h3 class={label}>Windows x86_64 · Linux x86_64</h3>
-            <p class="mt-3 text-body text-ink-muted">
-              Install from the <a class={link} href={VSCODE_MARKETPLACE}
-                >VS Code Marketplace</a
-              > or <a class={link} href={OPEN_VSX}>Open VSX</a>. The extension
-              brings the oxabl CLI and updates it.
+            <h3 class={label}>Get it</h3>
+            <p class="mt-3 text-body text-ink">
+              <a class={link} href={VSCODE_MARKETPLACE}>VS Code Marketplace</a>{
+                " · "
+              }<a class={link} href={OPEN_VSX}>Open VSX</a>
             </p>
-            <code class={`mt-6 block ${code}`}
-              >code --install-extension <span class="whitespace-nowrap"
-                >{VSCODE_EXTENSION_ID}</span
-              ></code
-            >
           </div>
           <div class="border-b border-rule p-6 md:border-r md:border-b-0">
-            <h3 class={label}>WSL</h3>
-            <p class="mt-3 text-body text-ink-muted">
-              The extension runs where the folder is. In a WSL window it uses
-              the Linux CLI inside WSL.
+            <h3 class={label}>Runs on</h3>
+            <p class="mt-3 text-body text-ink">
+              Windows x86_64 · Linux x86_64 · WSL
             </p>
           </div>
           <div class="p-6">
-            <h3 class={label}>Your project</h3>
-            <p class="mt-3 text-body text-ink-muted">
-              Open the folder that holds <code class={code}>oxabl.toml</code>.
-              Without one you get highlighting, snippets and navigation in each
-              file. The <a class={link} href={VSCODE_README}>extension README</a
-              > has every setting.
+            <h3 class={label}>Needs</h3>
+            <p class="mt-3 text-body text-ink">
+              VS Code 1.95+. OpenEdge for build, compile views and the debugger.
             </p>
           </div>
         </div>
-        <p class={`mt-6 ${prose}`}>
-          Needs VS Code 1.95 or newer. The build, the compile views and the
-          debugger need an OpenEdge installation; everything else does not.
-          Screenshots on this page were taken in VS Code with the oxabl paper
-          theme, on a Sports2000 sample project and an OpenEdge 12.8 AVM.
+        <p class="mt-6 text-body text-ink-muted">
+          Every setting is in the <a class={link} href={VSCODE_README}
+            >extension README</a
+          >. Screenshots: VS Code, oxabl paper theme, Sports2000, OpenEdge 12.8.
         </p>
       </div>
     </section>

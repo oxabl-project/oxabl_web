@@ -258,18 +258,20 @@ This is accepted rather than solved. The shader has never run below 768px, so no
 
 `/vscode/` is the page for the VS Code extension. Its reader is the primary audience at the moment of choosing an editor: _"does this do what my current ABL extension does, and what does it do that mine does not?"_ It answers with real screenshots, one feature at a time, and every block ends in something the reader can check.
 
-| # | Block | Shape |
-| --- | --- | --- |
-| 1 | **Masthead** | One bordered panel: the heading cell and the install cell side by side from `lg` up, the full-width completion figure beneath them |
-| 2 | **Schema** | A full-width figure, then a figure and a caption-length paragraph side by side |
-| 3 | **Completion** | Prose beside a small figure, then a ruled grid of the places completion looks |
-| 4 | **Fix** | A full-width figure, then a three-cell ruled band |
-| 5 | **Navigate** | A full-width figure, a two-column list of keys and commands, a three-cell ruled band |
-| 6 | **Debug** | A full-width figure, then a three-cell ruled band |
-| 7 | **Docs** | Prose beside a large figure |
-| 8 | **Build** | Prose, then a 2×2 ruled grid |
-| 9 | **Agents** | A ruled table of the language model tools beside the MCP cell |
-| 10 | **Install** | A three-cell ruled band and one closing paragraph |
+| #   | Block          | Shape                                                                                                                              |
+| --- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Masthead**   | One bordered panel: the heading cell and the install cell side by side from `lg` up, the full-width completion figure beneath them |
+| 2   | **Schema**     | A feature list, a full-width figure, then a feature list beside a small figure                                                     |
+| 3   | **Completion** | A feature list, then a feature list beside a small figure                                                                          |
+| 4   | **Fix**        | A feature list, a full-width figure, then two feature lists                                                                        |
+| 5   | **Navigate**   | A full-width figure, then the keys and commands beside a feature list                                                              |
+| 6   | **Debug**      | A feature list, a full-width figure, then a feature list                                                                           |
+| 7   | **Docs**       | A feature list beside a large figure                                                                                               |
+| 8   | **Build**      | A feature list                                                                                                                     |
+| 9   | **Agents**     | A ruled table of the language model tools beside the MCP cell                                                                      |
+| 10  | **Install**    | A three-cell ruled band and one closing line                                                                                       |
+
+**The page names features; it does not explain them.** The reader knows what completion and a debugger are. Each block is a heading, a figure and `FeatureList` rows: a `chrome` label over ruled rows in `body` type, one feature on each row, with no prose. A row says what oxabl does (_Tables, buffers and temp-tables_), not how or why. The install block gives the two marketplaces, the platforms and the requirements, and nothing about how the extension installs or updates itself.
 
 The install links in the masthead are rows of a bordered box: a body-type name and a chrome `Open` word, `ink-muted` until hovered. They are links, not buttons, so law 2 has nothing to forbid.
 
@@ -281,7 +283,7 @@ The install links in the masthead are rows of a bordered box: a body-type name a
 
 **The agents block.** On this page agents get one block, the ninth, after every feature a person uses. An editor's agent tools are a feature of the extension, and the reader who wants them needs their names and the MCP command. It is a table and a config snippet, not a claim, and nothing above it mentions agents.
 
-**Below `md`** the long lists start closed (`MobileCollapse`): the places completion looks, the navigation commands, and the agent tools. The figures stay: on a phone they are small, but they show the reader what the editor looks like, and the captions carry what the figure says.
+**Below `md`** the agent tools start closed (`MobileCollapse`). The feature lists stay open: they are short rows. The figures stay: on a phone they are small, but they show the reader what the editor looks like, and the captions carry what the figure says.
 
 ## Naming
 

@@ -37,6 +37,7 @@
 @source "../components/Surfaces.astro";
 @source "../components/ThemeControl.astro";
 @source "../components/Shot.astro";
+@source "../components/FeatureList.astro";
 @source "../components/Footer.astro";
 
 @custom-variant dark (&:is(.dark *));
