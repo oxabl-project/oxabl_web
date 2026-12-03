@@ -1,5 +1,6 @@
 ---
-// An optional chrome label over rows, one feature per row. Text in backticks is
+// A bordered group: an optional chrome label over a bulleted list, one
+// feature per item. Text in backticks is
 // set in code type.
 interface Props {
   label?: string
@@ -12,7 +13,7 @@ const { label, items, columns = 3, class: className } = Astro.props
 const code = "font-code text-code text-ink"
 ---
 
-<div class:list={["min-w-0", className]}>
+<div class:list={["min-w-0 border border-rule-strong p-6", className]}>
   {
     label && (
       <h3 class="mb-3 font-chrome text-chrome font-normal text-ink-muted uppercase">
@@ -22,7 +23,7 @@ const code = "font-code text-code text-ink"
   }
   <ul
     class:list={[
-      "grid list-none gap-x-12 gap-y-2 p-0",
+      "grid list-disc gap-x-12 gap-y-2 pl-5 marker:text-ink-muted",
       columns === 2 && "sm:grid-cols-2",
       columns === 3 && "sm:grid-cols-2 lg:grid-cols-3",
     ]}
