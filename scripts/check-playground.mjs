@@ -451,13 +451,13 @@ async function checkWorkbench(page) {
   await until(
     "sales-report.p to show its mis-indented loop",
     page,
-    () => window.__check.indentOf("for each OrderLine") === 6
+    () => window.__check.indentOf("FOR EACH OrderLine") === 6
   )
   await page.getByRole("button", { name: "Format" }).click()
   await until(
     "Format to indent sales-report.p",
     page,
-    () => window.__check.indentOf("for each OrderLine") === 4
+    () => window.__check.indentOf("FOR EACH OrderLine") === 4
   )
   step("sales-report.p: Format lays it out")
 

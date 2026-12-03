@@ -206,9 +206,17 @@ describe("example project against the vendored engine", () => {
     assert.equal(first.changed, true, "Format has a layout to fix")
     assert.match(
       first.source,
-      /\n    for each OrderLine of Order no-lock:\n        dTotal/
+      /\n    FOR EACH OrderLine OF Order NO-LOCK:\n        dTotal/
     )
     assert.doesNotMatch(first.source, /\n\n\n/, "blank-line runs collapse")
+    // The demo shows off Format, so the result must look finished: no mess
+    // left that the formatter does not touch (spaces inside a line).
+    assert.doesNotMatch(
+      first.source,
+      /\S +[.,:]$/m,
+      "no space before a period, comma or colon"
+    )
+    assert.doesNotMatch(first.source, /\S {2,}\S/, "no runs of spaces")
     call("project_update_file", MESSY, first.source)
     const second = call("project_format", MESSY)
     assert.equal(second.changed, false, "a second Format changes nothing")

@@ -1,19 +1,20 @@
 /* sales-report.p
    Totals the orders of each sales rep. The layout is a mess on purpose:
    press Format and oxabl indents it. */
-define variable dTotal as decimal no-undo.
+
+DEFINE VARIABLE dTotal AS DECIMAL NO-UNDO.
+DEFINE VARIABLE iOrders AS INTEGER NO-UNDO.
 
 
 
-DEFINE VARIABLE iOrders   AS INTEGER NO-UNDO .
-for each SalesRep no-lock ,
-  each Order where Order.SalesRep = SalesRep.SalesRep no-lock
-       break by SalesRep.SalesRep :
-if first-of(SalesRep.SalesRep) then assign dTotal = 0 iOrders = 0.
-      for each OrderLine of Order no-lock:
-   dTotal = dTotal + OrderLine.ExtendedPrice.
-            end.
-  iOrders = iOrders + 1.
-        IF LAST-OF(SalesRep.SalesRep) THEN
-  display SalesRep.RepName iOrders dTotal format ">>>,>>9.99".
-end.
+FOR EACH SalesRep NO-LOCK,
+  EACH Order WHERE Order.SalesRep = SalesRep.SalesRep NO-LOCK
+  BREAK BY SalesRep.SalesRep:
+IF FIRST-OF(SalesRep.SalesRep) THEN ASSIGN dTotal = 0 iOrders = 0.
+      FOR EACH OrderLine OF Order NO-LOCK:
+  dTotal = dTotal + OrderLine.ExtendedPrice.
+          END.
+   iOrders = iOrders + 1.
+ IF LAST-OF(SalesRep.SalesRep) THEN
+DISPLAY SalesRep.RepName iOrders dTotal FORMAT ">>>,>>9.99".
+END.
