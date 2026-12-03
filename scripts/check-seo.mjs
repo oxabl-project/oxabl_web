@@ -336,7 +336,7 @@ if (notFound) {
 // oxabl repository. No other redirect may exist: a redirect changes what
 // crawlers see without touching the HTML.
 const scripts =
-  "https://raw.githubusercontent.com/oxabl-project/oxabl/master/scripts"
+  "https://raw.githubusercontent.com/oxabl-project/oxabl/refs/heads/master/scripts"
 const installRedirects = new Map([
   ["/install", `${scripts}/install.sh`],
   ["/install.ps1", `${scripts}/install.ps1`],
@@ -348,10 +348,19 @@ if (live) {
     unknown?.status === 404,
     "an unknown path answers 404, not the home page"
   )
+  // The edge picks up _redirects a little after the HTML, so a redirect gets
+  // two minutes to appear before it counts as missing.
   for (const [path, target] of installRedirects) {
-    const res = await get(path)
+    const redirects = (r) =>
+      r?.status === 302 && r.headers.get("location") === target
+    const deadline = Date.now() + 120_000
+    let res = await get(path)
+    while (!redirects(res) && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 5000))
+      res = await get(path)
+    }
     check(
-      res?.status === 302 && res.headers.get("location") === target,
+      redirects(res),
       `${path} redirects (302) to ${target}, got ${res?.status} ${res?.headers.get("location")}`
     )
   }
