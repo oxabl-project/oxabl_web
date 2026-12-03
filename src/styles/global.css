@@ -17,7 +17,6 @@
 @source "../components/TryOxabl.tsx";
 @source "../components/Playground.tsx";
 @source "../components/PipelineDiagram.astro";
-@source "../components/RunIt.tsx";
 @source "../components/SpeedCharts.astro";
 @source "../components/Surfaces.astro";
 @source "../components/ThemeControl.astro";

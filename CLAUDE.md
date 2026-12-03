@@ -195,16 +195,10 @@ lists every file that uses classes with an `@source` line. A new component
 without one renders with its classes silently missing (dev and build alike).
 `pnpm sources:check` (CI runs it before the build) fails on such a file.
 
-## The check JSON example
+## The oxabl.toml example
 
-The consumer block in `src/components/RunIt.tsx` shows `oxabl check src --json`
-run in `examples/check` (the fixture is oxabl's
-`crates/oxabl_analyze/tests/fixtures/undefined_symbol.p`). Its output is vendored
-as `src/data/check-output.json`, and the four consumer tabs are transcripts of
-real runs against that file. After a CLI change, rerun it from `examples/check`
-with the released binary, diff it against the vendored file, and rerun every
-consumer whose input changed. The `oxabl.toml` shown beside the CLI lines must
-parse: check it with `oxabl build --print-config` in a copy of that directory.
+The `oxabl.toml` in the install block (`src/components/InstallGrid.astro`) must
+parse: check it with `oxabl build --print-config` in a scratch directory.
 
 ## Benchmark figures
 

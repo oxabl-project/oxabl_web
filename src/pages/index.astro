@@ -5,12 +5,10 @@ import InstallCommand from "@/components/InstallCommand.astro"
 import InstallGrid from "@/components/InstallGrid.astro"
 import LintRules from "@/components/LintRules.astro"
 import Logo from "@/components/Logo.astro"
-import MobileCollapse from "@/components/MobileCollapse.astro"
 import Announcement from "@/components/Announcement.astro"
 import Navbar from "@/components/Navbar.astro"
 import PipelineDiagram from "@/components/PipelineDiagram.astro"
 import Replaces from "@/components/Replaces.astro"
-import { RunIt } from "@/components/RunIt"
 import SpeedCharts from "@/components/SpeedCharts.astro"
 import Surfaces from "@/components/Surfaces.astro"
 import { TryOxabl } from "@/components/TryOxabl"
@@ -302,13 +300,6 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
       <div class="mx-auto w-full max-w-7xl py-[72px]">
         <h2 id="run-title" class="mb-6 text-heading font-medium">Install</h2>
         <InstallGrid />
-        <MobileCollapse
-          class="mt-6 border border-rule-strong md:border-0"
-          label="One output / four consumers"
-          summary="One oxabl check --json run, read by jq, grep, a CI gate and an agent."
-        >
-          <RunIt client:visible />
-        </MobileCollapse>
       </div>
     </section>
   </main>
