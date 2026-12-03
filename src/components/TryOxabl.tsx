@@ -40,7 +40,7 @@ export function TryOxabl() {
     <div className="screen-material border border-screen-rule bg-screen text-screen-ink">
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-3 border-b border-screen-rule px-4 py-3 font-chrome text-chrome uppercase md:py-0">
         <span className="text-screen-ink">Playground / sports2000 project</span>
-        <span className="text-screen-ink-muted">oxabl_wasm, web worker</span>
+        <span className="text-screen-ink-muted">WebAssembly, web worker</span>
       </div>
 
       <div className="flex min-h-[528px] flex-col items-start justify-center gap-6 px-4 py-12 md:px-6">

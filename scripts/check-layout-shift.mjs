@@ -147,6 +147,32 @@ async function movedByScripts(browser, path, viewport) {
   return moved
 }
 
+// The name is always lowercase (DESIGN.md, "Naming"), so it never appears in
+// text that CSS sets in capitals, such as the chrome labels.
+async function capitalisedName(browser, path, viewport) {
+  const page = await browser.newPage({ viewport })
+  await page.goto(base + path, { waitUntil: "load" })
+  const found = await page.evaluate(() => {
+    const out = []
+    const walker = document.createTreeWalker(
+      document.body,
+      NodeFilter.SHOW_TEXT
+    )
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!/oxabl/i.test(node.data)) continue
+      const element = node.parentElement
+      if (
+        getComputedStyle(element).textTransform === "uppercase" &&
+        element.getClientRects().length > 0
+      )
+        out.push(node.data.trim().slice(0, 60))
+    }
+    return out
+  })
+  await page.close()
+  return found
+}
+
 const server = await startPreview()
 const browser = await chromium.launch(
   process.env.OXABL_BROWSER ? { executablePath: process.env.OXABL_BROWSER } : {}
@@ -167,6 +193,14 @@ try {
         )
         for (const s of shifts)
           console.log(`       ${s.value.toFixed(4)} ${s.nodes.join(", ")}`)
+      }
+      const capitals = await capitalisedName(browser, path, viewport)
+      if (capitals.length === 0) {
+        console.log(`ok   ${where}: the name is never set in capitals`)
+      } else {
+        failed = true
+        console.log(`FAIL ${where}: uppercase text names oxabl`)
+        for (const text of capitals) console.log(`       ${text}`)
       }
       const moved = await movedByScripts(browser, path, viewport)
       if (moved.length === 0) {

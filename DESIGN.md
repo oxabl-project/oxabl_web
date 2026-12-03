@@ -218,7 +218,7 @@ Block 3 is a `screen`-material project workbench running `oxabl_wasm` inside a d
 
 **It loads on a click, never by itself.** The editor and the engine are about 1.7 MB, so the page never downloads them on load, on scroll into view, or by prefetch. Until the click, block 2 is a static `screen` panel with the same chrome bar, one button, `Load demo playground`, and one `code` line that says what the click loads and how much. A visitor who never clicks pays nothing for the playground. `pnpm playground:check` fails if any of these files is requested before the click.
 
-- **Chrome bar:** top bar in `chrome` type (`Playground / sports2000 project` · `oxabl_wasm, web worker`), followed by an action/status bar carrying the live severity dot, summary readout, and square-bordered chrome controls: `Format`, `Hints` (`On`/`Off`), and `Reset`.
+- **Chrome bar:** top bar in `chrome` type (`Playground / sports2000 project`, `WebAssembly, web worker`), followed by an action/status bar carrying the live severity dot, summary readout, and square-bordered chrome controls: `Format`, `Hints` (`On`/`Off`), and `Reset`.
 - **Three-pane desktop layout:** divided by 1px `--screen-rule` lines, with no shadows and no border radius — including CSS overrides that strip `border-radius` and `box-shadow` from Monaco's `.monaco-hover` and `.suggest-widget` overlays.
   - **Left rail (`~200px`):** plain-text virtual file list (`oxabl.toml`, `src/order-fulfillment.p`, `src/credit-check.p`, `inc/order-totals.i`, `schema/sp2k.df`) with diagnostic counts per file and **no file icons**, honoring the closed pictogram list.
   - **Center:** Monaco editor (`min-h-[528px]`, 22 × 24px grid units), loaded by the button and mounted at once, with no entrance animation (law 4). Minimap is always off.
@@ -262,9 +262,9 @@ One ruled box with five cells, one for each stage of what oxabl does to a progra
 
 The install block ends its left column with a `Supply chain and tests` cell: the licence, where the release binaries are built, the SHA-256 checksum the install script checks, no telemetry, and the number of tests and nightly fuzz targets. The test count is vendored in `src/data/test-counts.json` by `pnpm tests:generate -- <oxabl checkout>` and shown rounded down to the hundred, because it counts `#[test]` functions and misses generated cases, so it is a lower bound. A developer in an ABL shop has to clear a new tool with IT, and these are the first questions IT asks. Every item must be true of the current release; a fact that stops being true leaves the list in the same change.
 
-### The replaces block
+### The replaces block (where oxabl fits)
 
-An ABL developer understands a new tool fastest by the tools it replaces. Under the Proparse chart, one ruled table names the job, the tool an ABL shop may use for it today (_If you use today_) and what oxabl offers for it (_oxabl offers_). The wording is gentle on purpose: it says where oxabl fits, not that the other tool is wrong: Riverside's VS Code extension, SonarQube, Proparse and PCT. Name only tools oxabl really replaces for that job. Progress Developer Studio is not on the list: VS Code replaces it, and it has features oxabl does not. Below `md` each row stacks as job, old tool, oxabl.
+An ABL developer understands a new tool fastest by the tools it replaces. Under the Proparse chart, one ruled table names the job, the tool an ABL shop may use for it today (_If you use today_) and what to try in oxabl (_Try_). The wording is gentle on purpose: it says where oxabl fits, not that the other tool is wrong: Riverside's VS Code extension, SonarQube, Proparse and PCT. Name only tools oxabl really replaces for that job. Progress Developer Studio is not on the list: VS Code replaces it, and it has features oxabl does not. Below `md` each row stacks as job, old tool, oxabl.
 
 ### The lint block
 
@@ -320,6 +320,8 @@ The install links in the masthead are rows of a bordered box: a body-type name a
 ## Naming
 
 `oxabl`, lowercase, everywhere. No underscore, no `ox_abl`, no `Oxidized_ABL` tagline. The repo, the domain, the crates and the binary are all `oxabl`, and what people read should be what they type. "Oxidized X" is now a genre convention and reads as derivative rather than explanatory.
+
+**The name is never set in capitals.** Chrome type is uppercase, so a chrome label never names oxabl: `OXABL` is not the name, and a lowercase `oxabl` forced into a capitalised label reads as a small, misplaced word in another font. Reword the label instead (_Try_, _In daily use_, _commit 9370c94_, _Settings / project root_ with the file name as the snippet's first line). The name belongs in headings, prose and code, where it is lowercase by nature. `pnpm layout:check` fails on any visible text that CSS sets in capitals and that names oxabl.
 
 The keycap mark is retired. Wordmark only — one fewer bespoke object to keep consistent.
 

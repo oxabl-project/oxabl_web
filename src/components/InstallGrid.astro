@@ -19,7 +19,8 @@ oxabl build
 oxabl schema > oxabl.schema.json
 oxabl lsp`
 
-const toml = `[workspace]
+const toml = `# oxabl.toml
+[workspace]
 name = "my-app"
 
 [workspace.sources]
@@ -130,13 +131,13 @@ const inlineCode = "font-code text-code whitespace-nowrap text-ink"
       <pre
         class="overflow-x-auto font-code text-code text-ink"><code>{daily}</code></pre>
       <p class="mt-6 font-chrome text-chrome text-ink-muted uppercase">
-        oxabl build needs OpenEdge {OPENEDGE_MIN} or later
+        Build needs OpenEdge {OPENEDGE_MIN} or later
       </p>
     </MobileCollapse>
     <MobileCollapse
       class="min-w-0 border-b border-rule"
       bodyClass="px-6 pb-6 md:pt-6"
-      label="oxabl.toml / project root"
+      label="Settings / project root"
       summary="Include paths, schema, strict lint groups and build workers."
       desktopLabel
     >

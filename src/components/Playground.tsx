@@ -543,7 +543,7 @@ export function Playground() {
     >
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-3 border-b border-screen-rule px-4 py-3 font-chrome text-chrome uppercase md:py-0">
         <span className="text-screen-ink">Playground / sports2000 project</span>
-        <span className="text-screen-ink-muted">oxabl_wasm, web worker</span>
+        <span className="text-screen-ink-muted">WebAssembly, web worker</span>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-screen-rule px-4 py-3 md:px-6">
