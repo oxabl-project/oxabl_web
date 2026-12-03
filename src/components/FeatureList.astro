@@ -1,8 +1,8 @@
 ---
-// A chrome label over ruled rows, one feature per row. Text in backticks is
+// An optional chrome label over rows, one feature per row. Text in backticks is
 // set in code type.
 interface Props {
-  label: string
+  label?: string
   items: string[]
   columns?: 1 | 2 | 3
   class?: string
@@ -13,19 +13,23 @@ const code = "font-code text-code text-ink"
 ---
 
 <div class:list={["min-w-0", className]}>
-  <h3 class="font-chrome text-chrome font-normal text-ink-muted uppercase">
-    {label}
-  </h3>
+  {
+    label && (
+      <h3 class="mb-3 font-chrome text-chrome font-normal text-ink-muted uppercase">
+        {label}
+      </h3>
+    )
+  }
   <ul
     class:list={[
-      "mt-3 grid list-none gap-x-12 border-t border-rule p-0",
+      "grid list-none gap-x-12 gap-y-2 p-0",
       columns === 2 && "sm:grid-cols-2",
       columns === 3 && "sm:grid-cols-2 lg:grid-cols-3",
     ]}
   >
     {
       items.map((item) => (
-        <li class="border-b border-rule py-3 text-body text-ink">
+        <li class="text-body text-ink">
           {item
             .split("`")
             .map((part, index) =>

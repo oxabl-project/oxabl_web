@@ -269,9 +269,9 @@ This is accepted rather than solved. The shader has never run below 768px, so no
 | 7   | **Docs**       | A feature list beside a large figure                                                                                               |
 | 8   | **Build**      | A feature list                                                                                                                     |
 | 9   | **Agents**     | A ruled table of the language model tools beside the MCP cell                                                                      |
-| 10  | **Install**    | A three-cell ruled band and one closing line                                                                                       |
+| 10  | **Install**    | Three unboxed cells and one closing line                                                                                           |
 
-**The page names features; it does not explain them.** The reader knows what completion and a debugger are. Each block is a heading, a figure and `FeatureList` rows: a `chrome` label over ruled rows in `body` type, one feature on each row, with no prose. A row says what oxabl does (_Tables, buffers and temp-tables_), not how or why. The install block gives the two marketplaces, the platforms and the requirements, and nothing about how the extension installs or updates itself.
+**The page names features; it does not explain them.** The reader knows what completion and a debugger are. Each block is a heading, a figure and `FeatureList` rows: an optional `chrome` label over rows in `body` type, one feature on each row, with no prose. The rows have no rules between them: the section rule and the figure box are the only lines a block needs. A row names a feature in the reader's terms (_schema_, not _`.df`_). A figure caption names what the figure shows in a few words (_Fig. 6 / Go to Implementation_). A row says what oxabl does (_Tables, buffers and temp-tables_), not how or why. The install block gives the two marketplaces, the platforms and the requirements, and nothing about how the extension installs or updates itself.
 
 The install links in the masthead are rows of a bordered box: a body-type name and a chrome `Open` word, `ink-muted` until hovered. They are links, not buttons, so law 2 has nothing to forbid.
 

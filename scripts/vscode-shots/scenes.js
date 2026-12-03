@@ -1,7 +1,35 @@
 // The scenes of /vscode/. The window is 1440x900 CSS px at a scale of 2. A crop
-// leaves out the title bar (the VS Code logo) and the status bar.
-const FULL = { x: 8, y: 40, width: 1432, height: 834 }
-const EDITOR = { x: 360, y: 40, width: 1080, height: 834 }
+// leaves out the title bar (the VS Code logo, y < 30) and the status bar
+// (y >= 868), and starts at the edge of a part, so no tab is cut.
+const TOP = 30
+const BOTTOM = 868
+const FULL = { x: 4, y: TOP, width: 1432, height: BOTTOM - TOP }
+const EDITOR = { x: 352, y: TOP, width: 1084, height: BOTTOM - TOP }
+
+// Moves the top of a clip down to the top of the first editor line or code
+// lens it cuts, and with `bottom`, its bottom up to the end of the last whole line.
+async function lines(clip, bottom = false) {
+  const tops = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll(
+        ".part.editor .monaco-editor :is(.view-line, .codelens-decoration)"
+      ),
+    ]
+      .map((line) => line.getBoundingClientRect())
+      .map((r) => [r.top, r.bottom])
+  )
+  const end = Math.min(clip.y + clip.height, BOTTOM)
+  const first = tops
+    .filter(([top]) => top >= clip.y)
+    .sort((a, b) => a[0] - b[0])[0]
+  const y = first ? first[0] : clip.y
+  let last = end
+  if (bottom) {
+    const whole = tops.filter(([, b]) => b <= end).map(([, b]) => b)
+    if (whole.length) last = Math.max(...whole)
+  }
+  return { ...clip, y, height: last - y }
+}
 const only = process.env.ONLY ? process.env.ONLY.split(",") : null
 const want = (n) => !only || only.includes(n)
 async function explorerFolders(open) {
@@ -48,14 +76,20 @@ if (want("hover")) {
   await wait(1500)
   await page.keyboard.press("Control+Alt+F2")
   await wait(2500)
-  await both("hover", { x: 360, y: 310, width: 760, height: 242 })
+  await both(
+    "hover",
+    await lines({ x: 352, y: 310, width: 768, height: 242 }, true)
+  )
 }
 if (want("inlay")) {
   await reset()
   await open("order-fulfillment.p", 125, 1)
   await open("order-fulfillment.p", 84, 1)
   await wait(1500)
-  await both("inlay", { x: 360, y: 400, width: 960, height: 470 })
+  await both(
+    "inlay",
+    await lines({ x: 352, y: 380, width: 968, height: 490 }, true)
+  )
 }
 if (want("fix")) {
   await reset()
@@ -65,7 +99,7 @@ if (want("fix")) {
   await wait(2000)
   await page.keyboard.press("Control+Period")
   await wait(1500)
-  await both("fix", { x: 360, y: 190, width: 1080, height: 690 })
+  await both("fix", await lines({ x: 352, y: 190, width: 1084, height: 690 }))
   await esc(2)
 }
 if (want("impl")) {
@@ -74,7 +108,16 @@ if (want("impl")) {
   await wait(3000)
   await page.keyboard.press("Control+Alt+F7")
   await wait(4000)
-  await both("impl", { x: 360, y: 150, width: 1080, height: 500 })
+  // End the clip on the bottom edge of the peek view.
+  const peek = await page
+    .locator(".part.editor .peekview-widget")
+    .first()
+    .boundingBox()
+  const implClip = await lines({ x: 352, y: 150, width: 1084, height: 500 })
+  await both("impl", {
+    ...implClip,
+    height: Math.ceil(peek.y + peek.height) + 2 - implClip.y,
+  })
   await esc(2)
 }
 if (want("docs")) {

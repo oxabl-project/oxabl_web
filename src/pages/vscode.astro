@@ -40,10 +40,8 @@ const full = "(min-width: 80rem) 1280px, calc(100vw - 3rem)"
 const wide = "(min-width: 80rem) 746px, (min-width: 48rem) 58vw, 100vw"
 
 const schema = [
-  "Tables, fields, indexes and sequences from `.df` files",
-  "No database connection",
-  "ABL Schema view",
-  "A page for each table",
+  "Tables, fields, indexes and sequences from your database",
+  "ABL Schema view for detailed in-editor review of schema",
 ]
 
 const dbHints = [
@@ -206,14 +204,14 @@ const mcpConfig = `{
               <Logo size="lg" />
               <p class={label}>for VS Code</p>
             </div>
-            <h1 id="vscode-title" class="max-w-[14ch] text-display font-medium">
-              ABL deserves a modern editor.
+            <h1 id="vscode-title" class="max-w-[18ch] text-display font-medium">
+              You've never seen ABL like this in VS Code
             </h1>
           </div>
           <div
             class="flex flex-col justify-center border-b border-rule p-6 sm:p-12"
           >
-            <p class={label}>Install / Windows x86_64 · Linux x86_64 · WSL</p>
+            <p class={label}>Install for Windows or Linux x86_64</p>
             <div class="mt-6 grid border border-rule-strong">
               <a
                 class="group flex items-center justify-between gap-3 border-b border-rule px-6 py-3"
@@ -232,7 +230,7 @@ const mcpConfig = `{
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span class="text-body text-ink">Open VSX</span>
+                <span class="text-body text-ink">Open VSX (Cursor)</span>
                 <span class={`${label} group-hover:text-ink`} aria-hidden="true"
                   >Open</span
                 >
@@ -246,7 +244,7 @@ const mcpConfig = `{
             dark={completionDark}
             sizes="(min-width: 80rem) 1182px, calc(100vw - 6rem)"
             alt="VS Code with a FIND FIRST Order statement being typed. After Order.Ord the completion list offers OrderDate, Ordernum and OrderStatus, and the detail pane shows FIELD Order.OrderDate AS DATE, its format 99/99/99, its label, its initial value and the OrderDate index."
-            caption="Fig. 1 / Completion after Order. — type, format, label and indexes from the .df"
+            caption="Fig. 1 / Completion after Table"
           />
         </div>
       </div>
@@ -255,14 +253,14 @@ const mcpConfig = `{
     <section aria-labelledby="schema-title" class={section}>
       <div class={inner}>
         <h2 id="schema-title" class="text-heading font-medium">Schema</h2>
-        <FeatureList class="mt-6" label="Reads" items={schema} columns={2} />
+        <FeatureList class="mt-6" items={schema} columns={2} />
         <Shot
           class="mt-12"
           light={schemaLight}
           dark={schemaDark}
           sizes={full}
           alt="The ABL Schema view in the Explorer, with the Customer table open: its fields with type and label, and its indexes. Beside it, the Customer table page lists the database, the description, the 18 fields with type, format, label, initial value and description, and the 5 indexes."
-          caption="Fig. 2 / The ABL Schema view and the page of the Customer table"
+          caption="Fig. 2 / ABL Schema view"
         />
         <div class={`mt-12 ${pair}`}>
           <FeatureList label="Database hints" items={dbHints} columns={1} />
@@ -271,7 +269,7 @@ const mcpConfig = `{
             dark={inlayDark}
             sizes={wide}
             alt="A procedure with inlay hints: index CustNum, WHOLE-INDEX after a FOR EACH Customer whose condition is on Phone, and SHARE-LOCK and index CustOrder after a FIND FIRST Order that names no lock. A lens above the procedure says it reads Customer and Order."
-            caption="Fig. 3 / Inlay hints for the index, the lock and the tables read"
+            caption="Fig. 3 / Database inlay hints"
           />
         </div>
       </div>
@@ -290,7 +288,7 @@ const mcpConfig = `{
             dark={hoverDark}
             sizes={wide}
             alt="Hover on RUN repriceOpenOrder shows PROCEDURE repriceOpenOrder (INPUT piOrderNum AS INTEGER) and its database effects: OrderLine, read EXCLUSIVE-LOCK, update."
-            caption="Fig. 4 / Hover shows the tables a routine reads, writes and locks"
+            caption="Fig. 4 / Hover with database effects"
           />
         </div>
       </div>
@@ -312,7 +310,7 @@ const mcpConfig = `{
           dark={fixDark}
           sizes={full}
           alt="The quick fix Add NO-UNDO offered on a variable defined without NO-UNDO. The Problems panel below lists compiler messages from oxabl build, such as an unknown field, next to oxabl findings: a FIND in a loop, a read with no lock phrase, an unused variable."
-          caption="Fig. 5 / A quick fix, and compiler messages beside the lint"
+          caption="Fig. 5 / Quick fix and Problems panel"
         />
         <div class="mt-12 grid gap-12 md:grid-cols-2">
           <FeatureList
@@ -334,15 +332,15 @@ const mcpConfig = `{
           dark={implDark}
           sizes={full}
           alt="Go to Implementation on the CanOrder method of the interface ICreditPolicy opens a peek view with two implementations, in CreditPolicy.cls and StrictCreditPolicy.cls."
-          caption="Fig. 6 / The implementations of an interface method"
+          caption="Fig. 6 / Go to Implementation"
         />
         <div class="mt-12 grid gap-12 md:grid-cols-2">
           <div class="min-w-0">
             <h3 class={label}>Commands</h3>
-            <dl class="mt-3 border-t border-rule">
+            <dl class="mt-3 grid gap-y-2">
               {
                 navigation.map(([key, name]) => (
-                  <div class="grid grid-cols-[10rem_minmax(0,1fr)] gap-x-6 border-b border-rule py-3">
+                  <div class="grid grid-cols-[10rem_minmax(0,1fr)] items-baseline gap-x-6">
                     <dt class={`${code} whitespace-nowrap`}>{key}</dt>
                     <dd class="text-body text-ink">{name}</dd>
                   </div>
@@ -365,7 +363,7 @@ const mcpConfig = `{
           dark={debugDark}
           sizes={full}
           alt="A debug session stopped at a breakpoint in credit-review.p. The Variables view shows the locals oPolicy, dHeadroom = -248 and iStopped = 1, and the Customer buffer with its fields, such as Name = Go Fishing Ltd and CreditLimit = 3500. The Debug Console shows the output of a DISPLAY statement."
-          caption="Fig. 7 / A breakpoint in a real AVM, with the Customer buffer in the Variables view"
+          caption="Fig. 7 / Stopped at a breakpoint"
         />
         <FeatureList
           class="mt-12"
@@ -396,7 +394,7 @@ const mcpConfig = `{
             dark={docsDark}
             sizes="(min-width: 80rem) 853px, (min-width: 48rem) 66vw, 100vw"
             alt="The documentation view beside the editor shows the FIND statement page for OpenEdge 12.8, with its syntax, opened from a FIND FIRST statement in the code."
-            caption="Fig. 8 / Shift+F1 on FIND opens the FIND statement for OpenEdge 12.8"
+            caption="Fig. 8 / Documentation at the cursor"
           />
         </div>
       </div>
@@ -437,11 +435,11 @@ const mcpConfig = `{
               <tbody>
                 {
                   agentTools.map(([tool, what]) => (
-                    <tr class="border-b border-rule align-top last:border-b-0">
-                      <th scope="row" class="px-6 py-3 font-normal">
+                    <tr class="align-top">
+                      <th scope="row" class="px-6 py-2 font-normal">
                         <span class={code}>{tool}</span>
                       </th>
-                      <td class="px-6 py-3 text-body text-ink-muted">{what}</td>
+                      <td class="px-6 py-2 text-body text-ink-muted">{what}</td>
                     </tr>
                   ))
                 }
@@ -464,22 +462,20 @@ const mcpConfig = `{
     <section aria-labelledby="install-title" class={section}>
       <div class={inner}>
         <h2 id="install-title" class="text-heading font-medium">Install</h2>
-        <div class="mt-6 grid border border-rule-strong md:grid-cols-3">
-          <div class="border-b border-rule p-6 md:border-r md:border-b-0">
+        <div class="mt-6 grid gap-6 md:grid-cols-3 md:gap-12">
+          <div>
             <h3 class={label}>Get it</h3>
             <p class="mt-3 text-body text-ink">
               <a class={link} href={VSCODE_MARKETPLACE}>VS Code Marketplace</a>{
                 " · "
-              }<a class={link} href={OPEN_VSX}>Open VSX</a>
+              }<a class={link} href={OPEN_VSX}>Open VSX (Cursor)</a>
             </p>
           </div>
-          <div class="border-b border-rule p-6 md:border-r md:border-b-0">
+          <div>
             <h3 class={label}>Runs on</h3>
-            <p class="mt-3 text-body text-ink">
-              Windows x86_64 · Linux x86_64 · WSL
-            </p>
+            <p class="mt-3 text-body text-ink">Windows x86_64 · Linux x86_64</p>
           </div>
-          <div class="p-6">
+          <div>
             <h3 class={label}>Needs</h3>
             <p class="mt-3 text-body text-ink">
               VS Code 1.95+. OpenEdge for build, compile views and the debugger.
