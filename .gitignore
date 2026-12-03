@@ -26,3 +26,6 @@ pnpm-debug.log*
 # what was decided on one day and go stale the moment the code moves past them.
 docs/brainstorms/
 docs/plans/
+
+# wrangler dev state
+.wrangler/
