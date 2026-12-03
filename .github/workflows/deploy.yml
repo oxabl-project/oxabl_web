@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [master]
+  # The cli-version workflow starts a deploy after it pins a new release.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -34,7 +36,7 @@ jobs:
       - run: pnpm seo:check
       # Static assets only (wrangler.jsonc): Cloudflare serves dist/ as oxabl.org.
       - name: Deploy to Cloudflare
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -43,5 +45,5 @@ jobs:
           wranglerVersion: "4.160.1"
           command: deploy
       - name: Check what oxabl.org serves
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         run: node scripts/check-seo.mjs --live

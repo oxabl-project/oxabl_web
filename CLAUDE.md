@@ -97,6 +97,16 @@ The marketplace links and the extension identifier live in
 `~/work/oxabl/clients/vscode/README.md`; check a claim there before you change
 it.
 
+## The CLI version in the CI snippet
+
+`CLI_VERSION` in `src/lib/install.ts` is the oxabl release that the home page's
+CI snippet pins. `.github/workflows/cli-version.yml` runs
+`scripts/update-cli-version.mjs` every night: it sets the newest `oxabl-v*`
+release that has the Linux binary and its checksum, commits to `master` and
+starts the deploy. GitHub's "latest" release is the VS Code extension, so the
+script reads the tags, not `releases/latest`. `node
+scripts/update-cli-version.mjs --check` exits 1 when the pin is out of date.
+
 ## Regenerating the vendored keyword data
 
 `src/data/keyword-counts.json` and `src/data/keywords.json` feed the vocabulary
