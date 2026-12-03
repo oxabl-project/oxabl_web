@@ -26,6 +26,7 @@ const base = `http://127.0.0.1:${port}`
 
 const MAIN = "src/order-fulfillment.p"
 const CREDIT = "src/credit-check.p"
+const MESSY = "src/sales-report.p"
 const INCLUDE = "inc/order-totals.i"
 const SCHEMA = "schema/sp2k.df"
 
@@ -305,6 +306,18 @@ const installPageHelpers = (page) =>
           document.querySelector(".monaco-editor .view-lines")?.textContent ??
           ""
         ).replaceAll("\u00a0", " "),
+      // The column of `needle` on the first rendered line that holds it.
+      // Monaco keeps its line elements in no particular order, so each line
+      // is read alone.
+      indentOf: (needle) => {
+        for (const line of document.querySelectorAll(
+          ".monaco-editor .view-lines .view-line"
+        )) {
+          const at = line.textContent.replaceAll("\u00a0", " ").indexOf(needle)
+          if (at !== -1) return at
+        }
+        return -1
+      },
       activeIs: (file) =>
         document
           .querySelector("[data-playground-editor]")
@@ -423,6 +436,31 @@ async function checkWorkbench(page) {
   )
   step("credit-check.p: PARSE001 and the formatter bail")
 
+  // The file whose layout Format fixes.
+  await railButton(page, "sales-report.p").click()
+  await until(
+    "sales-report.p to open",
+    page,
+    (f) => window.__check.activeIs(f),
+    MESSY
+  )
+  await until("sales-report.p to render", page, () =>
+    window.__check.text().includes("sales-report.p")
+  )
+  // The inner loop starts at the wrong depth until Format runs.
+  await until(
+    "sales-report.p to show its mis-indented loop",
+    page,
+    () => window.__check.indentOf("for each OrderLine") === 6
+  )
+  await page.getByRole("button", { name: "Format" }).click()
+  await until(
+    "Format to indent sales-report.p",
+    page,
+    () => window.__check.indentOf("for each OrderLine") === 4
+  )
+  step("sales-report.p: Format lays it out")
+
   // Edit the main program, then Reset.
   await railButton(page, "order-fulfillment.p").click()
   await until(
@@ -516,6 +554,52 @@ async function checkWorkbench(page) {
   step("completion after Customer. offers CustNum")
 }
 
+// The engine downloads slower than any request deadline on a slow
+// connection. The deadlines start only when the worker says the engine is
+// loaded, so a slow download is not a timeout and the worker is not
+// restarted.
+async function checkSlowEngine(browser, errors) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  page.on("pageerror", (e) => errors.push(e.message))
+  const engineDelayMs = 8000
+  let engineRequests = 0
+  await page.route(/oxabl_wasm_bg.*\.wasm/, async (route) => {
+    engineRequests++
+    await new Promise((r) => setTimeout(r, engineDelayMs))
+    await route.continue()
+  })
+  await page.goto(base)
+  const load = page.locator("[data-playground-load]")
+  await load.scrollIntoViewIfNeeded()
+  await load.click()
+  const statuses = new Set()
+  const deadline = Date.now() + engineDelayMs + 30_000
+  while (Date.now() < deadline) {
+    const status = await page
+      .locator("[data-playground-status]")
+      .textContent()
+      .catch(() => null)
+    if (status) statuses.add(status)
+    if (await page.locator("[data-playground-problems]").count()) break
+    await page.waitForTimeout(250)
+  }
+  const seen = [...statuses].join(" | ")
+  check(
+    (await page.locator("[data-playground-problems]").count()) > 0,
+    `with an ${engineDelayMs} ms engine download the playground never got ready: ${seen}`
+  )
+  check(
+    ![...statuses].some((s) => /timed out/i.test(s)),
+    `a slow engine download was reported as a timeout: ${seen}`
+  )
+  check(
+    engineRequests === 1,
+    `the engine was downloaded ${engineRequests} times`
+  )
+  await page.close()
+  step("a slow engine download is not a timeout")
+}
+
 /* ----------------------------------------------------------------------- */
 
 checkWeight()
@@ -527,6 +611,7 @@ try {
   browser = await launch()
   const page = await checkLoadGate(browser, errors)
   await checkWorkbench(page)
+  await checkSlowEngine(browser, errors)
   check(
     errors.length === 0,
     `console errors or page errors: ${errors.join(" | ")}`

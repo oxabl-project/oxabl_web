@@ -59,7 +59,7 @@ export function TryOxabl() {
         >
           {phase === "error"
             ? "The playground could not be downloaded. Check your connection and try again."
-            : `Loads the Monaco editor and the oxabl engine, ${LOAD_SIZE}, and runs a five-file Sports2000 project in this browser.`}
+            : `Loads the Monaco editor and the oxabl engine, ${LOAD_SIZE}, and runs a six-file Sports2000 project in this browser.`}
         </p>
       </div>
 

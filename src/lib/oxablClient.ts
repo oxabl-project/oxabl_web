@@ -188,6 +188,14 @@ export type WorkerResponse =
   | { id: number; ok: true; value: unknown }
   | { id: number; ok: false; failure: OxablFailure }
 
+/**
+ * The worker's first message: the engine is loaded, or it failed to load.
+ * Request deadlines start only after it, because the download of the engine
+ * alone can take longer than any deadline on a slow connection.
+ */
+export type WorkerReady =
+  { ready: true } | { ready: false; failure: OxablFailure }
+
 type WorkerRequestPayload =
   | { type: "open"; payload: ProjectOpenRequest }
   | { type: "updateFile"; path: string; text: string }
@@ -265,6 +273,10 @@ export class OxablClient {
   private nextId = 1
   private pending = new Map<number, PendingCall>()
   private needsRehydrate = false
+  // Settles when the current worker has loaded the engine: null when it is
+  // ready, the failure when it could not load.
+  private ready: Promise<OxablFailure | null> = Promise.resolve(null)
+  private settleReady: (failure: OxablFailure | null) => void = () => {}
   private canonical: {
     opened: boolean
     files: Map<string, string>
@@ -282,19 +294,30 @@ export class OxablClient {
       const worker = new Worker(new URL("./oxabl.worker.ts", import.meta.url), {
         type: "module",
       })
+      this.ready = new Promise((settle) => (this.settleReady = settle))
       worker.addEventListener(
         "message",
-        (event: MessageEvent<WorkerResponse>) => {
-          this.handleMessage(event.data)
+        (event: MessageEvent<WorkerResponse | WorkerReady>) => {
+          const message = event.data
+          if ("ready" in message) {
+            this.settleReady(message.ready ? null : message.failure)
+            // A worker without an engine is replaced at the next call.
+            if (!message.ready && this.worker === worker)
+              this.terminateWorker(false)
+            return
+          }
+          this.handleMessage(message)
         }
       )
       worker.addEventListener("error", (event: ErrorEvent) => {
-        this.failAll({
+        const failure: OxablFailure = {
           kind: "load",
           message:
             event.message ||
             "The oxabl worker failed to start. Check your connection and try again.",
-        })
+        }
+        this.settleReady(failure)
+        this.failAll(failure)
         this.terminateWorker(false)
       })
       this.worker = worker
@@ -345,11 +368,20 @@ export class OxablClient {
     return payload
   }
 
-  private sendRaw<T>(
+  private async sendRaw<T>(
     payload: WorkerRequestPayload,
     timeoutMs: number
   ): Promise<OxablResult<T>> {
-    const worker = this.ensureWorker()
+    let worker = this.ensureWorker()
+    const notLoaded = await this.ready
+    if (notLoaded) return { ok: false, failure: notLoaded }
+    // A deadline that fired for another call while this one waited replaced
+    // the worker; the new one must load the engine too.
+    if (this.worker !== worker) {
+      worker = this.ensureWorker()
+      const failure = await this.ready
+      if (failure) return { ok: false, failure }
+    }
     const id = this.nextId++
     const request: WorkerRequest = { id, ...payload }
 
