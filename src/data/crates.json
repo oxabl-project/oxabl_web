@@ -1,0 +1,178 @@
+{
+  "core": {
+    "name": "oxabl",
+    "description": "High-performance tooling suite for Progress ABL",
+    "lines": 13255,
+    "depth": 12
+  },
+  "crates": [
+    {
+      "name": "oxabl_ast",
+      "description": "AST node definitions for the Oxabl ABL parser",
+      "lines": 5317,
+      "depth": 0
+    },
+    {
+      "name": "oxabl_codegen",
+      "description": "Code generation tool for Oxabl lexer keywords and atoms",
+      "lines": 6248,
+      "depth": 0
+    },
+    {
+      "name": "oxabl_daemon_protocol",
+      "description": "Wire types and contract version for the oxabl daemon's oxabl/* methods",
+      "lines": 1764,
+      "depth": 0
+    },
+    {
+      "name": "oxabl_debug",
+      "description": "Client for the classic AVM debug protocol: framing, typed commands and replies, and a debug session",
+      "lines": 2745,
+      "depth": 0
+    },
+    {
+      "name": "oxabl_lexer",
+      "description": "Tokenizer for Progress ABL source code",
+      "lines": 6258,
+      "depth": 0
+    },
+    {
+      "name": "oxabl_style",
+      "description": "ABL style guide — typed, configurable formatting and diagnostic rules for the oxabl toolchain",
+      "lines": 719,
+      "depth": 0
+    },
+    {
+      "name": "oxabl_common",
+      "description": "Shared utilities for the Oxabl ABL tooling suite",
+      "lines": 2825,
+      "depth": 1
+    },
+    {
+      "name": "oxabl_dap",
+      "description": "A Debug Adapter Protocol server for classic AVM sessions, on top of oxabl_debug",
+      "lines": 15112,
+      "depth": 1
+    },
+    {
+      "name": "oxabl_flow",
+      "description": "Control-flow graphs with ABL block semantics, plus a dataflow framework, for Progress ABL",
+      "lines": 4137,
+      "depth": 1
+    },
+    {
+      "name": "oxabl_handles",
+      "description": "Lifetimes of dynamic objects (handles, persistent procedures, MEMPTRs) per unit, for Progress ABL",
+      "lines": 4285,
+      "depth": 2
+    },
+    {
+      "name": "oxabl_parser",
+      "description": "Parser for Progress ABL source code",
+      "lines": 31104,
+      "depth": 2
+    },
+    {
+      "name": "oxabl_workspace",
+      "description": "Workspace configuration, file system abstraction, and file discovery for the Oxabl ABL tooling suite",
+      "lines": 5398,
+      "depth": 2
+    },
+    {
+      "name": "oxabl_formatter",
+      "description": "Layout-only formatting engine for Progress ABL, built on the oxabl fidelity substrate",
+      "lines": 4650,
+      "depth": 3
+    },
+    {
+      "name": "oxabl_preprocessor",
+      "description": "Preprocessor for ABL source code: include expansion, &IF evaluation, and preprocessor variable tracking",
+      "lines": 11823,
+      "depth": 3
+    },
+    {
+      "name": "oxabl_schema",
+      "description": "Progress OpenEdge .df schema parser and model",
+      "lines": 4649,
+      "depth": 3
+    },
+    {
+      "name": "oxabl_scope",
+      "description": "Buffer scopes, transaction blocks and lock modes per unit, as the OpenEdge compiler assigns them, for Progress ABL",
+      "lines": 5524,
+      "depth": 4
+    },
+    {
+      "name": "oxabl_semantic",
+      "description": "Semantic analysis for Progress ABL: symbol table, scope tree, resolution, and types",
+      "lines": 52093,
+      "depth": 4
+    },
+    {
+      "name": "oxabl_index",
+      "description": "Cross-file fact extraction and the batch workspace index for oxabl",
+      "lines": 12723,
+      "depth": 5
+    },
+    {
+      "name": "oxabl_nulls",
+      "description": "Unknown values and records a failed FIND may leave missing, per unit, for Progress ABL",
+      "lines": 5982,
+      "depth": 5
+    },
+    {
+      "name": "oxabl_effects",
+      "description": "Database effects per unit, likely index per record read, and transitive summaries over the call graph, for Progress ABL",
+      "lines": 3012,
+      "depth": 6
+    },
+    {
+      "name": "oxabl_lint",
+      "description": "Lint rules for Progress ABL built on the oxabl_semantic model",
+      "lines": 15305,
+      "depth": 7
+    },
+    {
+      "name": "oxabl_analyze",
+      "description": "JSON dump + analyze CLI wiring for the oxabl semantic model",
+      "lines": 5784,
+      "depth": 8
+    },
+    {
+      "name": "oxabl_pipeline",
+      "description": "Shared lint and format pipelines over one resolved oxabl configuration",
+      "lines": 60654,
+      "depth": 9
+    },
+    {
+      "name": "oxabl_build",
+      "description": "The oxabl build tool: graph store, incremental refresh, planner, AVM worker pool and worker protocol",
+      "lines": 27451,
+      "depth": 10
+    },
+    {
+      "name": "oxabl_daemon",
+      "description": "Long-lived oxabl session core: one salsa instance per workspace root, serving several clients",
+      "lines": 23645,
+      "depth": 10
+    },
+    {
+      "name": "oxabl_build_remote",
+      "description": "The remote cache of oxabl build: an ArtifactCache over the oxabl-cache client",
+      "lines": 467,
+      "depth": 11
+    },
+    {
+      "name": "oxabl_lsp",
+      "description": "stdio LSP server surfacing oxabl parse/lint/preprocessor diagnostics live in an editor",
+      "lines": 16499,
+      "depth": 11
+    },
+    {
+      "name": "oxabl_wasm",
+      "description": "Thin WebAssembly client for the shared Oxabl analysis and formatting pipelines",
+      "lines": 2923,
+      "depth": 13
+    }
+  ]
+}

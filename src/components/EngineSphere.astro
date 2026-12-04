@@ -1,0 +1,1607 @@
+---
+// The oxabl engine: the published crates of the oxabl workspace
+// (src/data/crates.json) laid in sections along seven bands around the `oxabl`
+// crate at the core. Bands sit on three shells by dependency depth,
+// foundation inside, surfaces outside. The shells turn on their own, stop
+// while the reader points at a crate, and the whole sphere can be dragged.
+import data from "@/data/crates.json"
+
+const lines = [data.core, ...data.crates].reduce((n, c) => n + c.lines, 0)
+---
+
+<section
+  aria-labelledby="masthead-title"
+  class="relative border-b border-rule-strong"
+>
+  {
+    /* The page's thesis and first actions. Below lg they sit above the scene;
+       from lg up they lie over its left side, and the sphere moves right. */
+  }
+  <div
+    class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:top-0 lg:z-10"
+  >
+    <div class="pt-12 lg:pointer-events-auto lg:max-w-[36rem] lg:pt-[72px]">
+      <slot />
+    </div>
+  </div>
+  <div class="relative">
+    <canvas
+      id="engine-sphere"
+      class="block h-[60svh] min-h-[360px] w-full cursor-grab touch-none font-chrome active:cursor-grabbing lg:h-[calc(100svh-122px)] lg:max-h-[1080px] lg:min-h-[560px]"
+      role="img"
+      aria-label={`The oxabl engine: ${data.crates.length} crates in sections along seven bands around the oxabl crate, turned by dragging.`}
+    ></canvas>
+    <div
+      class="pointer-events-none absolute inset-0 mx-auto w-full max-w-7xl px-4 sm:px-6"
+    >
+      <p
+        class="absolute top-6 right-4 hidden font-chrome text-chrome text-ink-muted uppercase sm:right-6 lg:block"
+      >
+        <span class="normal-case">oxabl</span> engine / {data.crates.length + 1} crates
+        / {lines.toLocaleString("en-US")} lines of Rust
+      </p>
+      <p
+        class="absolute right-4 bottom-6 left-4 line-clamp-3 h-[3lh] font-code text-code text-ink sm:right-6 sm:left-6 lg:left-[45%] lg:line-clamp-2 lg:h-[2lh] lg:text-right"
+        data-engine="crate"
+      >
+        &nbsp;
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import data from "@/data/crates.json"
+
+  // The favicon's `o` (public/favicon.svg), in a 1000-unit box.
+  const O_PATH =
+    "M500 839.29Q390.5 839.29 313.9 828.23Q237.3 817.16 190.21 782.84Q143.12 748.51 121.56 679.86Q100 611.21 100 496.6Q100 385.39 121.56 318.44Q143.12 251.49 190.21 217.45Q237.3 183.4 313.9 172.06Q390.5 160.71 500 160.71Q610.07 160.71 686.38 172.06Q762.7 183.4 809.79 217.45Q856.88 251.49 878.44 318.44Q900 385.39 900 496.6Q900 611.21 878.44 679.86Q856.88 748.51 809.79 782.84Q762.7 817.16 686.38 828.23Q610.07 839.29 500 839.29ZM791.06 496.6Q791.06 415.46 782.84 366.67Q774.61 317.87 746.81 293.19Q719.01 268.51 660.28 260Q601.56 251.49 500 251.49Q399.01 251.49 340 260Q280.99 268.51 253.19 293.19Q225.39 317.87 217.16 366.67Q208.94 415.46 208.94 496.6Q208.94 580.57 217.16 631.06Q225.39 681.56 253.19 706.81Q280.99 732.06 340 740.28Q399.01 748.51 500 748.51Q601.56 748.51 660.28 740.28Q719.01 732.06 746.81 706.81Q774.61 681.56 782.84 631.06Q791.06 580.57 791.06 496.6Z"
+
+  type Vec = [number, number, number]
+  type Crate = { name: string; description: string; lines: number }
+
+  // Each shell: the half width of its ribbons, its spin in radians per second about its own axis (neighbours
+  // turn against each other), and the normals of its bands.
+  const SHELLS = [
+    {
+      width: 0.11,
+      spin: 0.16,
+      axis: [0.3, 1, 0.2] as Vec,
+      bands: [
+        [0.2, 1, 0.3],
+        [1, -0.2, 0.4],
+      ] as Vec[],
+    },
+    {
+      width: 0.075,
+      spin: -0.1,
+      axis: [-0.4, 1, 0.5] as Vec,
+      bands: [
+        [-0.6, 0.5, 1],
+        [0.7, 0.8, -0.3],
+      ] as Vec[],
+    },
+    {
+      width: 0.056,
+      spin: 0.06,
+      axis: [0.2, 1, -0.3] as Vec,
+      bands: [
+        [0, 1, -0.15],
+        [1, 0.3, 0.6],
+        [-0.5, 0.4, -1],
+      ] as Vec[],
+    },
+  ]
+  // The radius of the innermost band against the outermost.
+  const INNER = 0.42
+  const STEPS = 96
+  const FONT_PX = 13
+  // Steps per drawn piece of a ribbon, and between two cross ties.
+  const CHUNK = 2
+  const TIE_EVERY = 4
+  const PIECES_PER_TIE = TIE_EVERY / CHUNK
+  // The most verbs in a filled path that the GPU canvas triangulates
+  // (Skia's GR_AA_TESSELLATOR_MAX_VERB_COUNT).
+  const FILL_VERBS_MAX = 10
+  const PITCH_LIMIT = 1.2
+  const FRICTION = 0.94
+  const DRIFT = 0.04
+  // How fast the spin eases out and back in when a crate is pointed at.
+  const EASE = 4
+  // The star: how strongly it lights the inner faces of the bands, how far
+  // its light spills onto the near bands that pass in front of it, and the
+  // rays of its corona.
+  const LIGHT = 0.75
+  const RIM_REACH = 0.6
+  const RAYS = 14
+  // The star's size and the corona's reach against the sphere's radius.
+  const STAR_SIZE = 0.24
+  const CORONA_SIZE = 1.25
+  const RAY_SPIN = 0.05
+  // The sky: a fixed field of distant stars that turns with the sphere at a
+  // fraction of its rate, so it reads as far away.
+  const SKY_STARS = 1500
+  const SKY_PARALLAX = 0.25
+  // Star strengths are drawn in this many steps, one fill style per step.
+  const SKY_LEVELS = 20
+  const SKY_BUCKETS = (SKY_LEVELS + 1) * 2
+  // Green light and glow are mixed into opaque colours ahead of time, in
+  // this many steps, so a piece is filled once and stroked once.
+  const LIGHT_LEVELS = 128
+  const PERSPECTIVE = 0.16
+  // Seams are drawn after every fill of their half band, so none is half
+  // covered by the next piece: a thinner rule shows the same weight.
+  const SEAM_WIDTH_PX = 1.5
+  // Stroke style codes; the glows add a light level.
+  const STROKE_INK = 0
+  const STROKE_STRONG = 1
+  const STROKE_RULE = 2
+  const STROKE_GLOW_STRONG = 3
+  const STROKE_GLOW_RULE = STROKE_GLOW_STRONG + LIGHT_LEVELS
+  const ADVANCE_PX = FONT_PX * 0.92
+  const HOVER_PX = 28
+  // The sphere moves slowly: drawing every frame of a 120 Hz screen doubles
+  // the work and shows nothing new. A frame is drawn only when this long has
+  // passed since the last one: every frame up to 90 Hz, every other one at
+  // 120 Hz (60 a second) and 144 Hz (72 a second).
+  const FRAME_MS_MIN = 10.5
+
+  // Fixed limits that size every buffer below.
+  const SHELL_BANDS = SHELLS.map((shell) => shell.bands.length)
+  const BAND_COUNT = SHELL_BANDS.reduce((n, count) => n + count, 0)
+  const POINT_COUNT = STEPS + 1
+  const PIECES_PER_BAND = STEPS / CHUNK
+  const PIECE_COUNT = BAND_COUNT * PIECES_PER_BAND
+  const CRATE_COUNT = data.crates.length
+  const TAU = Math.PI * 2
+
+  // The lg breakpoint, and where the sphere's centre sits across a wide
+  // canvas.
+  const WIDE_MIN_PX = 1024
+  const WIDE_CENTRE_X = 0.64
+
+  // The bands, the letters and the star are drawn on a layer sized to the
+  // sphere, the sky on the full canvas under it. The layer reaches this far
+  // past the outermost point of a band, for the letters, which overhang the
+  // band by up to half a cell diagonal at 1.2x perspective (17 px), and
+  // for the rules. Its position and size snap to this grid, so that at a
+  // ratio of 1, 1.25, 1.5, 1.75 or 2 it starts on a device pixel.
+  const LAYER_MARGIN_PX = 24
+  const LAYER_GRID_PX = 4
+  // The sky moves slowly: a turn of the shells moves it about 8 px a
+  // second, and a twinkle changes a star's step about 12 times a second.
+  // It is drawn again only when it may have moved this far, or when this
+  // long has passed, so most frames leave its canvas alone.
+  const SKY_SHIFT_PX = 0.5
+  const SKY_FRAME_MS = 100
+
+  // The device pixel ratio steps down this ladder when frames cost the main
+  // thread too much, which they do where there is no GPU to rasterise the
+  // canvas. Below its last rung the shells stop turning: the sphere is drawn
+  // only when it is dragged or pointed at. It never steps back up in the
+  // page view.
+  const RATIO_STEPS = [2, 1.5, 1]
+  // The main thread's work for a frame runs from the start of the animation
+  // frame to the first task after it; a frame is slow when its work passes
+  // SLOW_FRAME_MS. That is the cost of the frame, not the interval between
+  // frames, which a 30 Hz screen or a power saver stretches with no work.
+  const SLOW_FRAME_MS = 20
+  // At the last rung, a frame is slow when its work passes STILL_FRAME_MS:
+  // the shells stop only where they would turn at under 25 frames a second.
+  const STILL_FRAME_MS = 40
+  // The ratio steps down after GOVERNOR_SLOW_WINDOWS windows in a row in
+  // which more than half the frames are slow: one slow frame (a GC, a
+  // scroll, a tab switch) never moves it. Each window spans at least
+  // GOVERNOR_WINDOW_MS and GOVERNOR_WINDOW_FRAMES frames. The first
+  // GOVERNOR_SETTLE_MS after the loop starts or the ratio steps (sprites,
+  // fonts, the page still loading) are not counted.
+  const GOVERNOR_WINDOW_MS = 500
+  const GOVERNOR_WINDOW_FRAMES = 8
+  const GOVERNOR_SLOW_WINDOWS = 2
+  const GOVERNOR_SETTLE_MS = 500
+  // The shells start to turn at the first input on the page (a touch, a
+  // click, a key, a wheel, a scroll, a pointer that moves), or this long
+  // after the page has loaded. Until then the first frame stands and the
+  // main thread is quiet while the page loads and settles.
+  const SPIN_DELAY_MS = 4000
+  const START_EVENTS = [
+    "pointerdown",
+    "pointermove",
+    "keydown",
+    "wheel",
+    "scroll",
+    "touchstart",
+  ]
+
+  // Every number that changes per frame or per pointer event lives in one
+  // array allocated here: a double kept in a closure variable is boxed on
+  // the heap at every store, which allocates in the frame loop.
+  const TIME_S = 0
+  const PULSE = 1
+  const YAW = 2
+  const PITCH = 3
+  const YAW_VELOCITY = 4
+  const PITCH_VELOCITY = 5
+  const CLOCK_S = 6
+  const PACE = 7
+  const LAST_MS = 8
+  const DRAWN_AT_MS = 9
+  const DRAG_X = 10
+  const DRAG_Y = 11
+  const POINTER_X = 12
+  const POINTER_Y = 13
+  const SPHERE_RADIUS_PX = 14
+  const CENTRE_X = 15
+  const CENTRE_Y = 16
+  const COS_YAW = 17
+  const SIN_YAW = 18
+  const COS_PITCH = 19
+  const SIN_PITCH = 20
+  const PROJECTED_X = 21
+  const PROJECTED_Y = 22
+  const PROJECTED_Z = 23
+  const AIM_COS = 24
+  const AIM_SIN = 25
+  const AIM_OFFSET = 26
+  const SPIN_COS = 27
+  const SPIN_SIN = 28
+  const LAYER_DX = 29
+  const LAYER_DY = 30
+  const SKY_TIME_S = 31
+  const SKY_YAW = 32
+  const SKY_PITCH = 33
+  const WORK_START_MS = 34
+  const WINDOW_START_MS = 35
+  const SETTLED_AT_MS = 36
+  const SCALAR_COUNT = 37
+
+  function assert(condition: boolean, message: string): asserts condition {
+    if (!condition) throw new Error("EngineSphere: " + message)
+  }
+  assert(Number.isInteger(PIECES_PER_BAND), "STEPS is a multiple of CHUNK")
+  assert(TIE_EVERY % CHUNK === 0, "ties fall on piece starts")
+  assert(PIECES_PER_BAND % PIECES_PER_TIE === 0, "ties pair the pieces")
+  assert(2 * (TIE_EVERY + 1) <= FILL_VERBS_MAX, "a filled pair fits the GPU")
+  assert(PIECE_COUNT < 0x8000, "piece indices fit in Int16Array")
+  assert(CRATE_COUNT >= BAND_COUNT, "every band holds a crate")
+  assert(CRATE_COUNT < 0xff, "crate indices fit in Uint8Array")
+  assert(SKY_STARS < 0x10000, "star indices fit in Uint16Array")
+
+  const normalize = ([x, y, z]: Vec): Vec => {
+    const length = Math.hypot(x, y, z)
+    return [x / length, y / length, z / length]
+  }
+  const cross = (a: Vec, b: Vec): Vec => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ]
+  const label = (crate: Crate) =>
+    crate.name
+      .replace(/^oxabl_/, "")
+      .replace(/_/g, " ")
+      .toUpperCase()
+
+  // Geometry that never changes, as structure of arrays. Crates arrive
+  // sorted by depth: deal them out to the bands in that order, shell by
+  // shell, each band an equal share of its shell's crates.
+  const bandShell = new Uint8Array(BAND_COUNT)
+  const bandRadius = new Float64Array(BAND_COUNT)
+  const bandWidth = new Float64Array(BAND_COUNT)
+  // u, v and the normal of each band, 9 numbers per band.
+  const bandFrame = new Float64Array(BAND_COUNT * 9)
+  const bandCrateFirst = new Uint8Array(BAND_COUNT)
+  const bandCrateCount = new Uint8Array(BAND_COUNT)
+  const shellAxis = new Float64Array(SHELLS.length * 3)
+  const setupBands = () => {
+    let band = 0
+    let dealt = 0
+    for (let shell = 0; shell < SHELLS.length; shell += 1) {
+      shellAxis.set(normalize(SHELLS[shell].axis), shell * 3)
+      for (const raw of SHELLS[shell].bands) {
+        const normal = normalize(raw)
+        const u = normalize(
+          cross(normal, Math.abs(normal[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])
+        )
+        const take = Math.round(((band + 1) * CRATE_COUNT) / BAND_COUNT - dealt)
+        assert(take > 0, "a band holds at least one crate")
+        bandShell[band] = shell
+        // Every band has its own radius, far enough from the next that the
+        // ribbons pass over and under each other and never cross.
+        bandRadius[band] = INNER + (band * (1 - INNER)) / (BAND_COUNT - 1)
+        bandWidth[band] = SHELLS[shell].width
+        bandFrame.set(u, band * 9)
+        bandFrame.set(cross(normal, u), band * 9 + 3)
+        bandFrame.set(normal, band * 9 + 6)
+        bandCrateFirst[band] = dealt
+        bandCrateCount[band] = take
+        dealt += take
+        band += 1
+      }
+    }
+    assert(band === BAND_COUNT, "every band is set up")
+    assert(dealt === CRATE_COUNT, "every crate is dealt")
+  }
+  setupBands()
+
+  // How far from the centre a point of a band can be drawn, in sphere
+  // radii. A point at distance d from the centre lands farthest out when
+  // its depth is d * PERSPECTIVE: d / sqrt(1 - (d * PERSPECTIVE) ** 2).
+  let bandReach = 0
+  for (let band = 0; band < BAND_COUNT; band += 1)
+    bandReach = Math.max(
+      bandReach,
+      bandRadius[band] * Math.hypot(1, bandWidth[band])
+    )
+  const SCREEN_REACH = bandReach / Math.sqrt(1 - (bandReach * PERSPECTIVE) ** 2)
+  assert(SCREEN_REACH < 1.1, "the bands stay near the sphere")
+
+  // Each piece of ribbon: its band, its crate, and whether it starts with a
+  // cross tie or with a seam between two crates.
+  const pieceBand = new Uint8Array(PIECE_COUNT)
+  const pieceCrate = new Uint8Array(PIECE_COUNT)
+  const pieceTie = new Uint8Array(PIECE_COUNT)
+  const pieceSeam = new Uint8Array(PIECE_COUNT)
+  for (let piece = 0; piece < PIECE_COUNT; piece += 1) {
+    const band = Math.floor(piece / PIECES_PER_BAND)
+    const step = (piece % PIECES_PER_BAND) * CHUNK
+    const perSection = STEPS / bandCrateCount[band]
+    pieceBand[piece] = band
+    pieceCrate[piece] = bandCrateFirst[band] + Math.floor(step / perSection)
+    pieceTie[piece] = step % TIE_EVERY === 0 ? 1 : 0
+    pieceSeam[piece] = step % perSection === 0 ? 1 : 0
+  }
+
+  // The letters of each name, one string per letter, and the readout line.
+  const crateLetters = data.crates.map((crate) => [...label(crate)])
+  const GLYPH_COUNT_MAX = crateLetters.reduce((n, l) => n + l.length, 0)
+  // Every distinct letter is drawn once per theme into an atlas, in a cell
+  // with room around it, and each letter on a band is a copy of its cell
+  // fitted to the surface: no text is shaped or filled per frame.
+  const ATLAS_LETTERS = [...new Set(crateLetters.flat())]
+    .filter((letter) => letter !== " ")
+    .sort()
+  const CELL_BLANK = 0xff
+  const CELL_WIDTH_PX = Math.ceil(FONT_PX * 1.25)
+  const CELL_HEIGHT_PX = Math.ceil(FONT_PX * 1.75)
+  // Atlas texels per device pixel. At 2 a copied letter matches filled text
+  // in weight and edge; at 1 it is visibly softer.
+  const ATLAS_OVERSAMPLE = 2
+  const crateCells = crateLetters.map((letters) =>
+    Uint8Array.from(letters, (letter) =>
+      letter === " " ? CELL_BLANK : ATLAS_LETTERS.indexOf(letter)
+    )
+  )
+  assert(ATLAS_LETTERS.length < CELL_BLANK, "cell indices fit in Uint8Array")
+  assert(GLYPH_COUNT_MAX < 0x8000, "glyph indices fit in Int16Array")
+  // Thousands are grouped by hand: toLocaleString sets up a number format
+  // per call, 1 ms each on a slow phone.
+  const grouped = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ",")
+  const readout = (crate: Crate) =>
+    `${crate.name}: ${crate.description} / ${grouped(crate.lines)} lines`
+  const crateReadouts = data.crates.map(readout)
+  const coreReadout = readout(data.core)
+
+  // Unit circle at each step, shared by every band.
+  const stepCos = new Float64Array(POINT_COUNT)
+  const stepSin = new Float64Array(POINT_COUNT)
+  for (let step = 0; step < POINT_COUNT; step += 1) {
+    stepCos[step] = Math.cos((step / STEPS) * TAU)
+    stepSin[step] = Math.sin((step / STEPS) * TAU)
+  }
+
+  // Seeded, so the sky is the same on every visit.
+  let seed = 0x0ab1
+  const random = () => {
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+  const skyX = new Float32Array(SKY_STARS)
+  const skyY = new Float32Array(SKY_STARS)
+  const skyZ = new Float32Array(SKY_STARS)
+  const skySize = new Float32Array(SKY_STARS)
+  const skyAlpha = new Float32Array(SKY_STARS)
+  const skyGreen = new Uint8Array(SKY_STARS)
+  // A twinkling star's phase, or -1 for a steady one.
+  const skyTwinkle = new Float32Array(SKY_STARS)
+  for (let star = 0; star < SKY_STARS; star += 1) {
+    const y = random() * 2 - 1
+    const r = Math.sqrt(1 - y * y)
+    const theta = random() * TAU
+    const dim = random()
+    skyX[star] = Math.cos(theta) * r
+    skyY[star] = y
+    skyZ[star] = Math.sin(theta) * r
+    // Most stars are faint specks; a few are bright.
+    skySize[star] = dim > 0.93 ? 2.2 : dim > 0.65 ? 1.5 : 1
+    skyAlpha[star] = 0.22 + dim ** 2 * 0.6
+    skyGreen[star] = random() < 0.08 ? 1 : 0
+    skyTwinkle[star] = random() < 0.2 ? random() * TAU : -1
+  }
+
+  const canvas = document.getElementById(
+    "engine-sphere"
+  ) as HTMLCanvasElement | null
+  const skyContext = canvas?.getContext("2d")
+  if (canvas && skyContext) {
+    const crateLabel = canvas.parentElement!.querySelector<HTMLElement>(
+      '[data-engine="crate"]'
+    )!
+    const scalar = new Float64Array(SCALAR_COUNT)
+    scalar[PULSE] = 1
+    scalar[YAW] = 0.5
+    scalar[PITCH] = -0.3
+    // The shells ease in when they start to turn.
+    scalar[PACE] = 0
+    scalar[COS_YAW] = 1
+    scalar[COS_PITCH] = 1
+    // The corona's layer: behind the canvas, clipped to it, never hit.
+    const coronaFrame = document.createElement("div")
+    coronaFrame.setAttribute("aria-hidden", "true")
+    coronaFrame.style.cssText =
+      "position:absolute;inset:0;overflow:hidden;pointer-events:none"
+    const coronaLayer = document.createElement("canvas")
+    coronaLayer.style.cssText =
+      "position:absolute;left:50%;top:50%;will-change:transform,opacity"
+    coronaFrame.append(coronaLayer)
+    // The sphere's layer: over the canvas and its sky, clipped to it, never
+    // hit, so the canvas still takes the pointer.
+    const sphereFrame = document.createElement("div")
+    sphereFrame.setAttribute("aria-hidden", "true")
+    sphereFrame.style.cssText =
+      "position:absolute;inset:0;overflow:hidden;pointer-events:none"
+    const sphereLayer = document.createElement("canvas")
+    sphereLayer.style.cssText = "position:absolute"
+    sphereFrame.append(sphereLayer)
+    const context = sphereLayer.getContext("2d")!
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)")
+    const oPath = new Path2D(O_PATH)
+
+    // Per frame, as structure of arrays: the screen position and depth of
+    // both edges of every band, indexed (band * 2 + side) * POINT_COUNT + step.
+    const pointX = new Float32Array(BAND_COUNT * 2 * POINT_COUNT)
+    const pointY = new Float32Array(BAND_COUNT * 2 * POINT_COUNT)
+    const pointZ = new Float32Array(BAND_COUNT * 2 * POINT_COUNT)
+    // The band frames turned by their shell and by the view.
+    const viewFrame = new Float64Array(BAND_COUNT * 9)
+    const pieceZ = new Float32Array(PIECE_COUNT)
+    // Starlight on the inner face seen through the back of the sphere,
+    // and spill on a near face that passes in front of the star.
+    const pieceLight = new Float32Array(PIECE_COUNT)
+    const pieceRim = new Float32Array(PIECE_COUNT)
+    // Each piece's fill and stroke as a style code, and the pieces of the
+    // half band being drawn, grouped by code.
+    const pieceFillCode = new Uint16Array(PIECE_COUNT)
+    const pieceStrokeCode = new Uint16Array(PIECE_COUNT)
+    const halfPieces = new Uint16Array(PIECES_PER_BAND)
+    // The letters printed on each piece, as a linked list in print order.
+    const pieceGlyphHead = new Int16Array(PIECE_COUNT)
+    const pieceGlyphTail = new Int16Array(PIECE_COUNT)
+    const glyphNext = new Int16Array(GLYPH_COUNT_MAX)
+    const glyphBand = new Uint8Array(GLYPH_COUNT_MAX)
+    const glyphAngle = new Float64Array(GLYPH_COUNT_MAX)
+    const glyphForward = new Int8Array(GLYPH_COUNT_MAX)
+    const glyphCell = new Uint8Array(GLYPH_COUNT_MAX)
+    const glyphAlpha = new Float32Array(GLYPH_COUNT_MAX)
+    // The surface at each letter: a 2x3 matrix, 6 numbers per glyph.
+    const glyphMatrix = new Float32Array(GLYPH_COUNT_MAX * 6)
+    let glyphCount = 0
+    // Stars on screen, grouped by fill style with a counting sort.
+    const skyScreenX = new Float32Array(SKY_STARS)
+    const skyScreenY = new Float32Array(SKY_STARS)
+    const skyBucket = new Uint8Array(SKY_STARS)
+    const skyOrder = new Uint16Array(SKY_STARS)
+    const bucketStart = new Uint16Array(SKY_BUCKETS + 1)
+    let skyCount = 0
+
+    // Colours, read once per theme. Light and glow are mixed with the colour
+    // under them ahead of time, so a frame builds no colour strings.
+    const palette = {
+      ink: "",
+      muted: "",
+      rule: "",
+      strong: "",
+      paper: "",
+      font400: "",
+      font500: "",
+      version: 0,
+    }
+    const lightFill: string[] = []
+    const glowRule: string[] = []
+    const glowStrong: string[] = []
+    const skyGreenFill: string[] = []
+    // The icon's green (--mark) as RGB, for light at any strength.
+    let mark = [63, 145, 66]
+    let dark = false
+
+    let width = 0
+    let height = 0
+    let ratio = 1
+    let dragging = false
+    let pointing = false
+    // The pointed crate's index, or -1.
+    let hovered = -1
+    let shownReadout = -2
+    let visible = true
+    let frame = 0
+    // The sphere's layer in CSS pixels of the canvas, on LAYER_GRID_PX.
+    let layerLeftPx = 0
+    let layerTopPx = 0
+    let layerWidthPx = 0
+    let layerHeightPx = 0
+    // The sky is drawn again on the next frame.
+    let skyStale = true
+    // Set up, so frames may be drawn; turning on its own; stopped below the
+    // governor's last rung.
+    let ready = false
+    let spinning = false
+    let still = false
+    // The governor: the rung of RATIO_STEPS in use, and the frames of the
+    // window being counted.
+    let ratioStep = 0
+    let windowFrames = 0
+    let windowSlowFrames = 0
+    let slowWindows = 0
+    // The sprites, and the size, ratio and palette each was drawn for.
+    let coronaKey = [0, 0, 0]
+    let star: HTMLCanvasElement | null = null
+    let starKey = [0, 0, 0]
+    let atlas: HTMLCanvasElement | null = null
+    let atlasKey = [0, 0, 0]
+    const sameKey = (key: number[], size: number) =>
+      key[0] === Math.round(size) &&
+      key[1] === ratio &&
+      key[2] === palette.version
+
+    const probe = document.createElement("canvas")
+    probe.width = 1
+    probe.height = 1
+    const probeContext = probe.getContext("2d", { willReadFrequently: true })!
+    // A CSS colour as sRGB bytes, as the canvas will draw it.
+    const readRgb = (color: string) => {
+      probeContext.clearRect(0, 0, 1, 1)
+      probeContext.fillStyle = color
+      probeContext.fillRect(0, 0, 1, 1)
+      const pixel = probeContext.getImageData(0, 0, 1, 1).data
+      return [pixel[0], pixel[1], pixel[2]]
+    }
+    const green = (alpha: number) =>
+      `rgba(${mark[0]}, ${mark[1]}, ${mark[2]}, ${Math.max(0, Math.min(1, alpha))})`
+    // An opaque colour: base under green at the given strength.
+    const mixGreen = (base: number[], alpha: number) => {
+      const a = Math.max(0, Math.min(1, alpha))
+      const channel = (i: number) =>
+        Math.round(base[i] + (mark[i] - base[i]) * a)
+      return `rgb(${channel(0)}, ${channel(1)}, ${channel(2)})`
+    }
+
+    const readColors = () => {
+      const style = getComputedStyle(document.documentElement)
+      const get = (name: string) => style.getPropertyValue(name).trim()
+      palette.ink = get("--ink")
+      palette.muted = get("--ink-muted")
+      palette.rule = get("--rule")
+      palette.strong = get("--rule-strong")
+      palette.paper = get("--paper")
+      const font = getComputedStyle(canvas).fontFamily
+      palette.font400 = `400 ${FONT_PX}px ${font}`
+      palette.font500 = `500 ${FONT_PX}px ${font}`
+      const hex = get("--mark").replace("#", "")
+      if (/^[0-9a-f]{6}$/i.test(hex))
+        mark = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16))
+      dark = document.documentElement.classList.contains("dark")
+      const paper = readRgb(palette.paper)
+      const rule = readRgb(palette.rule)
+      const strong = readRgb(palette.strong)
+      for (let level = 0; level < LIGHT_LEVELS; level += 1) {
+        const alpha = level / (LIGHT_LEVELS - 1)
+        lightFill[level] = mixGreen(paper, alpha)
+        glowRule[level] = mixGreen(rule, alpha)
+        glowStrong[level] = mixGreen(strong, alpha)
+      }
+      // Specks of ink on light paper need more weight than light on dark.
+      const dim = dark ? 1 : 1.15
+      for (let level = 0; level <= SKY_LEVELS; level += 1)
+        skyGreenFill[level] = green((level / SKY_LEVELS) * dim * 1.6)
+      palette.version += 1
+      skyStale = true
+    }
+    const lightLevel = (alpha: number) =>
+      Math.round(Math.max(0, Math.min(1, alpha)) * (LIGHT_LEVELS - 1))
+
+    // A full-window canvas at a 3x ratio costs more than it shows, so the
+    // ratio is at most RATIO_STEPS[0], and at most the governor's rung.
+    let centreXPx = 0
+    const resize = () => {
+      ratio = Math.min(RATIO_STEPS[ratioStep], devicePixelRatio || 1)
+      width = canvas.clientWidth
+      height = canvas.clientHeight
+      // From lg up the thesis lies over the left side, so the sphere moves
+      // right to leave it room.
+      centreXPx = width >= WIDE_MIN_PX ? width * WIDE_CENTRE_X : width / 2
+      coronaLayer.style.left = centreXPx + "px"
+      canvas.width = Math.round(width * ratio)
+      canvas.height = Math.round(height * ratio)
+      skyContext.setTransform(ratio, 0, 0, ratio, 0, 0)
+      skyStale = true
+      placeLayer()
+    }
+    // The sphere's layer: the square that holds every band at this size,
+    // cut to the canvas.
+    const placeLayer = () => {
+      const reach = sphereRadius() * SCREEN_REACH + LAYER_MARGIN_PX
+      const grid = LAYER_GRID_PX
+      const right = Math.ceil(Math.min(width, centreXPx + reach) / grid)
+      const bottom = Math.ceil(Math.min(height, height / 2 + reach) / grid)
+      layerLeftPx = Math.max(0, Math.floor((centreXPx - reach) / grid)) * grid
+      layerTopPx = Math.max(0, Math.floor((height / 2 - reach) / grid)) * grid
+      layerWidthPx = Math.max(grid, right * grid - layerLeftPx)
+      layerHeightPx = Math.max(grid, bottom * grid - layerTopPx)
+      const style = sphereLayer.style
+      style.left = layerLeftPx + "px"
+      style.top = layerTopPx + "px"
+      style.width = layerWidthPx + "px"
+      style.height = layerHeightPx + "px"
+      sphereLayer.width = Math.round(layerWidthPx * ratio)
+      sphereLayer.height = Math.round(layerHeightPx * ratio)
+      scalar[LAYER_DX] = -layerLeftPx * ratio
+      scalar[LAYER_DY] = -layerTopPx * ratio
+      context.setTransform(
+        ratio,
+        0,
+        0,
+        ratio,
+        scalar[LAYER_DX],
+        scalar[LAYER_DY]
+      )
+    }
+    const sphereRadius = () => Math.min(width * 0.46, height * 0.44)
+
+    // The corona, drawn once per size and theme: a soft halo with rays,
+    // faded out to nothing at the edge of the outer band.
+    const buildCorona = (reach: number) => {
+      if (sameKey(coronaKey, reach)) return
+      coronaKey = [Math.round(reach), ratio, palette.version]
+      // Soft light needs few pixels: half a CSS pixel each, scaled up.
+      const size = Math.ceil(reach)
+      coronaLayer.style.width = reach * 2 + "px"
+      coronaLayer.style.height = reach * 2 + "px"
+      coronaLayer.style.margin = -reach + "px"
+      coronaLayer.width = size
+      coronaLayer.height = size
+      const g = coronaLayer.getContext("2d")!
+      g.clearRect(0, 0, size, size)
+      const c = size / 2
+      if ("createConicGradient" in g) {
+        const rays = g.createConicGradient(0, c, c)
+        for (let i = 0; i <= RAYS * 2; i += 1) {
+          const on = i % 2 === 0
+          rays.addColorStop(
+            i / (RAYS * 2),
+            green(on ? (dark ? 0.32 : 0.22) : 0)
+          )
+        }
+        g.fillStyle = rays
+        g.fillRect(0, 0, size, size)
+        // Rays fade with distance from the star.
+        const fade = g.createRadialGradient(c, c, 0, c, c, c)
+        fade.addColorStop(0, "rgba(0, 0, 0, 1)")
+        fade.addColorStop(0.35, "rgba(0, 0, 0, 0.45)")
+        fade.addColorStop(1, "rgba(0, 0, 0, 0)")
+        g.globalCompositeOperation = "destination-in"
+        g.fillStyle = fade
+        g.fillRect(0, 0, size, size)
+        g.globalCompositeOperation = "source-over"
+      }
+      const halo = g.createRadialGradient(c, c, 0, c, c, c)
+      const strength = dark ? 0.55 : 0.32
+      halo.addColorStop(0, green(strength))
+      halo.addColorStop(0.12, green(strength * 0.7))
+      halo.addColorStop(0.35, green(strength * 0.22))
+      halo.addColorStop(0.7, green(strength * 0.05))
+      halo.addColorStop(1, green(0))
+      g.fillStyle = halo
+      g.fillRect(0, 0, size, size)
+    }
+
+    // The core: the wordmark's `o`, between the back and front of the bands.
+    // It is the star: green on paper, white hot on dark paper, with a bloom
+    // that breathes. Drawn once per size and theme; each frame only places it.
+    const buildStar = (size: number) => {
+      if (star && sameKey(starKey, size)) return star
+      starKey = [Math.round(size), ratio, palette.version]
+      const reach = size * 1.1
+      const px = Math.ceil(reach * 2 * ratio)
+      const sheet = star ?? document.createElement("canvas")
+      sheet.width = px
+      sheet.height = px
+      const g = sheet.getContext("2d")!
+      g.setTransform(ratio, 0, 0, ratio, 0, 0)
+      g.clearRect(0, 0, reach * 2, reach * 2)
+      const bloom = g.createRadialGradient(reach, reach, 0, reach, reach, reach)
+      bloom.addColorStop(0, green(dark ? 0.7 : 0.45))
+      bloom.addColorStop(0.5, green(dark ? 0.25 : 0.15))
+      bloom.addColorStop(1, green(0))
+      g.fillStyle = bloom
+      g.fillRect(0, 0, reach * 2, reach * 2)
+      g.translate(reach - size / 2, reach - size / 2)
+      g.scale(size / 1000, size / 1000)
+      g.shadowColor = green(dark ? 0.9 : 0.6)
+      g.shadowBlur = size * 0.25 * ratio
+      g.fillStyle = dark ? palette.ink : green(1)
+      g.fill(oPath)
+      star = sheet
+      return sheet
+    }
+
+    // The letter atlas, drawn once per ratio and theme: one row of muted
+    // letters, one row of lit letters in ink.
+    const buildAtlas = () => {
+      if (atlas && sameKey(atlasKey, FONT_PX)) return
+      atlasKey = [FONT_PX, ratio, palette.version]
+      const scale = ratio * ATLAS_OVERSAMPLE
+      const sheet = atlas ?? document.createElement("canvas")
+      sheet.width = Math.ceil(ATLAS_LETTERS.length * CELL_WIDTH_PX * scale)
+      sheet.height = Math.ceil(2 * CELL_HEIGHT_PX * scale)
+      const g = sheet.getContext("2d")!
+      g.setTransform(scale, 0, 0, scale, 0, 0)
+      g.clearRect(0, 0, sheet.width, sheet.height)
+      g.textAlign = "center"
+      g.textBaseline = "middle"
+      for (let row = 0; row < 2; row += 1) {
+        g.font = row === 0 ? palette.font400 : palette.font500
+        g.fillStyle = row === 0 ? palette.muted : palette.ink
+        for (let cell = 0; cell < ATLAS_LETTERS.length; cell += 1) {
+          const x = (cell + 0.5) * CELL_WIDTH_PX
+          const y = (row + 0.5) * CELL_HEIGHT_PX
+          g.fillText(ATLAS_LETTERS[cell], x, y)
+        }
+      }
+      atlas = sheet
+    }
+
+    // A point on a band: the angle round it (its cosine and sine in
+    // scalar[AIM_COS] and [AIM_SIN]) and the offset across it in band radii
+    // ([AIM_OFFSET]). Leaves the screen point in scalar[PROJECTED_X], Y and Z.
+    // Numbers go in and out through scalar: a double passed to or returned
+    // from a call that is not inlined is boxed on the heap.
+    const project = (band: number) => {
+      const f = band * 9
+      const r = bandRadius[band]
+      const c = scalar[AIM_COS] * r
+      const s = scalar[AIM_SIN] * r
+      const k = scalar[AIM_OFFSET] * r
+      const x = viewFrame[f] * c + viewFrame[f + 3] * s + viewFrame[f + 6] * k
+      const y =
+        viewFrame[f + 1] * c + viewFrame[f + 4] * s + viewFrame[f + 7] * k
+      const z =
+        viewFrame[f + 2] * c + viewFrame[f + 5] * s + viewFrame[f + 8] * k
+      const scale = scalar[SPHERE_RADIUS_PX] / (1 - z * PERSPECTIVE)
+      scalar[PROJECTED_X] = scalar[CENTRE_X] + x * scale
+      scalar[PROJECTED_Y] = scalar[CENTRE_Y] - y * scale
+      scalar[PROJECTED_Z] = z
+    }
+
+    // Turns one vector of a band frame about its shell's axis (Rodrigues)
+    // by the spin in scalar[SPIN_COS] and [SPIN_SIN], then by the view, into
+    // viewFrame.
+    const turnFrame = (slot: number, shell: number) => {
+      const cos = scalar[SPIN_COS]
+      const sin = scalar[SPIN_SIN]
+      const x = bandFrame[slot]
+      const y = bandFrame[slot + 1]
+      const z = bandFrame[slot + 2]
+      const ax = shellAxis[shell * 3]
+      const ay = shellAxis[shell * 3 + 1]
+      const az = shellAxis[shell * 3 + 2]
+      const d = (ax * x + ay * y + az * z) * (1 - cos)
+      const tx = x * cos + (ay * z - az * y) * sin + ax * d
+      const ty = y * cos + (az * x - ax * z) * sin + ay * d
+      const tz = z * cos + (ax * y - ay * x) * sin + az * d
+      const x1 = tx * scalar[COS_YAW] + tz * scalar[SIN_YAW]
+      const z1 = -tx * scalar[SIN_YAW] + tz * scalar[COS_YAW]
+      viewFrame[slot] = x1
+      viewFrame[slot + 1] = ty * scalar[COS_PITCH] - z1 * scalar[SIN_PITCH]
+      viewFrame[slot + 2] = ty * scalar[SIN_PITCH] + z1 * scalar[COS_PITCH]
+    }
+
+    // Both edges of a band, and the depth, light and pick of its pieces.
+    // Returns the squared distance of the nearest piece to the pointer.
+    const projectBand = (band: number, nearest: number) => {
+      const shell = bandShell[band]
+      const spin = scalar[CLOCK_S] * SHELLS[shell].spin
+      scalar[SPIN_COS] = Math.cos(spin)
+      scalar[SPIN_SIN] = Math.sin(spin)
+      for (let slot = 0; slot < 9; slot += 3) turnFrame(band * 9 + slot, shell)
+      const sideA = band * 2 * POINT_COUNT
+      const sideB = sideA + POINT_COUNT
+      const halfWidth = bandWidth[band]
+      for (let step = 0; step < POINT_COUNT; step += 1) {
+        scalar[AIM_COS] = stepCos[step]
+        scalar[AIM_SIN] = stepSin[step]
+        scalar[AIM_OFFSET] = halfWidth
+        project(band)
+        pointX[sideA + step] = scalar[PROJECTED_X]
+        pointY[sideA + step] = scalar[PROJECTED_Y]
+        pointZ[sideA + step] = scalar[PROJECTED_Z]
+        scalar[AIM_COS] = stepCos[step]
+        scalar[AIM_SIN] = stepSin[step]
+        scalar[AIM_OFFSET] = -halfWidth
+        project(band)
+        pointX[sideB + step] = scalar[PROJECTED_X]
+        pointY[sideB + step] = scalar[PROJECTED_Y]
+        pointZ[sideB + step] = scalar[PROJECTED_Z]
+      }
+      // Within SCREEN_REACH, so on the sphere's layer.
+      const reachPx = scalar[SPHERE_RADIUS_PX] * SCREEN_REACH + 1
+      for (let point = sideA; point < sideB + POINT_COUNT; point += 1) {
+        const dx = pointX[point] - scalar[CENTRE_X]
+        const dy = pointY[point] - scalar[CENTRE_Y]
+        assert(dx * dx + dy * dy <= reachPx * reachPx, "a band is on its layer")
+      }
+      // Light falls off with distance from the star.
+      const radius = bandRadius[band]
+      const falloff = (INNER / radius) ** 1.5
+      const reach = scalar[SPHERE_RADIUS_PX] * RIM_REACH
+      for (let index = 0; index < PIECES_PER_BAND; index += 1) {
+        const piece = band * PIECES_PER_BAND + index
+        const start = sideA + index * CHUNK
+        const mid = start + CHUNK / 2
+        const z = (pointZ[start] + pointZ[start + CHUNK]) / 2
+        const facing = Math.max(-1, Math.min(1, z / radius))
+        const x = (pointX[mid] + pointX[mid + POINT_COUNT]) / 2
+        const y = (pointY[mid] + pointY[mid + POINT_COUNT]) / 2
+        const fromCentreX = x - scalar[CENTRE_X]
+        const fromCentreY = y - scalar[CENTRE_Y]
+        const spread =
+          Math.sqrt(fromCentreX * fromCentreX + fromCentreY * fromCentreY) /
+          reach
+        pieceZ[piece] = z
+        pieceLight[piece] = Math.max(0, -facing) * falloff
+        pieceRim[piece] =
+          facing > 0 ? Math.max(0, 1 - spread) ** 2 * falloff : 0
+        // Pointing anywhere on the near face of a section picks its crate.
+        if (pointing && pointZ[mid] > 0) {
+          const distance =
+            (x - scalar[POINTER_X]) ** 2 + (y - scalar[POINTER_Y]) ** 2
+          if (distance < nearest) {
+            nearest = distance
+            hovered = pieceCrate[piece]
+          }
+        }
+      }
+      return nearest
+    }
+
+    // The piece of a band under angle t: a letter over the seam of two
+    // pieces is drawn with the nearer one, which is painted later.
+    const pieceAt = (band: number, t: number) => {
+      const turns = (((t / TAU) % 1) + 1) % 1
+      const index = Math.floor((turns * STEPS) / CHUNK) % PIECES_PER_BAND
+      return band * PIECES_PER_BAND + index
+    }
+
+    // Each crate's name is printed on the surface of its own section,
+    // centred on it, and fades as the section turns away. This pass lays out
+    // the letters; shapeGlyphs then fits each to the surface.
+    const placeName = (band: number, index: number) => {
+      const crate = bandCrateFirst[band] + index
+      const mid = ((index + 0.5) * TAU) / bandCrateCount[band]
+      scalar[AIM_COS] = Math.cos(mid)
+      scalar[AIM_SIN] = Math.sin(mid)
+      scalar[AIM_OFFSET] = 0
+      project(band)
+      if (scalar[PROJECTED_Z] < 0) return
+      const centreScreenX = scalar[PROJECTED_X]
+      const fade = Math.min(1, scalar[PROJECTED_Z] / 0.25)
+      scalar[AIM_COS] = Math.cos(mid + 0.01)
+      scalar[AIM_SIN] = Math.sin(mid + 0.01)
+      scalar[AIM_OFFSET] = 0
+      project(band)
+      const forward = scalar[PROJECTED_X] >= centreScreenX ? 1 : -1
+      const cells = crateCells[crate]
+      const ringPx = scalar[SPHERE_RADIUS_PX] * bandRadius[band]
+      const span = cells.length * ADVANCE_PX
+      const half = ADVANCE_PX / 2 / ringPx
+      for (let letter = 0; letter < cells.length; letter += 1) {
+        if (cells[letter] === CELL_BLANK) continue
+        assert(glyphCount < GLYPH_COUNT_MAX, "glyph buffer has room")
+        const offset = -span / 2 + (letter + 0.5) * ADVANCE_PX
+        const t = mid + (forward * offset) / ringPx
+        const first = pieceAt(band, t - half)
+        const second = pieceAt(band, t + half)
+        const piece = pieceZ[first] >= pieceZ[second] ? first : second
+        const glyph = glyphCount
+        glyphCount += 1
+        glyphBand[glyph] = band
+        glyphAngle[glyph] = t
+        glyphForward[glyph] = forward
+        glyphCell[glyph] = cells[letter]
+        glyphAlpha[glyph] = fade
+        glyphNext[glyph] = -1
+        if (pieceGlyphHead[piece] < 0) pieceGlyphHead[piece] = glyph
+        else glyphNext[pieceGlyphTail[piece]] = glyph
+        pieceGlyphTail[piece] = glyph
+      }
+    }
+
+    // The surface at each letter, along and across the band, in screen
+    // pixels per pixel of the band seen face on: the letter lies in it.
+    const shapeGlyphs = () => {
+      const delta = 0.002
+      for (let glyph = 0; glyph < glyphCount; glyph += 1) {
+        const band = glyphBand[glyph]
+        const t = glyphAngle[glyph]
+        const step = delta * scalar[SPHERE_RADIUS_PX] * bandRadius[band]
+        scalar[AIM_COS] = Math.cos(t)
+        scalar[AIM_SIN] = Math.sin(t)
+        scalar[AIM_OFFSET] = 0
+        project(band)
+        const px = scalar[PROJECTED_X]
+        const py = scalar[PROJECTED_Y]
+        const along = t + glyphForward[glyph] * delta
+        scalar[AIM_COS] = Math.cos(along)
+        scalar[AIM_SIN] = Math.sin(along)
+        scalar[AIM_OFFSET] = 0
+        project(band)
+        const ax = (scalar[PROJECTED_X] - px) / step
+        const ay = (scalar[PROJECTED_Y] - py) / step
+        scalar[AIM_COS] = Math.cos(t)
+        scalar[AIM_SIN] = Math.sin(t)
+        scalar[AIM_OFFSET] = delta
+        project(band)
+        let bx = (scalar[PROJECTED_X] - px) / step
+        let by = (scalar[PROJECTED_Y] - py) / step
+        // Never mirrored: the letter always reads from its front.
+        if (ax * by - ay * bx < 0) {
+          bx = -bx
+          by = -by
+        }
+        const m = glyph * 6
+        glyphMatrix[m] = ax * ratio
+        glyphMatrix[m + 1] = ay * ratio
+        glyphMatrix[m + 2] = bx * ratio
+        glyphMatrix[m + 3] = by * ratio
+        glyphMatrix[m + 4] = px * ratio + scalar[LAYER_DX]
+        glyphMatrix[m + 5] = py * ratio + scalar[LAYER_DY]
+      }
+    }
+
+    const placeNames = () => {
+      glyphCount = 0
+      pieceGlyphHead.fill(-1)
+      for (let band = 0; band < BAND_COUNT; band += 1) {
+        for (let index = 0; index < bandCrateCount[band]; index += 1)
+          placeName(band, index)
+      }
+      shapeGlyphs()
+    }
+
+    // Stars are grouped by tint and strength with a counting sort and filled
+    // as rectangles, which the canvas batches; one path of many rectangles
+    // is filled through a mask the size of its bounds.
+    const placeSky = () => {
+      const a = scalar[YAW] * SKY_PARALLAX
+      const b = scalar[PITCH] * SKY_PARALLAX
+      const cosA = Math.cos(a)
+      const sinA = Math.sin(a)
+      const cosB = Math.cos(b)
+      const sinB = Math.sin(b)
+      // Stereographic: the whole front of the sky spreads to the corners.
+      const scale = Math.sqrt(width * width + height * height) * 0.5
+      const shimmerTime = scalar[TIME_S] * 1.7
+      bucketStart.fill(0)
+      skyCount = 0
+      for (let star = 0; star < SKY_STARS; star += 1) {
+        const x = skyX[star]
+        const z = skyZ[star]
+        const x1 = x * cosA + z * sinA
+        const z1 = -x * sinA + z * cosA
+        const y2 = skyY[star] * cosB - z1 * sinB
+        const z2 = skyY[star] * sinB + z1 * cosB
+        const px = width / 2 + (x1 / (1 + z2)) * scale
+        const py = height / 2 - (y2 / (1 + z2)) * scale
+        let bucket = SKY_BUCKETS
+        if (z2 >= -0.2 && px >= 0 && py >= 0 && px <= width && py <= height) {
+          const phase = skyTwinkle[star]
+          const shimmer =
+            phase < 0 ? 1 : 0.55 + 0.45 * Math.sin(shimmerTime + phase * 5)
+          const level = Math.round(skyAlpha[star] * shimmer * SKY_LEVELS)
+          bucket = skyGreen[star] * (SKY_LEVELS + 1) + level
+          bucketStart[bucket + 1] += 1
+          skyCount += 1
+        }
+        skyBucket[star] = bucket
+        skyScreenX[star] = px - skySize[star] / 2
+        skyScreenY[star] = py - skySize[star] / 2
+      }
+      for (let bucket = 0; bucket < SKY_BUCKETS; bucket += 1)
+        bucketStart[bucket + 1] += bucketStart[bucket]
+      assert(bucketStart[SKY_BUCKETS] === skyCount, "every star is counted")
+      sortSky()
+    }
+    // Fills skyOrder bucket by bucket; uses bucketStart as cursors, then
+    // shifts it back.
+    const sortSky = () => {
+      for (let star = 0; star < SKY_STARS; star += 1) {
+        const bucket = skyBucket[star]
+        if (bucket < SKY_BUCKETS) {
+          skyOrder[bucketStart[bucket]] = star
+          bucketStart[bucket] += 1
+        }
+      }
+      for (let bucket = SKY_BUCKETS; bucket > 0; bucket -= 1)
+        bucketStart[bucket] = bucketStart[bucket - 1]
+      bucketStart[0] = 0
+      assert(bucketStart[SKY_BUCKETS] === skyCount, "cursors are restored")
+    }
+
+    // Whether the sky may have moved SKY_SHIFT_PX since it was drawn, or
+    // twinkled for SKY_FRAME_MS. Turned by a small angle, no star on screen
+    // moves farther than the projection's scale times the angle.
+    const skyDue = () => {
+      if (skyStale) return true
+      const scale = Math.sqrt(width * width + height * height) * 0.5
+      const turn =
+        (Math.abs(scalar[YAW] - scalar[SKY_YAW]) +
+          Math.abs(scalar[PITCH] - scalar[SKY_PITCH])) *
+        SKY_PARALLAX
+      const twinkled = (scalar[TIME_S] - scalar[SKY_TIME_S]) * 1000
+      return scale * turn >= SKY_SHIFT_PX || twinkled >= SKY_FRAME_MS
+    }
+
+    const drawSky = () => {
+      placeSky()
+      scalar[SKY_TIME_S] = scalar[TIME_S]
+      scalar[SKY_YAW] = scalar[YAW]
+      scalar[SKY_PITCH] = scalar[PITCH]
+      skyStale = false
+      skyContext.clearRect(0, 0, width, height)
+      const dim = dark ? 1 : 1.15
+      for (let bucket = 0; bucket < SKY_BUCKETS; bucket += 1) {
+        const first = bucketStart[bucket]
+        const end = bucketStart[bucket + 1]
+        if (first === end) continue
+        const level = bucket % (SKY_LEVELS + 1)
+        if (bucket > SKY_LEVELS) {
+          skyContext.fillStyle = skyGreenFill[level]
+        } else {
+          skyContext.fillStyle = palette.ink
+          skyContext.globalAlpha = Math.min(1, (level / SKY_LEVELS) * dim)
+        }
+        for (let i = first; i < end; i += 1) {
+          const star = skyOrder[i]
+          const size = skySize[star]
+          skyContext.fillRect(skyScreenX[star], skyScreenY[star], size, size)
+        }
+        skyContext.globalAlpha = 1
+      }
+    }
+
+    // The corona turns and breathes on its own layer behind the canvas, so
+    // the compositor moves it and nothing redraws it. Each paused animation
+    // maps its current time linearly to the turn and to the opacity, so a
+    // frame sets two numbers and builds no style strings.
+    const coronaTurn = coronaLayer.animate(
+      [{ transform: "rotate(0turn)" }, { transform: "rotate(1turn)" }],
+      { duration: 1000, fill: "both" }
+    )
+    const coronaFade = coronaLayer.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 1000,
+      fill: "both",
+    })
+    coronaTurn.pause()
+    coronaFade.pause()
+    const placeCorona = () => {
+      buildCorona(scalar[SPHERE_RADIUS_PX] * CORONA_SIZE)
+      const turns = (scalar[TIME_S] * RAY_SPIN) / TAU
+      coronaTurn.currentTime = (turns - Math.floor(turns)) * 1000
+      coronaFade.currentTime = Math.min(1, scalar[PULSE]) * 1000
+    }
+
+    const drawCore = () => {
+      const size = scalar[SPHERE_RADIUS_PX] * STAR_SIZE
+      const sheet = buildStar(size)
+      const reach = size * 1.1
+      context.globalAlpha = Math.min(1, scalar[PULSE])
+      context.drawImage(
+        sheet,
+        scalar[CENTRE_X] - reach,
+        scalar[CENTRE_Y] - reach,
+        reach * 2,
+        reach * 2
+      )
+      context.globalAlpha = 1
+    }
+
+    // The style of every piece as a code: fill 0 is paper and 1 + level is
+    // paper lit green; strokes are STROKE_* plus a level for the glows.
+    const codePieces = () => {
+      const pulse = scalar[PULSE]
+      for (let piece = 0; piece < PIECE_COUNT; piece += 1) {
+        const light = pieceLight[piece]
+        const near = pieceZ[piece] >= 0
+        pieceFillCode[piece] =
+          light > 0.02 ? 1 + lightLevel(light * LIGHT * pulse) : 0
+        const glow = (light + pieceRim[piece]) * pulse
+        let code = near ? STROKE_STRONG : STROKE_RULE
+        if (pieceCrate[piece] === hovered) code = STROKE_INK
+        else if (glow > 0.03)
+          code =
+            (near ? STROKE_GLOW_STRONG : STROKE_GLOW_RULE) + lightLevel(glow)
+        pieceStrokeCode[piece] = code
+      }
+    }
+    const strokeStyle = (code: number) => {
+      if (code === STROKE_INK) return palette.ink
+      if (code === STROKE_STRONG) return palette.strong
+      if (code === STROKE_RULE) return palette.rule
+      if (code < STROKE_GLOW_RULE) return glowStrong[code - STROKE_GLOW_STRONG]
+      return glowRule[code - STROKE_GLOW_RULE]
+    }
+
+    // Insertion sort of the half's pieces by a style code, so each style is
+    // one run. Stable: the pieces of a style keep their order along the band,
+    // so the two pieces between ties stay neighbours. At most
+    // PIECES_PER_BAND pieces.
+    const sortHalf = (count: number, codes: Uint16Array) => {
+      assert(count <= PIECES_PER_BAND, "a half band fits its buffer")
+      for (let i = 1; i < count; i += 1) {
+        const piece = halfPieces[i]
+        const code = codes[piece]
+        let j = i - 1
+        while (j >= 0 && codes[halfPieces[j]] > code) {
+          halfPieces[j + 1] = halfPieces[j]
+          j -= 1
+        }
+        halfPieces[j + 1] = piece
+      }
+    }
+
+    // Half of a band: the pieces on one side of the sphere. Within a half no
+    // piece passes in front of another (a ray meets a ribbon at most once on
+    // each side), so its pieces are drawn style by style rather than piece by
+    // piece: fills, then rules, then seams, then letters.
+    const drawHalf = (band: number, near: boolean) => {
+      let count = 0
+      for (let index = 0; index < PIECES_PER_BAND; index += 1) {
+        const piece = band * PIECES_PER_BAND + index
+        if (pieceZ[piece] >= 0 === near) {
+          halfPieces[count] = piece
+          count += 1
+        }
+      }
+      if (count === 0) return
+      sortHalf(count, pieceFillCode)
+      fillHalf(count)
+      sortHalf(count, pieceStrokeCode)
+      strokeHalf(count)
+      seamHalf(count, near)
+      for (let i = 0; i < count; i += 1) {
+        const piece = halfPieces[i]
+        if (pieceGlyphHead[piece] >= 0)
+          drawGlyphs(piece, pieceCrate[piece] === hovered)
+      }
+    }
+
+    // One path for each piece, or for both pieces between two ties when
+    // they share a fill. On the GPU a filled path of at most FILL_VERBS_MAX
+    // verbs is triangulated; a longer one is rasterised into a mask on the
+    // CPU, which cost more than the rest of the frame. No anti-aliased
+    // hairline shows between paths of one fill: they meet only under a tie
+    // or a seam.
+    const fillHalf = (count: number) => {
+      let code = -1
+      for (let i = 0; i < count; i += 1) {
+        const piece = halfPieces[i]
+        if (pieceFillCode[piece] !== code) {
+          code = pieceFillCode[piece]
+          context.fillStyle = code === 0 ? palette.paper : lightFill[code - 1]
+        }
+        let steps = CHUNK
+        if (
+          piece % PIECES_PER_TIE === 0 &&
+          i + 1 < count &&
+          halfPieces[i + 1] === piece + 1 &&
+          pieceFillCode[piece + 1] === code
+        ) {
+          steps = TIE_EVERY
+          i += 1
+        }
+        const a = pieceStart(piece)
+        const b = a + POINT_COUNT
+        context.beginPath()
+        context.moveTo(pointX[a], pointY[a])
+        for (let k = 1; k <= steps; k += 1)
+          context.lineTo(pointX[a + k], pointY[a + k])
+        // No closePath: fill closes the path, and one more verb would pass
+        // the limit.
+        for (let k = steps; k >= 0; k -= 1)
+          context.lineTo(pointX[b + k], pointY[b + k])
+        context.fill()
+      }
+    }
+
+    // Both edges of each piece, and a cross tie where one falls, in runs of
+    // pieces with the same stroke.
+    const strokeHalf = (count: number) => {
+      let code = -1
+      for (let i = 0; i < count; i += 1) {
+        const piece = halfPieces[i]
+        if (pieceStrokeCode[piece] !== code) {
+          code = pieceStrokeCode[piece]
+          context.strokeStyle = strokeStyle(code)
+        }
+        const a = pieceStart(piece)
+        const b = a + POINT_COUNT
+        for (let k = 0; k < CHUNK; k += 1) {
+          rule(a + k, a + k + 1)
+          rule(b + k, b + k + 1)
+        }
+        if (pieceTie[piece] === 1 && pieceSeam[piece] === 0) rule(a, b)
+      }
+    }
+
+    // A rule from point a to point b, as a path of one line. The GPU draws a
+    // stroked line as a turned rectangle, batched with the others; a stroked
+    // path of many lines is rasterised into a mask on the CPU.
+    const rule = (a: number, b: number) => {
+      context.beginPath()
+      context.moveTo(pointX[a], pointY[a])
+      context.lineTo(pointX[b], pointY[b])
+      context.stroke()
+    }
+
+    // A seam between two crates is a heavier rule across the band.
+    const seamHalf = (count: number, near: boolean) => {
+      context.lineWidth = SEAM_WIDTH_PX
+      context.strokeStyle = near ? palette.ink : palette.strong
+      for (let i = 0; i < count; i += 1) {
+        const piece = halfPieces[i]
+        if (pieceSeam[piece] === 1) {
+          const a = pieceStart(piece)
+          rule(a, a + POINT_COUNT)
+        }
+      }
+      context.lineWidth = 1
+    }
+
+    // The index of a piece's first point on edge A.
+    const pieceStart = (piece: number) =>
+      pieceBand[piece] * 2 * POINT_COUNT + (piece % PIECES_PER_BAND) * CHUNK
+
+    // The letters on a piece: muted, or in ink and heavier when lit.
+    const drawGlyphs = (piece: number, lit: boolean) => {
+      assert(atlas !== null, "the atlas is built before the pieces are drawn")
+      const scale = ratio * ATLAS_OVERSAMPLE
+      const sourceWidth = CELL_WIDTH_PX * scale
+      const sourceHeight = CELL_HEIGHT_PX * scale
+      const sourceY = lit ? sourceHeight : 0
+      let glyph = pieceGlyphHead[piece]
+      for (let guard = 0; glyph >= 0; guard += 1) {
+        assert(guard < GLYPH_COUNT_MAX, "glyph list ends")
+        const m = glyph * 6
+        context.globalAlpha = lit ? 1 : glyphAlpha[glyph]
+        context.setTransform(
+          glyphMatrix[m],
+          glyphMatrix[m + 1],
+          glyphMatrix[m + 2],
+          glyphMatrix[m + 3],
+          glyphMatrix[m + 4],
+          glyphMatrix[m + 5]
+        )
+        context.drawImage(
+          atlas,
+          glyphCell[glyph] * sourceWidth,
+          sourceY,
+          sourceWidth,
+          sourceHeight,
+          -CELL_WIDTH_PX / 2,
+          -CELL_HEIGHT_PX / 2,
+          CELL_WIDTH_PX,
+          CELL_HEIGHT_PX
+        )
+        glyph = glyphNext[glyph]
+      }
+      context.setTransform(
+        ratio,
+        0,
+        0,
+        ratio,
+        scalar[LAYER_DX],
+        scalar[LAYER_DY]
+      )
+      context.globalAlpha = 1
+    }
+
+    // A frame in two passes, which the setup runs as two tasks.
+    const draw = () => {
+      layoutFrame()
+      paintFrame()
+    }
+
+    // Where every band, letter and piece lies, and its style.
+    const layoutFrame = () => {
+      scalar[SPHERE_RADIUS_PX] = sphereRadius()
+      scalar[CENTRE_X] = centreXPx
+      scalar[CENTRE_Y] = height / 2
+      scalar[COS_YAW] = Math.cos(scalar[YAW])
+      scalar[SIN_YAW] = Math.sin(scalar[YAW])
+      scalar[COS_PITCH] = Math.cos(scalar[PITCH])
+      scalar[SIN_PITCH] = Math.sin(scalar[PITCH])
+      hovered = -1
+      let nearest = HOVER_PX * HOVER_PX
+      for (let band = 0; band < BAND_COUNT; band += 1)
+        nearest = projectBand(band, nearest)
+      if (dragging) hovered = -1
+      placeNames()
+      codePieces()
+    }
+
+    const paintFrame = () => {
+      if (skyDue()) drawSky()
+      context.clearRect(layerLeftPx, layerTopPx, layerWidthPx, layerHeightPx)
+      // The corona lies behind both canvases; near bands cut it off with
+      // their paper faces, so it shows only through the gaps.
+      placeCorona()
+      buildAtlas()
+      context.lineWidth = 1
+      // Far to near: the bands are nested shells, so along any ray the back
+      // halves lie outermost first, then the core, then the front halves
+      // innermost first.
+      for (let band = BAND_COUNT - 1; band >= 0; band -= 1)
+        drawHalf(band, false)
+      drawCore()
+      for (let band = 0; band < BAND_COUNT; band += 1) drawHalf(band, true)
+
+      if (hovered !== shownReadout) {
+        shownReadout = hovered
+        crateLabel.textContent =
+          hovered < 0 ? coreReadout : crateReadouts[hovered]
+      }
+    }
+
+    const tick = (now: number) => {
+      frame = 0
+      const sinceDrawn = now - scalar[DRAWN_AT_MS]
+      if (scalar[LAST_MS] && sinceDrawn > 0 && sinceDrawn < FRAME_MS_MIN) {
+        schedule()
+        return
+      }
+      scalar[DRAWN_AT_MS] = now
+      scalar[WORK_START_MS] = performance.now()
+      if (!scalar[LAST_MS]) settleGovernor()
+      const dt = scalar[LAST_MS]
+        ? Math.min(0.05, (now - scalar[LAST_MS]) / 1000)
+        : 0
+      scalar[LAST_MS] = now
+      if (moving()) {
+        scalar[TIME_S] += dt
+        scalar[PULSE] =
+          1 +
+          0.07 * Math.sin(scalar[TIME_S] * 1.3) +
+          0.03 * Math.sin(scalar[TIME_S] * 3.1)
+        // Pointing at a crate brings the shells to rest so it can be read.
+        const target = hovered >= 0 || dragging ? 0 : 1
+        scalar[PACE] += (target - scalar[PACE]) * Math.min(1, dt * EASE)
+        scalar[CLOCK_S] += dt * scalar[PACE]
+        scalar[YAW] += DRIFT * dt * scalar[PACE]
+      }
+      if (!dragging) {
+        scalar[YAW] += scalar[YAW_VELOCITY]
+        scalar[PITCH] = Math.max(
+          -PITCH_LIMIT,
+          Math.min(PITCH_LIMIT, scalar[PITCH] + scalar[PITCH_VELOCITY])
+        )
+        scalar[YAW_VELOCITY] *= FRICTION
+        scalar[PITCH_VELOCITY] *= FRICTION
+      }
+      draw()
+      if (moving()) governor.port2.postMessage(0)
+      const coasting =
+        Math.abs(scalar[YAW_VELOCITY]) > 1e-4 ||
+        Math.abs(scalar[PITCH_VELOCITY]) > 1e-4
+      if (shown() && (moving() || coasting || dragging)) schedule()
+      else scalar[LAST_MS] = 0
+    }
+
+    // Whether time runs: the shells turn, the star breathes, the sky
+    // twinkles.
+    const moving = () => spinning && !still && !reduced.matches
+    // The loop runs only while the sphere is on screen and the page is shown.
+    const shown = () => visible && !document.hidden
+    const schedule = () => {
+      if (!frame && ready && shown()) frame = requestAnimationFrame(tick)
+    }
+    const stop = () => {
+      cancelAnimationFrame(frame)
+      frame = 0
+      scalar[LAST_MS] = 0
+    }
+
+    const startSpin = (event: Event) => {
+      // A pointer that has not moved: the browser checks the hover after a
+      // layout change.
+      if (
+        event instanceof PointerEvent &&
+        event.type === "pointermove" &&
+        event.movementX === 0 &&
+        event.movementY === 0
+      )
+        return
+      for (const type of START_EVENTS)
+        removeEventListener(type, startSpin, { capture: true })
+      spinning = true
+      schedule()
+    }
+    for (const type of START_EVENTS)
+      addEventListener(type, startSpin, { capture: true, passive: true })
+    const startLater = () =>
+      setTimeout(() => startSpin(new Event("timeout")), SPIN_DELAY_MS)
+    if (document.readyState === "complete") startLater()
+    else addEventListener("load", startLater, { once: true })
+
+    // The governor. A message posted in a frame arrives in the first task
+    // after it, once the frame is painted and, without a GPU, rasterised.
+    const governor = new MessageChannel()
+    // Frames are not counted for GOVERNOR_SETTLE_MS from now.
+    const settleGovernor = () => {
+      scalar[SETTLED_AT_MS] = performance.now() + GOVERNOR_SETTLE_MS
+      scalar[WINDOW_START_MS] = scalar[SETTLED_AT_MS]
+      windowFrames = 0
+      windowSlowFrames = 0
+      slowWindows = 0
+    }
+    const governFrame = () => {
+      const end = performance.now()
+      if (end < scalar[SETTLED_AT_MS]) return
+      windowFrames += 1
+      const slowMs = lowerRung() < 0 ? STILL_FRAME_MS : SLOW_FRAME_MS
+      if (end - scalar[WORK_START_MS] > slowMs) windowSlowFrames += 1
+      if (
+        end - scalar[WINDOW_START_MS] < GOVERNOR_WINDOW_MS ||
+        windowFrames < GOVERNOR_WINDOW_FRAMES
+      )
+        return
+      slowWindows = windowSlowFrames * 2 > windowFrames ? slowWindows + 1 : 0
+      windowFrames = 0
+      windowSlowFrames = 0
+      scalar[WINDOW_START_MS] = end
+      if (slowWindows >= GOVERNOR_SLOW_WINDOWS) stepDown()
+    }
+    // Down to the next rung that lowers the ratio, and draw at once: a
+    // resized canvas is blank. Below the last rung, stop.
+    const stepDown = () => {
+      assert(!still, "a still sphere is not governed")
+      const rung = lowerRung()
+      if (rung < 0) {
+        still = true
+        return
+      }
+      ratioStep = rung
+      resize()
+      draw()
+      settleGovernor()
+    }
+    // The next rung of RATIO_STEPS that lowers the ratio, or -1.
+    const lowerRung = () => {
+      for (let rung = ratioStep + 1; rung < RATIO_STEPS.length; rung += 1) {
+        if (Math.min(RATIO_STEPS[rung], devicePixelRatio || 1) < ratio)
+          return rung
+      }
+      return -1
+    }
+    governor.port1.onmessage = governFrame
+
+    canvas.addEventListener("pointerdown", (event) => {
+      dragging = true
+      scalar[DRAG_X] = event.clientX
+      scalar[DRAG_Y] = event.clientY
+      scalar[YAW_VELOCITY] = 0
+      scalar[PITCH_VELOCITY] = 0
+      canvas.setPointerCapture(event.pointerId)
+      schedule()
+    })
+    canvas.addEventListener("pointermove", (event) => {
+      const box = canvas.getBoundingClientRect()
+      pointing = true
+      scalar[POINTER_X] = event.clientX - box.left
+      scalar[POINTER_Y] = event.clientY - box.top
+      if (dragging) {
+        const dx = (event.clientX - scalar[DRAG_X]) * 0.006
+        const dy = (event.clientY - scalar[DRAG_Y]) * 0.006
+        scalar[YAW] += dx
+        scalar[PITCH] = Math.max(
+          -PITCH_LIMIT,
+          Math.min(PITCH_LIMIT, scalar[PITCH] - dy)
+        )
+        if (!reduced.matches) {
+          scalar[YAW_VELOCITY] = dx
+          scalar[PITCH_VELOCITY] = -dy
+        }
+        scalar[DRAG_X] = event.clientX
+        scalar[DRAG_Y] = event.clientY
+      }
+      schedule()
+    })
+    const release = () => {
+      dragging = false
+      schedule()
+    }
+    canvas.addEventListener("pointerup", release)
+    canvas.addEventListener("pointercancel", release)
+    canvas.addEventListener("pointerleave", () => {
+      pointing = false
+      schedule()
+    })
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible) schedule()
+    }).observe(canvas)
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop()
+      else schedule()
+    })
+    reduced.addEventListener("change", schedule)
+    // Resizing clears the canvas: draw again before the next paint.
+    new ResizeObserver(() => {
+      if (!ready) return
+      if (canvas.clientWidth === width && canvas.clientHeight === height) return
+      resize()
+      draw()
+      schedule()
+    }).observe(canvas)
+    new MutationObserver(() => {
+      readColors()
+      schedule()
+    }).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    })
+
+    // The setup runs in steps, one task each, after the first paint (when
+    // the page's layout is done, so reading the size forces none): on a CPU
+    // four times slower than a laptop's, no step takes 50 ms. The letters
+    // wait for their font.
+    const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0))
+    const afterPaint = () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => setTimeout(resolve, 0))
+      )
+    const setup = async () => {
+      await afterPaint()
+      readColors()
+      resize()
+      await Promise.all([
+        document.fonts.load(palette.font400),
+        document.fonts.load(palette.font500),
+      ]).catch(() => [])
+      await nextTask()
+      buildAtlas()
+      await nextTask()
+      buildStar(sphereRadius() * STAR_SIZE)
+      await nextTask()
+      buildCorona(sphereRadius() * CORONA_SIZE)
+      await nextTask()
+      drawSky()
+      await nextTask()
+      layoutFrame()
+      await nextTask()
+      // The size or the theme may have changed during the setup.
+      if (canvas.clientWidth !== width || canvas.clientHeight !== height)
+        resize()
+      // The layers join the page placed and sized: one that moved after the
+      // first paint would count as a layout shift. Positioned, the canvas
+      // paints over the corona's layer.
+      canvas.before(coronaFrame)
+      canvas.style.position = "relative"
+      canvas.after(sphereFrame)
+      paintFrame()
+      ready = true
+      schedule()
+    }
+    setup()
+  }
+</script>
