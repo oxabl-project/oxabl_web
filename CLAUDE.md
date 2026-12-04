@@ -127,6 +127,28 @@ starts the deploy. GitHub's "latest" release is the VS Code extension, so the
 script reads the tags, not `releases/latest`. `node
 scripts/update-cli-version.mjs --check` exits 1 when the pin is out of date.
 
+## The engine hero (`src/components/EngineSphere.astro`)
+
+The home page's first screen is a Canvas 2D drawing of the oxabl crates
+(`DESIGN.md`, "The engine hero"). Its data, `src/data/crates.json`, is vendored
+from the oxabl workspace: name, description, lines of Rust under `src/` and
+dependency depth for every published crate. Regenerate it after crates change:
+
+```
+node scripts/generate-crate-data.mjs ~/work/oxabl
+```
+
+The frame loop allocates nothing: hot data lives in typed arrays sized once, and
+per-frame numbers in the `scalar` array. Keep it that way. After a change to the
+script, measure it before and after:
+
+```
+node scripts/bench-engine-sphere.mjs --url <url> [--gpu 1] [--throttle 4] [--only 1440|390] [--settle-ms 4000]
+```
+
+and run Lighthouse mobile on `/` (`pnpm dlx lighthouse@12`, the median of 5 runs
+on an idle machine): blocking time must stay near 0.
+
 ## Regenerating the vendored keyword data
 
 `src/data/keyword-counts.json` and `src/data/keywords.json` feed the vocabulary
