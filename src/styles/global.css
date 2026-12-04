@@ -10,7 +10,6 @@
 @source "../components/Logo.astro";
 @source "../components/MobileMenu.astro";
 @source "../components/Navbar.astro";
-@source "../components/Announcement.astro";
 @source "../components/InstallCommand.astro";
 @source "../components/InstallGrid.astro";
 @source "../components/MobileCollapse.astro";
@@ -27,6 +26,8 @@
 @source "../components/Footer.astro";
 @source "../components/CopyButton.astro";
 @source "../components/ExtensionLinks.astro";
+@source "../components/BuildProgress.astro";
+@source "../components/EngineSphere.astro";
 
 @custom-variant dark (&:is(.dark *));
 

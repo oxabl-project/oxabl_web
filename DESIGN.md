@@ -17,12 +17,12 @@ No block on the site tries to serve two audiences at once.
 ## The laws
 
 1. **One grid law.** The 24px vertical baseline governs vertical spacing and layout. The five named type roles retain their specified line-heights as deliberate exceptions. Rules are 1px at full opacity. Corners are square everywhere. Boxes are made of lines meeting at true corners — never a fill, never a shadow, never a radius.
-2. **The chrome is colorless. All color is real output.** Structure is ink on paper. Every colored pixel on the site comes from something oxabl actually emits: syntax highlighting, or diagnostic severity. No accent-colored buttons, no colored eyebrow labels, no colour-gradient washes, no decorative charts. An alpha mask that fades overflowing content, such as the keyword field, is permitted: it controls content visibility and is not a decorative colour gradient.
+2. **The chrome is colorless. All color is real output.** Structure is ink on paper. Every colored pixel on the site comes from something oxabl actually emits: syntax highlighting, or diagnostic severity. No accent-colored buttons, no colored eyebrow labels, no colour-gradient washes, no decorative charts. An alpha mask that fades overflowing content, such as the keyword field, is permitted: it controls content visibility and is not a decorative colour gradient. Named exception: **the engine hero** (see _The engine hero_), whose core and its light are the icon's green.
 3. **Dark means interactive.** Dark panels are _screens_ — you touch them. Light areas are _printed_ — you read them. This is functional, not aesthetic: it teaches the reader where to put their hands without a single "try it!" label. Static copyable snippets are printed, not dark terminals, because darkness has to keep meaning something. Named exception: **the social card's mark plate** (see _The icon_), a dark ground in a static image that claims no interactivity.
-4. **Nothing moves on its own. Everything moves when you touch it.** No entrance animations, no scroll-triggered reveals, no autoplay, no carousels, no counters ticking up. The playground parses when you type. Honor `prefers-reduced-motion` by removing the transition entirely, not by shortening it.
-5. **Only real output. No gimmicks, no stunts.** Every number, transcript, token stream, diagnostic and benchmark figure on the page was produced by oxabl. If it is illustrated, it is real. Nothing is mocked up, and nothing is a fabricated diagram of a thing that doesn't run.
+4. **Nothing moves on its own. Everything moves when you touch it.** No entrance animations, no scroll-triggered reveals, no autoplay, no carousels, no counters ticking up. The playground parses when you type. Honor `prefers-reduced-motion` by removing the transition entirely, not by shortening it. Named exceptions: **the engine hero**, which turns slowly by itself, and **the build bar**, which fills as the reader scrolls (see _The engine hero_ and _The build bar_). Under `prefers-reduced-motion` the hero stands still and turns only when dragged.
+5. **Only real output. No gimmicks, no stunts.** Every number, transcript, token stream, diagnostic and benchmark figure on the page was produced by oxabl. If it is illustrated, it is real. Nothing is mocked up, and nothing is a fabricated diagram of a thing that doesn't run. Named exception: **the engine hero** is a stylised picture, not output. Its data is real (every crate name, description and line count is generated from the oxabl workspace), but its shape is not how the code runs.
 6. **The era flavor lives in the small type.** The '80s machine-panel reference (Michroma, Martian Mono) belongs in chrome: labels, part numbers, captions, readouts. Never in prose, never in code, never as a giant display headline. There is one named exception: **the single numeral** — one large numeric readout per page may be set in Martian Mono at display size, because it is the instrument-panel readout idiom rather than a sci-fi display headline. The keyword count in the vocabulary block is that exception. Eurostile and OCR are one step from sci-fi cosplay, and scale is what separates the two.
-7. **Green means clean.** Green is not a brand wash — it is the linter's pass state, and it appears only where code passes: the playground gutter, the check summary, the CI tab. The green phosphor heritage of the OpenEdge world is carried instead as _material_, in the faint hue cast of the screen grounds. Ambient green tints nothing. Named exceptions: the icon's own green, in the favicon and the social card (see _The icon_), and in oxabl's bars in the speed block (see _The speed block_).
+7. **Green means clean.** Green is not a brand wash — it is the linter's pass state, and it appears only where code passes: the playground gutter, the check summary, the CI tab. The green phosphor heritage of the OpenEdge world is carried instead as _material_, in the faint hue cast of the screen grounds. Ambient green tints nothing. Named exceptions: the icon's own green, in the favicon and the social card (see _The icon_), in oxabl's bars in the speed block (see _The speed block_), and in the core and light of the engine hero (see _The engine hero_). The build bar's green at 100% is the pass state and follows the law.
 
 ## Typography
 
@@ -176,39 +176,41 @@ Under the dark theme, page ground (L 0.17) and screen ground (L 0.13) sit 1.05:1
 
 ## Page structure
 
-Eleven blocks. No two share a shape — that is what gives the page rhythm under a single grid law. Density varies per block: uniform `py-24` is what made the old page read as one long section.
+Twelve blocks. No two share a shape — that is what gives the page rhythm under a single grid law. Density varies per block: uniform `py-24` is what made the old page read as one long section.
 
-| #   | Block             | Shape                                                                                                                             | Material |
-| --- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| —   | **Announcement**  | One line above the bar, only while there is news; see **The announcement**                                                        | paper    |
-| 1   | **Masthead**      | One bordered panel: the thesis cell and the install cell side by side from `lg` up, the full-width completion figure beneath them | paper    |
-| 1a  | **Proparse**      | The Proparse comparison chart of the speed block, alone, with a link down to every benchmark                                      | paper    |
-| 1b  | **Replaces**      | A ruled table: the job, the tool an ABL shop uses for it today, and what in oxabl does it; see **The replaces block**             | paper    |
-| 2   | **Built for ABL** | Three VS Code figures of what oxabl knows about the database, and a link to the VS Code page                                      | paper    |
-| 3   | **Playground**    | Interactive project workbench on a `screen` band that runs the full width of the window; see **The playground**                   | screen   |
-| 4   | **Vocabulary**    | One enormous keyword count, beneath it the real keyword list as a dense monospace field                                           | paper    |
-| 5   | **What it is**    | Centered wordmark-face heading, a full-width lead line, one ruled band of three icons                                             | paper    |
-| 5a  | **Lint rules**    | Eight rules in a ruled two-column grid, with a link to every rule; see **The lint block**                                         | paper    |
-| 6   | **Speed**         | Ruled bar charts, one per thing a developer measures, each bar a measured figure; see **The speed block**                         | paper    |
-| 7   | **Pipeline**      | Five boxed stages in order (read, preprocess, parse, analyze, answer); see **The pipeline block**                                 | paper    |
-| 8   | **Run it**        | Install (VS Code first, then the CLI for Linux and Windows, then from source), CLI invocations, an `oxabl.toml`, and a CI snippet | paper    |
-| —   | **Footer**        | Contribute line, license, crates links, the no-affiliation disclaimer                                                             | paper    |
+| #   | Block             | Shape                                                                                                                              | Material |
+| --- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| —   | **Announcement**  | One line above the bar, only while there is news; see **The announcement**                                                         | paper    |
+| 1   | **Engine hero**   | The thesis, two actions and the speed readout over a full-window drawing of the oxabl crates; see **The engine hero**              | paper    |
+| 1a  | **Get started**   | One bordered panel: the VS Code cell and the install cell side by side from `lg` up, the full-width completion figure beneath them | paper    |
+| 1b  | **Proparse**      | The Proparse comparison chart of the speed block, alone, with a link down to every benchmark                                       | paper    |
+| 1c  | **Replaces**      | A ruled table: the job, the tool an ABL shop uses for it today, and what in oxabl does it; see **The replaces block**              | paper    |
+| 2   | **Built for ABL** | Three VS Code figures of what oxabl knows about the database, and a link to the VS Code page                                       | paper    |
+| 3   | **Playground**    | Interactive project workbench on a `screen` band that runs the full width of the window; see **The playground**                    | screen   |
+| 4   | **Vocabulary**    | One enormous keyword count, beneath it the real keyword list as a dense monospace field                                            | paper    |
+| 5   | **What it is**    | Centered wordmark-face heading, a full-width lead line, one ruled band of three icons                                              | paper    |
+| 5a  | **Lint rules**    | Eight rules in a ruled two-column grid, with a link to every rule; see **The lint block**                                          | paper    |
+| 6   | **Pipeline**      | Five boxed stages in order (read, preprocess, parse, analyze, answer); see **The pipeline block**                                  | paper    |
+| 7   | **Speed**         | Ruled bar charts, one per thing a developer measures, each bar a measured figure; see **The speed block**                          | paper    |
+| 8   | **Run it**        | Install (VS Code first, then the CLI for Linux and Windows, then from source), CLI invocations, an `oxabl.toml`, and a CI snippet  | paper    |
+| —   | **Build bar**     | Fixed to the foot of the window: fills as the reader scrolls; see **The build bar**                                                | paper    |
+| —   | **Footer**        | Contribute line, license, crates links, the no-affiliation disclaimer                                                              | paper    |
 
-Block 6 needs no second rendering below `md`: a bar chart reflows by itself, and each label moves above its bar. Block 7's stages stack in one column.
+Block 7 needs no second rendering below `md`: a bar chart reflows by itself, and each label moves above its bar. Block 6's stages stack in one column.
 
-The speed block comes before the pipeline: a reader first wants to know whether oxabl is fast enough to use, and only then how it is built.
+**Amended: the pipeline comes before the speed block.** The hero already gives the speed claim two numbers and the Proparse chart backs it under the hero, so by the lint rules the reader has the speed answer. The pipeline then says how oxabl reads their code, and the full benchmarks close the case before the install block.
 
 **Long blocks start closed below `md`.** A block that would run several phone screens — the secondary cells of the install block (VS Code, from source, CLI, `oxabl.toml`, CI) — is a native `<details>` (`MobileCollapse.astro`). Closed, it shows its chrome label, a `Show`/`Hide` state word in chrome on the same row, and one `body` sentence saying what is inside, so the closed page still reads as a summary of everything on it. The state word is a word, not a chevron: the pictogram list stays closed. The install command itself never collapses — it is the primary audience's job. From `md` up every such block is always open and its summary is not rendered (`::details-content`); a browser without that pseudo-element keeps the summary as a working toggle at every width rather than hiding content it could not open. Opening and closing is instant, with no height animation.
 
-The thesis sentence is **"Cutting-edge, fast ABL tooling."** It leads the masthead, and the social card repeats it. Under it, one sentence says what oxabl does, and the supported OpenEdge version stands alone in `chrome` (`OpenEdge 12.8+`), so a reader can rule oxabl in or out before reading on.
+The thesis sentence is **"Cutting-edge, fast ABL tooling."** It leads the engine hero, and the social card repeats it. Under it, one sentence says what oxabl does, and the supported OpenEdge version stands alone in `chrome` (`OpenEdge 12.8+`), so a reader can rule oxabl in or out before reading on.
 
 Under those, a ruled two-cell readout gives the claim in the thesis a number at once: lint of one program (milliseconds) and of a whole 4-million-line workspace (seconds). Each cell is a figure in `heading` over a `chrome` label. The figures come from `src/lib/figures.ts`, which the speed block reads too, so the two can never disagree. The small figure is first, because a developer judges speed by the file in front of them; the large one shows it holds at the size of their codebase.
 
 **The install commands for the reader's system come first.** The theme script in the layout sets `data-os="windows"` on the root before the first paint when the browser reports Windows, and CSS moves the Windows command above the Linux one. Nothing moves after paint, and without JavaScript the order is Linux, Windows. The commands fetch `oxabl.org/install` and `oxabl.org/install.ps1`, which `public/_redirects` sends to the scripts in the oxabl repository, so the scripts have one copy.
 
-**The Proparse chart sits under the masthead.** It is the one comparison an ABL developer already has a reference for, so it is the first evidence after the thesis. It is the speed block's chart, rendered alone (`SpeedCharts only`), and the speed block skips it, so it appears once.
+**The Proparse chart sits under the get-started panel.** It is the one comparison an ABL developer already has a reference for, so it is the first evidence after the thesis. It is the speed block's chart, rendered alone (`SpeedCharts only`), and the speed block skips it, so it appears once.
 
-**The reader is an ABL developer, so the page leads with the editor.** The install cell names the VS Code extension first and the CLI second, because most ABL developers meet oxabl in their editor. Block 2 shows, in real screenshots, what no other ABL tool shows: the index a search uses, the lock a read takes, the tables a routine touches. Crate names and Rust internals belong in the repository and the docs, not on this page.
+**The reader is an ABL developer, so the page leads with the editor.** The hero's first action and the get-started panel's first cell are the VS Code extension, and the CLI comes second, because most ABL developers meet oxabl in their editor. Block 2 shows, in real screenshots, what no other ABL tool shows: the index a search uses, the lock a read takes, the tables a routine touches. Rust internals belong in the repository and the docs, not on this page. The one exception is the engine hero, which shows the crates as a picture for the secondary audience; nothing on the page asks the ABL reader to know them.
 
 ### The playground
 
@@ -252,7 +254,22 @@ One chart can hold several groups, each under a `chrome` heading row with its ow
 
 ### Removed: the hex shader
 
-The masthead used to give most of its width to a WebGL hex shader. On a machine without a GPU, which includes many locked-down and remote desktops in ABL shops, it drew an empty dark panel, and it showed the reader nothing about ABL. It is removed with its component and its CSS. The masthead now uses the shape of the VS Code page's masthead, and its figure is a real screenshot of the editor, which law 5 prefers to any illustration.
+The masthead used to give most of its width to a WebGL hex shader. On a machine without a GPU, which includes many locked-down and remote desktops in ABL shops, it drew an empty dark panel, and it showed the reader nothing about ABL. It is removed with its component and its CSS. The masthead then used the shape of the VS Code page's masthead, and its figure was a real screenshot of the editor, which law 5 prefers to any illustration. That panel is now the get-started block under the engine hero.
+
+**Amended: the engine hero is not the hex shader again.** It is drawn with Canvas 2D, not WebGL, so it draws on a machine without a GPU; it shows the reader something real (the crates, their descriptions and their sizes); and on a machine that cannot keep up it lowers its resolution and then stands still instead of drawing an empty panel. The two reasons the shader was removed are the two rules it must keep.
+
+### The engine hero
+
+`src/components/EngineSphere.astro`. The first screen is one full-window canvas: the published crates of the oxabl workspace as sections along seven nested bands around the icon's `o`, on three shells by dependency depth, over a field of stars. The crate data is vendored in `src/data/crates.json` (see `CLAUDE.md`). It exists for the secondary audience — the one that shares the link — and it is the one place on the site that is allowed to show off. Everything the primary reader needs is laid over it as printed text.
+
+- **Over it:** the thesis, its sentence, `OpenEdge 12.8+`, two actions — _Get the VS Code extension_ (`ink` fill) then _Install the CLI_ (ruled, links to the get-started block) — and the two-cell speed readout. The two actions sit on the readout's two columns. From `lg` up they lie over the left side and the sphere's centre moves to 64% of the width; below `lg` they sit above the canvas, which is 60% of the screen high, so both actions are in the first screen of a phone.
+- **Colour:** ink, paper and rules for the bands and the lettering; the icon's green (`--mark`) only for the core, its rays and the light it casts on the inner faces. No other hue.
+- **Motion:** the shells turn slowly, by themselves, from the first input or 4 s after load. Dragging turns the whole sphere with momentum. Pointing at a section eases the turn to rest and prints `crate: description / N lines` under the sphere, wrapped to two lines (three on a phone), never cut off mid-line by the box. `prefers-reduced-motion` stops the turn, the breathing and the twinkle; dragging still works.
+- **Cost:** it must not cost the page its Lighthouse scores (99 or more in every category, mobile and desktop) or move anything after the first paint. No frame runs before the turn starts, setup runs in tasks under 50 ms, the loop stops off screen and in a hidden tab, and a governor lowers the canvas ratio from 2 to 1.5 to 1 and then shows a still frame when frames keep running long. `scripts/bench-engine-sphere.mjs` measures it.
+
+### The build bar
+
+`src/components/BuildProgress.astro`. A 48px strip fixed to the foot of the window, ruled above, paper ground: `oxabl build` in `chrome`, a bar of 24 ruled cells that fill in `ink` as the reader scrolls, and the percentage. At the end of the page the cells and the readout turn green and read `Build 100% complete`: the pass state, which law 7 allows. It shows no error or warning count, because it measures nothing. A spacer of the same height at the end of the page keeps the footer clear of it.
 
 ### The pipeline block
 
@@ -268,7 +285,7 @@ An ABL developer understands a new tool fastest by the tools it replaces. Under 
 
 ### The lint block
 
-Above the speed block, eight lint rules that an ABL developer recognises at once (locks, transactions, `NO-UNDO`, N+1 finds), each as its code, its name in `code` and one sentence on what it reports, with a link to every rule. The codes and names must match the rule list in the oxabl repository. The link goes to that list until the docs have a rules page.
+Above the pipeline block, eight lint rules that an ABL developer recognises at once (locks, transactions, `NO-UNDO`, N+1 finds), each as its code, its name in `code` and one sentence on what it reports, with a link to every rule. The codes and names must match the rule list in the oxabl repository. The link goes to that list until the docs have a rules page.
 
 ### Speed readouts
 
@@ -276,7 +293,7 @@ A chart that compares oxabl with another tool carries a `chrome` readout beside 
 
 ### The masthead mark and the 404 message
 
-Two quiet nods to the reader's language, both in the type the place already uses. Where the masthead's vertical rule meets the rule above the figure, the word `NO-UNDO` sits on the line in `chrome`, `ink-muted`, from `lg` up: the phrase every ABL developer has typed most. The 404 page prints the compiler's syntax error with the address the reader asked for: `** Unable to understand after -- "/path". (247)`. Neither is explained. There is no third; a page full of jokes stops being a reference.
+Two quiet nods to the reader's language, both in the type the place already uses. Where the get-started panel's vertical rule meets the rule above the figure, the word `NO-UNDO` sits on the line in `chrome`, `ink-muted`, from `lg` up: the phrase every ABL developer has typed most. The 404 page prints the compiler's syntax error with the address the reader asked for: `** Unable to understand after -- "/path". (247)`. Neither is explained. There is no third; a page full of jokes stops being a reference.
 
 ### Text links
 

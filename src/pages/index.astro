@@ -1,11 +1,11 @@
 ---
+import BuildProgress from "@/components/BuildProgress.astro"
+import EngineSphere from "@/components/EngineSphere.astro"
 import ExtensionLinks from "@/components/ExtensionLinks.astro"
 import Footer from "@/components/Footer.astro"
 import InstallCommand from "@/components/InstallCommand.astro"
 import InstallGrid from "@/components/InstallGrid.astro"
 import LintRules from "@/components/LintRules.astro"
-import Logo from "@/components/Logo.astro"
-import Announcement from "@/components/Announcement.astro"
 import Navbar from "@/components/Navbar.astro"
 import PipelineDiagram from "@/components/PipelineDiagram.astro"
 import Replaces from "@/components/Replaces.astro"
@@ -16,7 +16,11 @@ import keywordCounts from "@/data/keyword-counts.json"
 import keywords from "@/data/keywords.json"
 import Layout from "@/layouts/main.astro"
 import { LINT_FILE, LINT_WORKSPACE } from "@/lib/figures"
-import { INSTALL_SCRIPT_WINDOWS, OPENEDGE_MIN } from "@/lib/install"
+import {
+  INSTALL_SCRIPT_WINDOWS,
+  OPENEDGE_MIN,
+  VSCODE_MARKETPLACE,
+} from "@/lib/install"
 import Shot from "@/components/Shot.astro"
 import completionDark from "@/assets/vscode/completion-dark.png"
 import completionLight from "@/assets/vscode/completion-light.png"
@@ -29,72 +33,84 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
 ---
 
 <Layout>
-  <Announcement />
   <Navbar />
 
   <main>
-    <section aria-labelledby="masthead-title" class="px-4 sm:px-6">
+    <EngineSphere>
+      <h1 id="masthead-title" class="max-w-[14ch] text-display font-medium">
+        Cutting-edge, fast ABL tooling.
+      </h1>
+      <p class="mt-6 max-w-[44ch] text-body text-ink-muted">
+        Build, lint, and format your codebase with oxabl, a language server and
+        debugger for your editor.
+      </p>
+      <p class="mt-3 font-chrome text-chrome text-ink-muted uppercase">
+        OpenEdge {OPENEDGE_MIN}+
+      </p>
+      {/* The two actions sit on the columns of the figures box under them. */}
+      <div class="mt-6 grid gap-3">
+        <div class="grid grid-cols-2 gap-3">
+          <a
+            class="flex items-center justify-center border border-ink bg-ink px-3 py-3 text-center font-chrome text-chrome text-paper uppercase hover:bg-paper hover:text-ink"
+            href={VSCODE_MARKETPLACE}
+            target="_blank"
+            rel="noopener noreferrer">Get the VS Code extension</a
+          >
+          <a
+            class="flex items-center justify-center border border-rule-strong bg-paper px-3 py-3 text-center font-chrome text-chrome text-ink uppercase hover:border-ink"
+            href="#get-started">Install the CLI</a
+          >
+        </div>
+        <dl class="grid grid-cols-2 border border-rule-strong bg-paper">
+          <div
+            class="flex flex-col-reverse justify-end border-r border-rule-strong px-4 py-3"
+          >
+            <dt class="font-chrome text-chrome text-ink-muted uppercase">
+              Lint {LINT_FILE.lines} lines
+            </dt>
+            <dd class="text-heading font-medium">{LINT_FILE.display}</dd>
+          </div>
+          <div class="flex flex-col-reverse justify-end px-4 py-3">
+            <dt class="font-chrome text-chrome text-ink-muted uppercase">
+              Lint {LINT_WORKSPACE.lines} lines
+            </dt>
+            <dd class="text-heading font-medium">{LINT_WORKSPACE.display}</dd>
+          </div>
+        </dl>
+      </div>
+    </EngineSphere>
+
+    <section
+      id="get-started"
+      aria-labelledby="get-started-title"
+      class="px-4 sm:px-6"
+    >
       <div
         class="mx-auto my-12 w-full max-w-7xl border border-rule-strong md:my-[72px]"
       >
-        <div class="grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <h2 id="get-started-title" class="sr-only">Get started</h2>
+        <div class="grid lg:grid-cols-2">
           <div
-            class="relative flex flex-col items-start justify-center gap-6 border-b border-rule-strong p-6 sm:p-12 lg:border-r"
+            class="relative flex min-w-0 flex-col justify-center gap-6 border-b border-rule-strong p-6 sm:p-12 lg:border-r"
           >
             {
-              /* Where the masthead's rules cross: the phrase every ABL
+              /* Where the panel's rules cross: the phrase every ABL
                 developer has typed most (DESIGN.md, "The masthead mark"). */
             }
             <span
               class="absolute right-0 bottom-0 hidden translate-x-1/2 translate-y-1/2 bg-paper px-2 font-chrome text-chrome text-ink-muted uppercase lg:block"
               aria-hidden="true">NO-UNDO</span
             >
-            <Logo size="lg" />
-            <h1
-              id="masthead-title"
-              class="max-w-[14ch] text-display font-medium"
-            >
-              Cutting-edge, fast ABL tooling.
-            </h1>
-            <div class="max-w-[60ch] text-body text-ink-muted">
-              <p>
-                Build, lint, and format your codebase with oxabl, a language
-                server and debugger for your editor.
-              </p>
-              <p class="mt-3 font-chrome text-chrome uppercase">
-                OpenEdge {OPENEDGE_MIN}+
-              </p>
-            </div>
-            <dl
-              class="grid w-full max-w-[36rem] grid-cols-2 border border-rule-strong"
-            >
-              <div
-                class="flex flex-col-reverse justify-end border-r border-rule-strong px-4 py-3"
-              >
-                <dt class="font-chrome text-chrome text-ink-muted uppercase">
-                  Lint {LINT_FILE.lines} lines
-                </dt>
-                <dd class="text-heading font-medium">{LINT_FILE.display}</dd>
-              </div>
-              <div class="flex flex-col-reverse justify-end px-4 py-3">
-                <dt class="font-chrome text-chrome text-ink-muted uppercase">
-                  Lint {LINT_WORKSPACE.lines} lines
-                </dt>
-                <dd class="text-heading font-medium">
-                  {LINT_WORKSPACE.display}
-                </dd>
-              </div>
-            </dl>
-          </div>
-          <div
-            class="flex min-w-0 flex-col justify-center gap-6 border-b border-rule-strong p-6 sm:p-12"
-          >
             <div>
               <p class="font-chrome text-chrome text-ink-muted uppercase">
                 VS Code extension
               </p>
               <ExtensionLinks class="mt-3" />
             </div>
+          </div>
+          <div
+            class="flex min-w-0 flex-col justify-center gap-6 border-b border-rule-strong p-6 sm:p-12"
+          >
             <InstallCommand label="CLI / Linux x86_64" />
             <InstallCommand
               data-install-os="windows"
@@ -268,6 +284,18 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
     </section>
 
     <section
+      aria-labelledby="pipeline-title"
+      class="border-t border-rule px-4 sm:px-6"
+    >
+      <div class="mx-auto w-full max-w-7xl py-[72px]">
+        <h2 id="pipeline-title" class="mb-6 text-heading font-medium">
+          How it works
+        </h2>
+        <PipelineDiagram />
+      </div>
+    </section>
+
+    <section
       id="speed"
       aria-labelledby="speed-title"
       class="border-t border-rule px-4 sm:px-6"
@@ -277,18 +305,6 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
           Benchmarks
         </h2>
         <SpeedCharts skip={["proparse"]} />
-      </div>
-    </section>
-
-    <section
-      aria-labelledby="pipeline-title"
-      class="border-t border-rule px-4 sm:px-6"
-    >
-      <div class="mx-auto w-full max-w-7xl py-[72px]">
-        <h2 id="pipeline-title" class="mb-6 text-heading font-medium">
-          How it works
-        </h2>
-        <PipelineDiagram />
       </div>
     </section>
 
@@ -305,4 +321,5 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
   </main>
 
   <Footer />
+  <BuildProgress />
 </Layout>
