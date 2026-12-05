@@ -4,8 +4,8 @@
 // block's footer names.
 export const LINT_FILE = {
   lines: "3,385",
-  display: "3.1 ms",
-  value: 3.1,
+  display: "2.9 ms",
+  value: 2.9,
   bench: "check/file",
 }
 
@@ -13,7 +13,7 @@ export const LINT_WORKSPACE = {
   files: "10,386",
   lines: "4.07 million",
   threads: 16,
-  display: "6.2 s",
-  value: 6.2,
+  display: "5.1 s",
+  value: 5.1,
   bench: "scripts/bench/cli.sh check-ws",
 }

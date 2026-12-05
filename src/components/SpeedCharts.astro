@@ -60,12 +60,6 @@ const allCharts: Chart[] = [
         unit: "ms",
         bars: [
           {
-            label: "Autocomplete inside an expression, in a 10,000-line file",
-            bench: "completion/request_stale/expression",
-            value: 0.21,
-            display: "0.21 ms",
-          },
-          {
             label: "Check a 3,385-line file again after a keystroke",
             bench: "daemon_cycle/warm_single_edit_cycle",
             value: 1.5,
@@ -74,21 +68,27 @@ const allCharts: Chart[] = [
           {
             label: "Go to definition",
             bench: "navigation/definitions",
-            value: 2.7,
-            display: "2.7 ms",
+            value: 2.4,
+            display: "2.4 ms",
           },
           {
-            label: "Autocomplete a RUN target in a folder of 20,000 programs",
-            bench: "completion/fresh/run_large",
-            value: 6.6,
-            display: "6.6 ms",
+            label: "Autocomplete inside an expression, in a 10,000-line file",
+            bench: "completion/request_stale/expression",
+            value: 3.5,
+            display: "3.5 ms",
           },
           {
             label:
               "Refresh errors, highlighting, hints, outline and links after an edit",
             bench: "daemon_cycle/features_on_one_revision",
-            value: 7.9,
-            display: "7.9 ms",
+            value: 6.0,
+            display: "6.0 ms",
+          },
+          {
+            label: "Autocomplete a RUN target in a folder of 20,000 programs",
+            bench: "completion/fresh/run_large",
+            value: 7.2,
+            display: "7.2 ms",
           },
         ],
       },
@@ -110,8 +110,8 @@ const allCharts: Chart[] = [
           {
             label: "Find the references of a class and all 70 of its methods",
             bench: "references/search_every_lens_of_a_class",
-            value: 38,
-            display: "38 ms",
+            value: 8.2,
+            display: "8.2 ms",
           },
         ],
       },
@@ -148,8 +148,8 @@ const allCharts: Chart[] = [
           {
             label: "Check the formatting of every file",
             bench: "scripts/bench/cli.sh format-ws",
-            value: 0.42,
-            display: "0.42 s",
+            value: 0.36,
+            display: "0.36 s",
             threads: 16,
           },
           {
@@ -176,31 +176,31 @@ const allCharts: Chart[] = [
           {
             label: "oxabl",
             bench: "compare.sh --threads 1",
-            value: 13.6,
-            display: "13.6 s",
+            value: 13.3,
+            display: "13.3 s",
             threads: 1,
           },
           {
             label: "Proparse (Riverside 3.11.1)",
             rival: true,
             bench: "compare.sh --threads 1",
-            value: 260.2,
-            display: "260 s",
+            value: 276.5,
+            display: "276 s",
             threads: 1,
           },
           {
             label: "oxabl",
             bench: "compare.sh --threads 16",
-            value: 2.2,
-            display: "2.2 s",
+            value: 2.1,
+            display: "2.1 s",
             threads: 16,
           },
           {
             label: "Proparse (Riverside 3.11.1)",
             rival: true,
             bench: "compare.sh --threads 16",
-            value: 85.5,
-            display: "86 s",
+            value: 99.7,
+            display: "100 s",
             threads: 16,
           },
         ],
@@ -228,14 +228,14 @@ const allCharts: Chart[] = [
             label:
               "Language server and its background daemon, after 5,000 edits",
             bench: "scripts/soak/session.py",
-            value: 39,
-            display: "39 MB",
+            value: 51,
+            display: "51 MB",
           },
           {
             label: "Lint the whole 10,386-file workspace",
             bench: "scripts/bench/cli.sh check-ws",
-            value: 419,
-            display: "419 MB",
+            value: 319,
+            display: "319 MB",
             threads: 16,
           },
         ],
@@ -247,31 +247,31 @@ const allCharts: Chart[] = [
           {
             label: "oxabl",
             bench: "compare.sh --threads 1",
-            value: 39,
-            display: "39 MB",
+            value: 38,
+            display: "38 MB",
             threads: 1,
           },
           {
             label: "Proparse (Riverside 3.11.1)",
             rival: true,
             bench: "compare.sh --threads 1",
-            value: 1864,
-            display: "1,864 MB",
+            value: 1722,
+            display: "1,722 MB",
             threads: 1,
           },
           {
             label: "oxabl",
             bench: "compare.sh --threads 16",
-            value: 304,
-            display: "304 MB",
+            value: 212,
+            display: "212 MB",
             threads: 16,
           },
           {
             label: "Proparse (Riverside 3.11.1)",
             rival: true,
             bench: "compare.sh --threads 16",
-            value: 8580,
-            display: "8,580 MB",
+            value: 8336,
+            display: "8,336 MB",
             threads: 16,
           },
         ],
@@ -480,15 +480,22 @@ const rowGrid = `${columns} md:items-center`
     // The machine line belongs to the speed block, where every chart is.
     only === undefined && (
       <p class="font-chrome text-chrome text-ink-muted uppercase">
-        Measured 2026-11-27 /{" "}
+        Measured 2026-12-04 /{" "}
         <a
           class="link text-ink"
-          href="https://github.com/oxabl-project/oxabl/commit/9370c9450673352675179d5759a561c1db122808"
+          href="https://github.com/oxabl-project/oxabl/commit/34f568533c897a5735394b077ab489f446e4f8b6"
         >
-          commit 9370c94
+          oxabl 10.0.1, commit 34f5685
         </a>
         , Intel Core i7-11700, 8 cores and 16 threads, 32 GiB RAM, Linux, Rust
-        1.100.0. Every input is synthetic or a committed fixture.
+        1.100.0. Every input is synthetic or a committed fixture.{" "}
+        <a
+          class="link text-ink"
+          href="https://github.com/oxabl-project/oxabl-benches"
+        >
+          Run them yourself
+        </a>
+        .
       </p>
     )
   }
