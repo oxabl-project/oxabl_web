@@ -10,6 +10,7 @@ const rows = [
     job: "Editor",
     instead: "Riverside's VS Code extension",
     use: "The oxabl VS Code extension",
+    href: "/vscode/",
     code: false,
   },
   { job: "Lint", instead: "SonarQube", use: "oxabl check", code: true },
@@ -58,6 +59,10 @@ const cell = "px-4 py-3"
           <td class={`${cell} pt-0 md:pt-3`}>
             {row.code ? (
               <code class="font-code text-code text-ink">{row.use}</code>
+            ) : row.href ? (
+              <a class="link text-body text-ink" href={row.href}>
+                {row.use}
+              </a>
             ) : (
               <span class="text-body text-ink">{row.use}</span>
             )}

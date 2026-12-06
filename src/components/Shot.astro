@@ -95,7 +95,7 @@ const id = `shot-${light.src.replace(/^.*\//, "").replace(/[^a-z0-9]+/gi, "-")}`
         close
       </button>
     </div>
-    <div class="flex flex-1 p-4 sm:p-6">
+    <div class="flex flex-1 p-4 sm:p-6" data-shot-backdrop>
       <div class="m-auto w-max border border-rule-strong">
         <Picture
           src={light}
@@ -146,7 +146,12 @@ const id = `shot-${light.src.replace(/^.*\//, "").replace(/[^a-z0-9]+/gi, "-")}`
     const dialog = target?.closest<HTMLDialogElement>("[data-shot-dialog]")
     // A press on the close word, or on the dialog's own ground beside the
     // image, closes it.
-    if (dialog && (target?.closest("[data-shot-close]") || target === dialog))
+    if (
+      dialog &&
+      (target?.closest("[data-shot-close]") ||
+        target === dialog ||
+        target?.hasAttribute("data-shot-backdrop"))
+    )
       dialog.close()
   })
 </script>

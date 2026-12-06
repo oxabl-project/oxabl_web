@@ -39,7 +39,32 @@ export default defineConfig({
   site: "https://oxabl.org",
   trailingSlash: "always",
   vite: {
-    plugins: [tailwindcss()],
+    server: {
+      allowedHosts: [".ts.net"],
+    },
+    plugins: [
+      tailwindcss(),
+      // Monaco's JS modules import their own CSS, which Astro hoists into
+      // <head> if reachable from a page script. The playground injects
+      // src/styles/monaco.css?inline on click instead, so drop JS-side CSS
+      // imports from monaco-editor while keeping monaco.css @imports intact.
+      {
+        name: "drop-monaco-js-css",
+        enforce: "pre",
+        resolveId(source, importer) {
+          if (
+            source.endsWith(".css") &&
+            importer?.includes("monaco-editor") &&
+            importer.endsWith(".js")
+          ) {
+            return "\0empty-monaco-css"
+          }
+        },
+        load(id) {
+          if (id === "\0empty-monaco-css") return ""
+        },
+      },
+    ],
   },
   integrations: [react(), sitemap()],
   fonts: [

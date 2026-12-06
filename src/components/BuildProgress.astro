@@ -16,15 +16,21 @@ const CELLS = 24
       ><span class="normal-case">oxabl</span> build</span
     >
     <span
-      class="flex h-3 min-w-12 flex-1 border border-rule-strong"
+      class="relative flex h-3 min-w-12 flex-1 border border-rule-strong"
       aria-hidden="true"
       data-build="bar"
     >
+      <span
+        class="pointer-events-none absolute inset-0 origin-left bg-ink will-change-transform"
+        style="transform: scaleX(0)"
+        data-build="fill"></span>
       {
         Array.from({ length: CELLS }, (_, index) => (
           <span
-            class:list={["h-full flex-1", index > 0 && "border-l border-rule"]}
-            data-build-cell
+            class:list={[
+              "relative z-10 h-full flex-1",
+              index > 0 && "border-l border-rule",
+            ]}
           />
         ))
       }
@@ -38,28 +44,43 @@ const CELLS = 24
 <div class="h-12" aria-hidden="true"></div>
 
 <script>
+  const CELLS = 24
   const root = document.getElementById("build-progress")
   if (root) {
     const status = root.querySelector<HTMLElement>('[data-build="status"]')!
     const bar = root.querySelector<HTMLElement>('[data-build="bar"]')!
-    const cells = [...root.querySelectorAll<HTMLElement>("[data-build-cell]")]
+    const fill = root.querySelector<HTMLElement>('[data-build="fill"]')!
 
-    let shown = -1
+    let maxScroll = 0
+    const measure = () => {
+      maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - innerHeight
+      )
+    }
+
+    let shownPercent = -1
+    let shownFilled = -1
+    let shownDone = false
     const render = () => {
-      const range = document.documentElement.scrollHeight - innerHeight
-      const progress = range > 0 ? Math.min(1, scrollY / range) : 1
+      const progress = maxScroll > 0 ? Math.min(1, scrollY / maxScroll) : 1
       const percent = Math.round(progress * 100)
-      if (percent === shown) return
-      shown = percent
+      if (percent === shownPercent) return
+      shownPercent = percent
 
       const done = percent === 100
-      const filled = Math.round(progress * cells.length)
-      cells.forEach((cell, index) => {
-        cell.classList.toggle("bg-ink", !done && index < filled)
-        cell.classList.toggle("bg-ok", done)
-      })
-      bar.classList.toggle("border-ok", done)
-      status.classList.toggle("text-ok", done)
+      const filled = done ? CELLS : Math.round(progress * CELLS)
+      if (filled !== shownFilled) {
+        shownFilled = filled
+        fill.style.transform = `scaleX(${filled / CELLS})`
+      }
+      if (done !== shownDone) {
+        shownDone = done
+        fill.classList.toggle("bg-ink", !done)
+        fill.classList.toggle("bg-ok", done)
+        bar.classList.toggle("border-ok", done)
+        status.classList.toggle("text-ok", done)
+      }
       status.textContent = done ? "Build 100% complete" : `Build ${percent}%`
     }
 
@@ -72,8 +93,14 @@ const CELLS = 24
         render()
       })
     }
+    const onResize = () => {
+      measure()
+      schedule()
+    }
+    new ResizeObserver(onResize).observe(document.documentElement)
     addEventListener("scroll", schedule, { passive: true })
-    addEventListener("resize", schedule)
+    addEventListener("resize", onResize, { passive: true })
+    measure()
     root.hidden = false
     render()
   }

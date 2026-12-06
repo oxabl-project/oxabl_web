@@ -33,10 +33,21 @@ const {
   </summary>
   <div class={bodyClass}>
     {
-      desktopLabel && (
-        <p class="mobile-collapse__label font-chrome text-chrome text-ink-muted uppercase">
-          {label}
-        </p>
+      desktopLabel && Astro.slots.has("action") ? (
+        <div class="mb-6 flex items-baseline justify-between gap-6">
+          <p class="mobile-collapse__label mb-0! font-chrome text-chrome text-ink-muted uppercase">
+            {label}
+          </p>
+          <div class="ml-auto shrink-0">
+            <slot name="action" />
+          </div>
+        </div>
+      ) : (
+        desktopLabel && (
+          <p class="mobile-collapse__label font-chrome text-chrome text-ink-muted uppercase">
+            {label}
+          </p>
+        )
       )
     }
     <slot />

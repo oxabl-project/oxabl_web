@@ -58,7 +58,7 @@ const rustLines = (dir) => {
   return total
 }
 
-const crates = packages
+const sorted = packages
   .map((p) => ({
     name: p.name,
     description: p.description ?? "",
@@ -67,11 +67,19 @@ const crates = packages
   }))
   .sort((a, b) => a.depth - b.depth || a.name.localeCompare(b.name))
 
-const core = crates.find((c) => c.name === "oxabl")
-if (!core) throw new Error("no `oxabl` crate in the workspace")
+const coreRaw = sorted.find((c) => c.name === "oxabl")
+if (!coreRaw) throw new Error("no `oxabl` crate in the workspace")
+const ringCrates = sorted.filter((c) => c !== coreRaw)
+const indexByName = new Map(ringCrates.map((c, i) => [c.name, i]))
+const depIndices = (name) =>
+  [...new Set(deps.get(name))]
+    .map((d) => indexByName.get(d))
+    .filter((i) => i !== undefined)
+    .sort((a, b) => a - b)
+
 const data = {
-  core,
-  crates: crates.filter((c) => c !== core),
+  core: { ...coreRaw, deps: depIndices(coreRaw.name) },
+  crates: ringCrates.map((c) => ({ ...c, deps: depIndices(c.name) })),
 }
 writeFileSync(out, `${JSON.stringify(data, null, 2)}\n`)
 console.log(`${out}: core + ${data.crates.length} crates`)
