@@ -127,9 +127,12 @@ function checkWeight() {
   )
 
   // The placeholder promises a size; it has to match what is shipped.
-  const shell = readFileSync(join(root, "src/components/TryOxabl.tsx"), "utf8")
+  const shell = readFileSync(
+    join(root, "src/components/TryOxabl.astro"),
+    "utf8"
+  )
   const claim = /const LOAD_SIZE = "about ([\d.]+) MB"/.exec(shell)
-  if (check(claim !== null, "TryOxabl.tsx has no LOAD_SIZE claim")) {
+  if (check(claim !== null, "TryOxabl.astro has no LOAD_SIZE claim")) {
     const claimed = Number(claim[1]) * 1_000_000
     const ok = Math.abs(totalBrotli - claimed) / claimed <= 0.1
     check(

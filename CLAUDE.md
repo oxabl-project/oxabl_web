@@ -129,10 +129,15 @@ scripts/update-cli-version.mjs --check` exits 1 when the pin is out of date.
 
 ## The engine hero (`src/components/EngineSphere.astro`)
 
-The home page's first screen is a Canvas 2D drawing of the oxabl crates
-(`DESIGN.md`, "The engine hero"). Its data, `src/data/crates.json`, is vendored
-from the oxabl workspace: name, description, lines of Rust under `src/` and
-dependency depth for every published crate. Regenerate it after crates change:
+The home page's first screen is a procedural drawing of the oxabl crates
+(`DESIGN.md`, "The engine hero"), rendered with zero-dependency WebGL2
+(`src/lib/engine-sphere/webgl2.ts`) when hardware-accelerated and lazily falling
+back to Canvas 2D (`src/lib/engine-sphere/canvas2d.ts`) on machines without a
+GPU. Pass `?renderer=2d` or `?renderer=webgl` on `/` to force either backend
+during testing. Its data, `src/data/crates.json`, is vendored from the oxabl
+workspace: name, description, lines of Rust under `src/`, dependency depth and
+direct workspace dependencies for every published crate. Regenerate it after
+crates change:
 
 ```
 node scripts/generate-crate-data.mjs ~/work/oxabl

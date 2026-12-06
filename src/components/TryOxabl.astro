@@ -1,0 +1,75 @@
+---
+// The playground's static shell. Plain HTML + a tiny vanilla loader so
+// visitors who never click pay 0 KB for React, Monaco, the worker or WASM.
+const LOAD_SIZE = "about 1.7 MB"
+---
+
+<div
+  data-playground-root
+  class="screen-material border border-screen-rule bg-screen text-screen-ink"
+>
+  <div
+    class="flex min-h-12 flex-wrap items-center justify-between gap-3 border-b border-screen-rule px-4 py-3 font-chrome text-chrome uppercase md:py-0"
+  >
+    <span class="text-screen-ink">Playground / sports2000 project</span>
+    <span class="text-screen-ink-muted">WebAssembly, web worker</span>
+  </div>
+
+  <div
+    class="flex min-h-[528px] flex-col items-start justify-center gap-6 px-4 py-12 md:px-6"
+  >
+    <button
+      type="button"
+      disabled
+      data-playground-load
+      class="inline-flex h-12 items-center border border-screen-ink-muted bg-screen px-4 font-chrome text-chrome text-screen-ink uppercase transition-colors hover:bg-screen-raised disabled:cursor-wait disabled:opacity-50"
+    >
+      Load demo playground
+    </button>
+    <p
+      class="max-w-prose font-code text-code text-screen-ink-muted"
+      aria-live="polite"
+      data-playground-note
+    >
+      Loads the Monaco editor and the oxabl engine, {LOAD_SIZE}, and runs a
+      six-file Sports2000 project in this browser.
+    </p>
+  </div>
+
+  <div
+    class="flex min-h-[72px] items-center border-t border-screen-rule px-4 py-3 font-code text-code text-screen-ink-muted md:px-6"
+  >
+    The editor and the engine download only when you click. Nothing you type
+    leaves the page.
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-playground-root]")
+  const button = root?.querySelector<HTMLButtonElement>(
+    "[data-playground-load]"
+  )
+  const note = root?.querySelector<HTMLElement>("[data-playground-note]")
+  if (root && button && note) {
+    button.disabled = false
+    let loading = false
+    button.addEventListener("click", async () => {
+      if (loading) return
+      loading = true
+      button.disabled = true
+      button.textContent = "Loading…"
+      try {
+        const { mountPlayground } = await import("@/lib/mountPlayground")
+        const host = document.createElement("div")
+        root.replaceWith(host)
+        await mountPlayground(host)
+      } catch {
+        loading = false
+        button.disabled = false
+        button.textContent = "Load demo playground"
+        note.textContent =
+          "The playground could not be downloaded. Check your connection and try again."
+      }
+    })
+  }
+</script>

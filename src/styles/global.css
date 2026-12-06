@@ -13,7 +13,7 @@
 @source "../components/InstallCommand.astro";
 @source "../components/InstallGrid.astro";
 @source "../components/MobileCollapse.astro";
-@source "../components/TryOxabl.tsx";
+@source "../components/TryOxabl.astro";
 @source "../components/Playground.tsx";
 @source "../components/PipelineDiagram.astro";
 @source "../components/SpeedCharts.astro";

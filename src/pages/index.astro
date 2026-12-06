@@ -11,7 +11,7 @@ import PipelineDiagram from "@/components/PipelineDiagram.astro"
 import Replaces from "@/components/Replaces.astro"
 import SpeedCharts from "@/components/SpeedCharts.astro"
 import Surfaces from "@/components/Surfaces.astro"
-import { TryOxabl } from "@/components/TryOxabl"
+import TryOxabl from "@/components/TryOxabl.astro"
 import keywordCounts from "@/data/keyword-counts.json"
 import keywords from "@/data/keywords.json"
 import Layout from "@/layouts/main.astro"
@@ -124,11 +124,29 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
             light={completionLight}
             dark={completionDark}
             sizes="(min-width: 80rem) 1182px, calc(100vw - 6rem)"
-            loading="eager"
             alt="VS Code with the oxabl extension: after Order.Ord the completion list offers OrderDate, Ordernum and OrderStatus with the field's type, format, label and index, beside the ABL Schema and ABL Documentation views in the sidebar."
             caption="Fig. 1 / Completion after Table, with the outline, ABL Schema, and ABL Documentation in the sidebar"
           />
         </div>
+      </div>
+    </section>
+
+    <section
+      aria-labelledby="what-title"
+      class="border-t border-rule px-4 sm:px-6"
+    >
+      <div class="mx-auto w-full max-w-7xl py-12 md:py-[72px]">
+        <h2
+          id="what-title"
+          class="text-center font-wordmark text-heading text-ink lowercase"
+        >
+          what is oxabl
+        </h2>
+        <p class="mt-6 text-heading text-ink-muted">
+          A native toolchain for Progress OpenEdge ABL: build, lint, format and
+          a language server. Run it from the CLI, in VS Code, or in your CI.
+        </p>
+        <Surfaces class="mt-12" />
       </div>
     </section>
 
@@ -207,7 +225,17 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
       class="screen-material bg-screen px-4 sm:px-6"
     >
       <div class="mx-auto w-full max-w-7xl py-12 md:py-[72px]">
-        <TryOxabl client:visible />
+        <TryOxabl />
+      </div>
+    </section>
+
+    <section
+      id="lint"
+      aria-labelledby="lint-title"
+      class="border-t border-rule px-4 sm:px-6"
+    >
+      <div class="mx-auto w-full max-w-7xl py-12 md:py-[72px]">
+        <LintRules />
       </div>
     </section>
 
@@ -251,35 +279,6 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
             </p>
           </div>
         </figure>
-      </div>
-    </section>
-
-    <section
-      aria-labelledby="what-title"
-      class="border-t border-rule px-4 sm:px-6"
-    >
-      <div class="mx-auto w-full max-w-7xl py-[72px]">
-        <h2
-          id="what-title"
-          class="text-center font-wordmark text-heading text-ink lowercase"
-        >
-          what is oxabl
-        </h2>
-        <p class="mt-6 text-heading text-ink-muted">
-          A native toolchain for Progress OpenEdge ABL: build, lint, format and
-          a language server. Run it from the CLI, in VS Code, or in your CI.
-        </p>
-        <Surfaces class="mt-12" />
-      </div>
-    </section>
-
-    <section
-      id="lint"
-      aria-labelledby="lint-title"
-      class="border-t border-rule px-4 sm:px-6"
-    >
-      <div class="mx-auto w-full max-w-7xl py-[72px]">
-        <LintRules />
       </div>
     </section>
 

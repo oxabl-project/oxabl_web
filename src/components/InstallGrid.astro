@@ -125,9 +125,7 @@ const inlineCode = "font-code text-code whitespace-nowrap text-ink"
       summary="Check, format, explain, build, schema and the language server."
       desktopLabel
     >
-      <div class="flex justify-end">
-        <CopyButton text={daily} label="the daily commands" />
-      </div>
+      <CopyButton slot="action" text={daily} label="the daily commands" />
       <pre
         class="overflow-x-auto font-code text-code text-ink"><code>{daily}</code></pre>
       <p class="mt-6 font-chrome text-chrome text-ink-muted uppercase">
@@ -141,9 +139,7 @@ const inlineCode = "font-code text-code whitespace-nowrap text-ink"
       summary="Include paths, schema, strict lint groups and build workers."
       desktopLabel
     >
-      <div class="flex justify-end">
-        <CopyButton text={toml} label="the oxabl.toml" />
-      </div>
+      <CopyButton slot="action" text={toml} label="the oxabl.toml" />
       <pre
         class="overflow-x-auto font-code text-code text-ink"><code>{toml}</code></pre>
     </MobileCollapse>
@@ -154,9 +150,7 @@ const inlineCode = "font-code text-code whitespace-nowrap text-ink"
       summary="Install the pinned release, verify its checksum, run oxabl check."
       desktopLabel
     >
-      <div class="flex justify-end">
-        <CopyButton text={ci} label="the CI steps" />
-      </div>
+      <CopyButton slot="action" text={ci} label="the CI steps" />
       <pre
         class="overflow-x-auto font-code text-code text-ink"><code>{ci}</code></pre>
     </MobileCollapse>
