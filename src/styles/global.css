@@ -32,7 +32,6 @@
 @source "../components/BenchHeroParse.astro";
 @source "../components/BenchComparisonChart.astro";
 @source "../components/BenchThroughputChart.astro";
-@source "../components/BenchTechniques.astro";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -377,4 +376,26 @@
     transform: scaleX(1);
     transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
   }
+}
+
+.bench-details__summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.bench-details__summary::-webkit-details-marker {
+  display: none;
+}
+
+.bench-details__summary:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: -1px;
+}
+
+.bench-details__state::after {
+  content: "Show";
+}
+
+.bench-details[open] .bench-details__state::after {
+  content: "Hide";
 }

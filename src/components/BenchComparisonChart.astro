@@ -28,9 +28,8 @@ function barPercent(value: number, group: ComparisonGroup): string {
   return `${Math.max(0.8, Math.min(100, share)).toFixed(2)}%`
 }
 
-function tickPercent(value: number, group: ComparisonGroup): string {
-  if (!group.logDomain) return "0%"
-  const [minVal, maxVal] = group.logDomain
+function tickPercent(value: number, domain: readonly [number, number]): string {
+  const [minVal, maxVal] = domain
   const share =
     (Math.log10(value) - Math.log10(minVal)) /
     (Math.log10(maxVal) - Math.log10(minVal))
@@ -38,22 +37,51 @@ function tickPercent(value: number, group: ComparisonGroup): string {
 }
 
 const columns =
-  "grid gap-3 px-4 sm:px-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-6"
+  "grid gap-3 px-4 sm:px-6 md:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] md:gap-6"
 const rowGrid = `${columns} md:items-center`
 ---
 
 <figure aria-labelledby={chart.id}>
-  <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-    <Title id={chart.id} class="text-heading font-medium text-ink">
-      {chart.title}
-    </Title>
-    <p class="font-chrome text-chrome text-ink-muted uppercase">
-      {chart.meta}
-    </p>
-  </div>
-  <p class="mt-2 max-w-[68ch] text-body text-ink-muted">{chart.caption}</p>
+  <Title id={chart.id} class="text-heading font-medium text-ink">
+    {chart.title}
+  </Title>
+  <p class="mt-2 text-body text-ink-muted">{chart.caption}</p>
 
   <div class="mt-6 border border-rule-strong">
+    {
+      chart.sharedHeader && (
+        <div class="border-b border-rule px-4 py-3 font-chrome text-chrome text-ink-muted uppercase sm:px-6">
+          {chart.sharedHeader}
+        </div>
+      )
+    }
+
+    {
+      chart.sharedLogDomain && chart.sharedLogTicks && (
+        <div
+          class={`${columns} hidden border-b border-rule-strong py-2 md:grid`}
+          aria-hidden="true"
+        >
+          <div class="font-chrome text-chrome text-ink-muted uppercase">
+            Tool
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="relative h-4 flex-1">
+              {chart.sharedLogTicks.map((tick) => (
+                <span
+                  class="absolute top-0 -translate-x-1/2 font-chrome text-chrome whitespace-nowrap text-ink-muted uppercase"
+                  style={`left: ${tickPercent(tick.value, chart.sharedLogDomain!)}`}
+                >
+                  {tick.label}
+                </span>
+              ))}
+            </div>
+            <div class="w-24 shrink-0" />
+          </div>
+        </div>
+      )
+    }
+
     {
       chart.groups.map((group) => (
         <div class="border-b border-rule-strong last:border-b-0">
@@ -63,63 +91,28 @@ const rowGrid = `${columns} md:items-center`
               {group.ratioSummary && (
                 <span class="text-ink">{group.ratioSummary}</span>
               )}
-              <span class="text-ink-muted">{group.unitLabel}</span>
+              {group.unitLabel && (
+                <span class="text-ink-muted">{group.unitLabel}</span>
+              )}
             </div>
           </div>
-
-          {group.scale === "log" && group.logTicks && (
-            <div
-              class={`${columns} hidden border-b border-rule py-2 md:grid`}
-              aria-hidden="true"
-            >
-              <div class="font-chrome text-chrome text-ink-muted uppercase">
-                Log axis ticks
-              </div>
-              <div class="flex items-center gap-4">
-                <div class="relative h-4 flex-1">
-                  {group.logTicks.map((tick) => (
-                    <span
-                      class="absolute top-0 -translate-x-1/2 font-chrome text-chrome whitespace-nowrap text-ink-muted uppercase"
-                      style={`left: ${tickPercent(tick.value, group)}`}
-                    >
-                      {tick.label}
-                    </span>
-                  ))}
-                </div>
-                <div class="w-24 shrink-0" />
-              </div>
-            </div>
-          )}
 
           <ul class="list-none">
             {group.bars.map((bar) => (
               <li
-                class={`${rowGrid} border-b border-rule py-5 last:border-b-0`}
+                class={`${rowGrid} border-b border-rule py-4 last:border-b-0`}
               >
-                <div>
-                  <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-body text-ink">
-                    <span>{bar.label}</span>
-                    {bar.threads && (
-                      <span class="border border-ink px-2 py-0.5 font-chrome text-chrome text-ink uppercase">
-                        {bar.threads}
-                      </span>
-                    )}
-                  </p>
-                  {bar.sublabel && (
-                    <p class="font-code text-code text-ink-muted">
-                      {bar.sublabel}
-                    </p>
-                  )}
-                </div>
+                <p class="text-body text-ink">{bar.label}</p>
 
                 <div class="flex items-center gap-4">
                   <div class="relative h-6 flex-1">
                     {group.scale === "log" &&
+                      group.logDomain &&
                       group.logTicks &&
                       group.logTicks.map((tick) => (
                         <div
-                          class="pointer-events-none absolute -inset-y-5 border-l border-rule"
-                          style={`left: ${tickPercent(tick.value, group)}`}
+                          class="pointer-events-none absolute -inset-y-4 border-l border-rule"
+                          style={`left: ${tickPercent(tick.value, group.logDomain!)}`}
                           aria-hidden="true"
                         />
                       ))}
@@ -147,7 +140,7 @@ const rowGrid = `${columns} md:items-center`
 
   {
     chart.footnote && (
-      <figcaption class="mt-3 max-w-[68ch] font-code text-code text-ink-muted">
+      <figcaption class="mt-3 font-code text-code text-ink-muted">
         {chart.footnote}
       </figcaption>
     )

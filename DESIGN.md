@@ -334,7 +334,7 @@ The install links in the masthead are rows of a bordered box: a body-type name a
 
 ## The benchmarks page
 
-`/benchmarks/` presents the full reproducible benchmark suite (`oxabl-benches`): oxabl against Riverside's ABL toolchain (LSP latency, build CPU and memory, 1- and 16-thread parse) and single-core throughput against other language parsers, plus the before/after data-oriented design measurements. It is linked from the home page's benchmarks section and stays out of the main navigation bar.
+`/benchmarks/` presents the reproducible benchmark suite (`oxabl-benches`): oxabl against Riverside's ABL toolchain (16-thread parse, LSP latency and memory, tool-only build CPU and memory) and single-core throughput against other language parsers, with hardware, versions and spreads tucked behind a collapsible details panel at the end. It is linked from the home page's benchmarks section and stays out of the main navigation bar.
 
 Two narrow amendments to the standing laws apply to `/benchmarks/`:
 
