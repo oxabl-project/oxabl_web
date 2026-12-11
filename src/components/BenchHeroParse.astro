@@ -1,0 +1,197 @@
+---
+import { CORPUS, HERO_PARSE } from "@/pages/_benchmarks-data"
+
+function pct(seconds: number): string {
+  return `${((seconds / HERO_PARSE.scaleMax) * 100).toFixed(2)}%`
+}
+---
+
+<figure
+  id="hero-parse"
+  data-bench-hero
+  aria-labelledby="hero-parse-title"
+  class="border border-rule-strong bg-paper"
+>
+  <div
+    class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-rule-strong px-6 py-3 font-chrome text-chrome text-ink-muted uppercase"
+  >
+    <span>
+      16-thread full parse / {CORPUS.compileUnits} compile units / {
+        CORPUS.expandedGb
+      } expanded
+    </span>
+    <span>
+      {HERO_PARSE.date} / {HERO_PARSE.machine}
+    </span>
+  </div>
+
+  <div
+    class="grid border-b border-rule-strong lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+  >
+    <div
+      class="flex flex-col justify-between gap-6 border-b border-rule-strong p-6 sm:p-10 lg:border-r lg:border-b-0"
+    >
+      <div>
+        <p class="font-chrome text-display text-ink" aria-hidden="true">
+          {HERO_PARSE.headlineRatio}
+        </p>
+        <h2
+          id="hero-parse-title"
+          class="mt-3 text-heading font-medium text-ink"
+        >
+          1.31 s vs 102.75 s on 16 threads
+        </h2>
+        <p class="mt-3 max-w-[46ch] text-body text-ink-muted">
+          Preprocess, expand includes and parse all {CORPUS.compileUnits}{" "}
+          generated ERP compile units ({CORPUS.expandedGb}, {
+            CORPUS.expandedLinesShort
+          } expanded lines, {CORPUS.parseErrors} errors) on 16 pinned cores.
+        </p>
+      </div>
+    </div>
+
+    <dl class="grid sm:grid-cols-3">
+      {
+        HERO_PARSE.ratios.map((item, idx) => (
+          <div
+            class:list={[
+              "flex flex-col justify-center gap-2 p-6 sm:p-8",
+              idx < HERO_PARSE.ratios.length - 1 &&
+                "border-b border-rule sm:border-r sm:border-b-0",
+            ]}
+          >
+            <dd class="text-heading font-medium text-ink">{item.value}</dd>
+            <dt class="font-chrome text-chrome text-ink-muted uppercase">
+              {item.label}
+            </dt>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+
+  <div class="p-6 sm:p-10">
+    <div
+      class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 pb-4 font-chrome text-chrome text-ink-muted uppercase"
+    >
+      <span>Linear scale / Lower is better / Wall time (seconds)</span>
+      <span>Proparse: median of warm passes 2–3</span>
+    </div>
+
+    {/* Shared axis ticks */}
+    <div
+      class="relative hidden h-6 border-b border-rule md:block"
+      aria-hidden="true"
+    >
+      {
+        HERO_PARSE.ticks.map((tick) => (
+          <span
+            class="absolute bottom-1 -translate-x-1/2 font-chrome text-chrome text-ink-muted uppercase first:translate-x-0"
+            style={`left: ${pct(tick)}`}
+          >
+            {tick}s
+          </span>
+        ))
+      }
+    </div>
+
+    <ul
+      class="list-none divide-y divide-rule border-t border-rule md:border-t-0"
+    >
+      {
+        HERO_PARSE.entries.map((entry) => (
+          <li class="py-6">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <div>
+                <p class="text-body text-ink">{entry.name}</p>
+                <p class="font-code text-code text-ink-muted">{entry.detail}</p>
+              </div>
+              <p class="text-heading font-medium text-ink">{entry.display}</p>
+            </div>
+
+            <div class="relative mt-4 h-9 w-full border border-rule">
+              {/* Vertical linear gridlines matching ticks */}
+              {HERO_PARSE.ticks
+                .filter((tick) => tick > 0)
+                .map((tick) => (
+                  <div
+                    class="pointer-events-none absolute inset-y-0 border-l border-rule"
+                    style={`left: ${pct(tick)}`}
+                    aria-hidden="true"
+                  />
+                ))}
+              <div
+                class:list={[
+                  "bench-hero-bar absolute inset-y-0 left-0",
+                  entry.rival
+                    ? "bench-hero-bar--rival border-r-2 border-ink bg-paper"
+                    : "bench-hero-bar--oxabl bg-mark",
+                ]}
+                style={`width: ${pct(entry.seconds)}`}
+              >
+                {entry.rival && (
+                  <span
+                    class="absolute inset-0 border border-rule-strong"
+                    aria-hidden="true"
+                  />
+                )}
+              </div>
+            </div>
+
+            <dl class="mt-3 flex flex-wrap gap-x-6 gap-y-1 font-code text-code text-ink-muted">
+              <div class="flex gap-2">
+                <dt class="sr-only">Spread</dt>
+                <dd>spread {entry.spread}</dd>
+              </div>
+              <div class="flex gap-2">
+                <dt class="sr-only">Throughput</dt>
+                <dd>{entry.throughput}</dd>
+              </div>
+              <div class="flex gap-2">
+                <dt class="sr-only">CPU time</dt>
+                <dd>{entry.cpuSeconds}</dd>
+              </div>
+              <div class="flex gap-2">
+                <dt class="sr-only">Peak memory</dt>
+                <dd>{entry.peakRss}</dd>
+              </div>
+            </dl>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <figcaption
+    class="border-t border-rule px-6 py-4 font-code text-code text-ink-muted"
+  >
+    Synthetic corpus: <code class="text-ink">{CORPUS.generator}</code> (fixed seed,{
+      " "
+    }
+    {CORPUS.rawFiles} files, {CORPUS.rawAblBytes} raw ABL,{" "}
+    {CORPUS.expandedBytes} expanded across {CORPUS.compileUnits} compile units).
+  </figcaption>
+</figure>
+
+<script>
+  const hero = document.querySelector<HTMLElement>("[data-bench-hero]")
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  if (hero && !reduced && "IntersectionObserver" in window) {
+    hero.dataset.heroArmed = "true"
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            requestAnimationFrame(() => {
+              hero.dataset.heroRevealed = "true"
+            })
+            observer.disconnect()
+            break
+          }
+        }
+      },
+      { threshold: 0.2 }
+    )
+    observer.observe(hero)
+  }
+</script>

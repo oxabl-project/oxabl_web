@@ -1,0 +1,242 @@
+---
+import { PARSER_THROUGHPUT } from "@/pages/_benchmarks-data"
+
+const [minDomain, maxDomain] = PARSER_THROUGHPUT.logDomain
+
+function logPercent(value: number): number {
+  const clamped = Math.max(minDomain, Math.min(maxDomain, value))
+  const share =
+    (Math.log10(clamped) - Math.log10(minDomain)) /
+    (Math.log10(maxDomain) - Math.log10(minDomain))
+  return Math.max(0.8, Math.min(100, share * 100))
+}
+
+function pctStr(value: number): string {
+  return `${logPercent(value).toFixed(2)}%`
+}
+
+const columns =
+  "grid gap-3 px-4 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6"
+---
+
+<div class="space-y-12">
+  <figure aria-labelledby="parser-throughput-title">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+      <h3
+        id="parser-throughput-title"
+        class="text-heading font-medium text-ink"
+      >
+        Single-core parser throughput (MB/s per core)
+      </h3>
+      <p class="font-chrome text-chrome text-ink-muted uppercase">
+        {PARSER_THROUGHPUT.date} / 1 core pinned / AST drop included
+      </p>
+    </div>
+    <p class="mt-2 max-w-[68ch] text-body text-ink-muted">
+      Decimal MB/s (1 MB = 1,000,000 bytes) per core across each parser's input
+      corpus. Values span 208× (1.98 to 412 MB/s), so the horizontal axis uses a
+      base-10 log scale. Languages, grammars and release profiles differ; see
+      caveats below.
+    </p>
+
+    <div class="mt-6 border border-rule-strong">
+      <div
+        class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule px-4 py-3 font-chrome text-chrome uppercase sm:px-6"
+      >
+        <span class="text-ink">
+          Log scale (base 10) / Higher is better / MB/s per core
+        </span>
+        <span class="text-ink-muted">
+          Bar ends at max · vertical tick marks min across inputs
+        </span>
+      </div>
+
+      {/* Log axis ticks row */}
+      <div
+        class={`${columns} hidden border-b border-rule py-2 lg:grid`}
+        aria-hidden="true"
+      >
+        <div class="font-chrome text-chrome text-ink-muted uppercase">
+          Parser / scope / build
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="relative h-4 flex-1">
+            {
+              PARSER_THROUGHPUT.logTicks.map((tick, idx) => (
+                <span
+                  class:list={[
+                    "absolute top-0 font-chrome text-chrome whitespace-nowrap text-ink-muted uppercase",
+                    idx === 0
+                      ? "translate-x-0"
+                      : idx === PARSER_THROUGHPUT.logTicks.length - 1
+                        ? "-translate-x-full"
+                        : "-translate-x-1/2",
+                  ]}
+                  style={`left: ${pctStr(tick.value)}`}
+                >
+                  {tick.label}
+                </span>
+              ))
+            }
+          </div>
+          <div
+            class="w-48 shrink-0 text-right font-chrome text-chrome text-ink-muted uppercase"
+          >
+            MB/s · lines/s
+          </div>
+        </div>
+      </div>
+
+      <ul class="list-none">
+        {
+          PARSER_THROUGHPUT.rows.map((row) => {
+            const isRange = row.maxMbs > row.minMbs
+            const minPct = logPercent(row.minMbs)
+            const maxPct = logPercent(row.maxMbs)
+            return (
+              <li
+                class:list={[
+                  columns,
+                  "border-b border-rule py-5 last:border-b-0 lg:items-center",
+                ]}
+              >
+                <div>
+                  <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-body text-ink">
+                    <span>{row.name}</span>
+                    <span class="border border-rule-strong px-2 py-0.5 font-chrome text-chrome text-ink-muted uppercase">
+                      {row.scopeTag}
+                    </span>
+                    {row.reference && (
+                      <span class="border border-ink px-2 py-0.5 font-chrome text-chrome text-ink uppercase">
+                        i7-11700 ref
+                      </span>
+                    )}
+                  </p>
+                  <p class="font-code text-code text-ink-muted">
+                    {row.runtime} · {row.languageScope}
+                  </p>
+                  {row.note && (
+                    <p class="font-code text-code text-ink-muted">{row.note}</p>
+                  )}
+                </div>
+
+                <div class="flex items-center gap-4">
+                  <div class="relative h-7 flex-1">
+                    {PARSER_THROUGHPUT.logTicks.map((tick) => (
+                      <div
+                        class="pointer-events-none absolute -inset-y-5 border-l border-rule"
+                        style={`left: ${pctStr(tick.value)}`}
+                        aria-hidden="true"
+                      />
+                    ))}
+
+                    {/* Bar from shared 1 MB/s baseline to max */}
+                    <div
+                      class:list={[
+                        "absolute inset-y-0 left-0",
+                        row.highlight
+                          ? "bg-mark"
+                          : "border border-rule-strong bg-paper",
+                      ]}
+                      style={`width: ${maxPct.toFixed(2)}%`}
+                    />
+
+                    {/* Min marker tick when the row spans a range across inputs */}
+                    {isRange && (
+                      <div
+                        class:list={[
+                          "pointer-events-none absolute -inset-y-1 w-0.5",
+                          row.highlight ? "bg-paper" : "bg-ink",
+                        ]}
+                        style={`left: ${minPct.toFixed(2)}%`}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </div>
+
+                  <div class="w-36 shrink-0 text-right font-code text-code sm:w-48">
+                    <p class="text-ink">{row.displayMbs}</p>
+                    <p class="text-ink-muted">{row.linesPerSec}</p>
+                  </div>
+                </div>
+              </li>
+            )
+          })
+        }
+      </ul>
+    </div>
+
+    <figcaption class="mt-3 max-w-[68ch] font-code text-code text-ink-muted">
+      Measured {PARSER_THROUGHPUT.date} on a {PARSER_THROUGHPUT.machine}. The
+      tagged reference row (Proparse unpinned, 5.01 MB/s) is from the 2026-12-04
+      Intel Core i7-11700 run where the JVM kept background G1GC and JIT
+      threads. For ABL full-workspace runs, throughput counts expanded bytes
+      actually lexed and parsed (1,384.77 MB across 10,386 compile units).
+    </figcaption>
+  </figure>
+
+  {/* In-memory ERP stage breakdown */}
+  <figure aria-labelledby="stage-split-title">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+      <h3 id="stage-split-title" class="text-heading font-medium text-ink">
+        Where a single-core ABL front-end pass spends its time
+      </h3>
+      <p class="font-chrome text-chrome text-ink-muted uppercase">
+        10,386 ERP units · 1.385 GB expanded · {
+          PARSER_THROUGHPUT.stageSplit.totalSeconds
+        } total ({PARSER_THROUGHPUT.stageSplit.totalRate})
+      </p>
+    </div>
+
+    <div class="mt-4 border border-rule-strong p-4 sm:p-6">
+      <div
+        class="flex h-8 w-full overflow-hidden border border-rule-strong"
+        role="img"
+        aria-label="In-memory front-end time split across 10,386 expanded ERP units: 6.6% preprocess (1.04 s), 25.7% lex (4.04 s), 67.7% parse and AST construction/drop (~10.6 s)."
+      >
+        <div
+          class="flex items-center justify-center border-r border-rule-strong bg-paper-sunk font-chrome text-chrome text-ink uppercase"
+          style={`width: ${PARSER_THROUGHPUT.stageSplit.stages[0].share}%`}
+        >
+          <span class="sr-only">Preprocess 6.6%</span>
+        </div>
+        <div
+          class="flex items-center justify-center border-r border-rule-strong bg-paper font-chrome text-chrome text-ink uppercase"
+          style={`width: ${PARSER_THROUGHPUT.stageSplit.stages[1].share}%`}
+        >
+          25.7%
+        </div>
+        <div
+          class="flex items-center justify-center bg-mark font-chrome text-chrome text-paper uppercase"
+          style={`width: ${PARSER_THROUGHPUT.stageSplit.stages[2].share}%`}
+        >
+          67.7%
+        </div>
+      </div>
+
+      <dl class="mt-4 grid gap-4 sm:grid-cols-3">
+        {
+          PARSER_THROUGHPUT.stageSplit.stages.map((stage, idx) => (
+            <div class="border border-rule p-4">
+              <dt class="flex items-center gap-2 font-chrome text-chrome text-ink-muted uppercase">
+                <span
+                  class:list={[
+                    "inline-block h-3 w-3 shrink-0 border border-rule-strong",
+                    idx === 0 && "bg-paper-sunk",
+                    idx === 1 && "bg-paper",
+                    idx === 2 && "border-mark bg-mark",
+                  ]}
+                  aria-hidden="true"
+                />
+                <span>{stage.name}</span>
+              </dt>
+              <dd class="mt-2 font-code text-code text-ink">
+                {stage.seconds} · {stage.share}% · {stage.rate}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </figure>
+</div>

@@ -6,6 +6,7 @@
 @source "../pages/index.astro";
 @source "../pages/404.astro";
 @source "../pages/vscode.astro";
+@source "../pages/benchmarks.astro";
 @source "../layouts/main.astro";
 @source "../components/Logo.astro";
 @source "../components/MobileMenu.astro";
@@ -28,6 +29,10 @@
 @source "../components/ExtensionLinks.astro";
 @source "../components/BuildProgress.astro";
 @source "../components/EngineSphere.astro";
+@source "../components/BenchHeroParse.astro";
+@source "../components/BenchComparisonChart.astro";
+@source "../components/BenchThroughputChart.astro";
+@source "../components/BenchTechniques.astro";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -352,4 +357,24 @@
   margin-left: 0.35em;
   background-color: currentColor;
   mask: var(--link-arrow) center / contain no-repeat;
+}
+
+/* Benchmarks hero comparison bar: plays once on scroll into view when motion
+   is allowed. Transform-only so it never triggers layout shift; no-JS and
+   prefers-reduced-motion render at full scale immediately. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-bench-hero][data-hero-armed="true"] .bench-hero-bar {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  [data-bench-hero][data-hero-revealed="true"] .bench-hero-bar--oxabl {
+    transform: scaleX(1);
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-bench-hero][data-hero-revealed="true"] .bench-hero-bar--rival {
+    transform: scaleX(1);
+    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
