@@ -241,7 +241,7 @@ if (robots) {
 }
 
 // Every page besides the home page: its own canonical, title and description.
-for (const path of ["/vscode/"]) {
+for (const path of ["/vscode/", "/benchmarks/"]) {
   const page = await get(path)
   check(page?.status === 200, `${path} is served with status 200`)
   if (!page) continue
@@ -289,6 +289,10 @@ check(
 check(
   map?.text.includes(`<loc>${site}/vscode/</loc>`) ?? false,
   "sitemap-0.xml lists /vscode/"
+)
+check(
+  map?.text.includes(`<loc>${site}/benchmarks/</loc>`) ?? false,
+  "sitemap-0.xml lists /benchmarks/"
 )
 check(!/<loc>[^<]*404/.test(map?.text ?? ""), "sitemap omits the 404")
 if (!live && map) {

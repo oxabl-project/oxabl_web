@@ -300,9 +300,15 @@ import inlayLight from "@/assets/vscode/inlay-light.png"
       class="border-t border-rule px-4 sm:px-6"
     >
       <div class="mx-auto w-full max-w-7xl py-[72px]">
-        <h2 id="speed-title" class="mb-6 text-heading font-medium">
-          Benchmarks
-        </h2>
+        <div
+          class="mb-6 flex flex-wrap items-baseline justify-between gap-x-12 gap-y-3"
+        >
+          <h2 id="speed-title" class="text-heading font-medium">Benchmarks</h2>
+          <a
+            class="link font-chrome text-chrome text-ink uppercase"
+            href="/benchmarks/">See the full benchmarks</a
+          >
+        </div>
         <SpeedCharts skip={["proparse"]} />
       </div>
     </section>

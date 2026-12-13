@@ -21,7 +21,7 @@ import { chromium } from "playwright"
 const root = join(import.meta.dirname, "..")
 const port = Number(process.env.OXABL_LAYOUT_PORT ?? 4323)
 const base = `http://127.0.0.1:${port}`
-const PAGES = ["/", "/vscode/"]
+const PAGES = ["/", "/vscode/", "/benchmarks/"]
 const VIEWPORTS = [
   { width: 390, height: 844 },
   { width: 1440, height: 900 },

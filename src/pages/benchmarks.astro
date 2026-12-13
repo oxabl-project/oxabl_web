@@ -1,0 +1,219 @@
+---
+import BenchComparisonChart from "@/components/BenchComparisonChart.astro"
+import BenchHeroParse from "@/components/BenchHeroParse.astro"
+import BenchThroughputChart from "@/components/BenchThroughputChart.astro"
+import Footer from "@/components/Footer.astro"
+import Navbar from "@/components/Navbar.astro"
+import Layout from "@/layouts/main.astro"
+import {
+  BENCH_LINKS,
+  CAVEATS,
+  CORPUS,
+  MACHINES,
+  RIVERSIDE_CHARTS,
+} from "./_benchmarks-data"
+
+const section = "border-t border-rule px-4 sm:px-6"
+const inner = "mx-auto w-full max-w-7xl py-12 md:py-[72px]"
+const label = "font-chrome text-chrome text-ink-muted uppercase"
+---
+
+<Layout
+  title="oxabl benchmarks — Riverside ABL toolchain and industry parser comparisons"
+  description="Reproducible benchmarks comparing oxabl with Riverside OpenEdge ABL (16-thread parse, LSP latency and memory, tool-only build CPU and memory) and single-core parser throughput against oxc, swc, swc-next, ruff, esbuild and tree-sitter."
+>
+  <Navbar />
+
+  <main>
+    <section aria-labelledby="benchmarks-title" class="px-4 sm:px-6">
+      <div class="mx-auto w-full max-w-7xl py-12 md:py-[72px]">
+        <h1 id="benchmarks-title" class="max-w-[22ch] text-display font-medium">
+          Two benchmark sets to understand oxabl's performance
+        </h1>
+        <p class="mt-6 text-body text-ink">
+          Pitted first against Riverside OpenEdge ABL, oxabl's closest
+          comparison, then against industry leaders from other ecosystems. Every
+          ABL workspace is synthetic, and every benchmark is reproducible.
+        </p>
+
+        <div class="mt-10 md:mt-12">
+          <BenchHeroParse />
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="vs-riverside"
+      aria-labelledby="vs-riverside-title"
+      class={section}
+    >
+      <div class={inner}>
+        <h2 id="vs-riverside-title" class="text-heading font-medium text-ink">
+          oxabl vs Riverside
+        </h2>
+        <p class="mt-3 text-body text-ink-muted">
+          Measured on the generated {CORPUS.rawFiles}-file workspace ({
+            CORPUS.compileUnits
+          } compile units, {CORPUS.rawLinesTotal} raw lines, {
+            CORPUS.schemaTables
+          }-table schema) with identical PROPATH, schema and OpenEdge 12.8
+          settings. Every pass finished with zero errors.
+        </p>
+
+        <div class="mt-12 space-y-[72px]">
+          {
+            RIVERSIDE_CHARTS.map((chart) => (
+              <BenchComparisonChart chart={chart} level={3} />
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section id="vs-parsers" aria-labelledby="vs-parsers-title" class={section}>
+      <div class={inner}>
+        <h2 id="vs-parsers-title" class="text-heading font-medium text-ink">
+          oxabl vs other parsers
+        </h2>
+        <p class="mt-3 text-body text-ink-muted">
+          Single-core parse throughput on the same machine, in MB/s across each
+          parser's corpus. Languages and workloads differ; oxabl ran without
+          LTO.
+        </p>
+
+        <div class="mt-8">
+          <BenchThroughputChart />
+        </div>
+      </div>
+    </section>
+
+    <section id="method" aria-labelledby="method-title" class={section}>
+      <div class={inner}>
+        <div
+          class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2"
+        >
+          <h2 id="method-title" class="text-heading font-medium text-ink">
+            Method and caveats
+          </h2>
+          <div class="flex flex-wrap gap-x-6 gap-y-2 text-body text-ink">
+            <a
+              class="link"
+              href={BENCH_LINKS.repo}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              oxabl-benches repository
+            </a>
+            <a
+              class="link"
+              href={BENCH_LINKS.i7Results}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              2026-12-04 i7-11700 data
+            </a>
+            <a
+              class="link"
+              href={BENCH_LINKS.xeonResults}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              2026-12-11 Xeon data
+            </a>
+          </div>
+        </div>
+
+        <ul
+          class="mt-8 list-none divide-y divide-rule border border-rule-strong"
+        >
+          {
+            CAVEATS.map((caveat) => (
+              <li class="px-6 py-4 text-body text-ink-muted">
+                <span class="text-ink">{caveat.lead}</span> {caveat.body}
+              </li>
+            ))
+          }
+        </ul>
+
+        <details class="bench-details mt-6 border border-rule-strong">
+          <summary
+            class="bench-details__summary flex items-baseline justify-between gap-6 px-6 py-4"
+          >
+            <span class="font-chrome text-chrome text-ink uppercase">
+              Hardware, versions, spreads and corpus details
+            </span>
+            <span
+              class="bench-details__state shrink-0 font-chrome text-chrome text-ink-muted uppercase"
+            >
+            </span>
+          </summary>
+
+          <div class="border-t border-rule-strong p-6">
+            <div class="grid gap-6 lg:grid-cols-2">
+              {
+                MACHINES.map((machine) => (
+                  <div class="border border-rule">
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule px-4 py-3">
+                      <div>
+                        <p class={label}>{machine.label}</p>
+                        <h3 class="mt-1 text-heading font-medium text-ink">
+                          {machine.title}
+                        </h3>
+                      </div>
+                      <a
+                        class="link font-code text-code text-ink"
+                        href={machine.resultsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {machine.resultsLabel}
+                      </a>
+                    </div>
+                    <dl class="divide-y divide-rule">
+                      {machine.specs.map(([key, value]) => (
+                        <div class="grid gap-1 px-4 py-3 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-4">
+                          <dt class={label}>{key}</dt>
+                          <dd class="font-code text-code text-ink">{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                ))
+              }
+            </div>
+
+            <div class="mt-6 border border-rule p-4">
+              <p class={label}>Synthetic ABL corpus</p>
+              <p class="mt-2 font-code text-code text-ink-muted">
+                Generated from a fixed seed by{" "}
+                <code class="text-ink">{CORPUS.generator}</code>:{" "}
+                {CORPUS.rawFiles} files ({CORPUS.compileUnits} compile units:{
+                  " "
+                }
+                {CORPUS.procedures} procedures and {CORPUS.classes} classes,{
+                  " "
+                }
+                {CORPUS.includes} include files, {CORPUS.rawLinesTotal} raw lines,
+                {CORPUS.rawAblBytes} raw ABL, {CORPUS.schemaTables}-table{" "}
+                <code class="text-ink">schema/app.df</code>). After include
+                expansion across all {CORPUS.compileUnits} compile units:{" "}
+                {CORPUS.expandedBytes} ({CORPUS.expansionFactor}),{" "}
+                {CORPUS.expandedLines} lines and {CORPUS.expandedTokens} tokens. Typical
+                LSP file: <code class="text-ink">src/app/m12/p1299.p</code>{" "}
+                (128 lines, 5 includes); large LSP file:{" "}
+                <code class="text-ink">src/app/m17/p1792.p</code> (~18,000 lines).
+              </p>
+            </div>
+          </div>
+        </details>
+
+        <p class="mt-6 font-code text-code text-ink-muted">
+          Progress and OpenEdge are trademarks of Progress Software Corporation;
+          OpenEdge itself is never timed or counted.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>

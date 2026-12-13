@@ -1,0 +1,138 @@
+---
+import { PARSER_THROUGHPUT } from "@/pages/_benchmarks-data"
+
+const [minDomain, maxDomain] = PARSER_THROUGHPUT.logDomain
+
+function logPercent(value: number): number {
+  const clamped = Math.max(minDomain, Math.min(maxDomain, value))
+  const share =
+    (Math.log10(clamped) - Math.log10(minDomain)) /
+    (Math.log10(maxDomain) - Math.log10(minDomain))
+  return Math.max(0.8, Math.min(100, share * 100))
+}
+
+function pctStr(value: number): string {
+  return `${logPercent(value).toFixed(2)}%`
+}
+
+const columns =
+  "grid gap-3 px-4 sm:px-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-6"
+---
+
+<figure aria-labelledby="vs-parsers-title">
+  <div class="border border-rule-strong">
+    <div
+      class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule px-4 py-3 font-chrome text-chrome uppercase sm:px-6"
+    >
+      <span class="text-ink">
+        Log scale (base 10) / Higher is better / MB/s per core
+      </span>
+      <span class="text-ink-muted">
+        Bar ends at max / tick marks min across inputs
+      </span>
+    </div>
+
+    {/* Log axis ticks row */}
+    <div
+      class={`${columns} hidden border-b border-rule-strong py-2 lg:grid`}
+      aria-hidden="true"
+    >
+      <div class="font-chrome text-chrome text-ink-muted uppercase">Parser</div>
+      <div class="flex items-center gap-4">
+        <div class="relative h-4 flex-1">
+          {
+            PARSER_THROUGHPUT.logTicks.map((tick, idx) => (
+              <span
+                class:list={[
+                  "absolute top-0 font-chrome text-chrome whitespace-nowrap text-ink-muted uppercase",
+                  idx === 0
+                    ? "translate-x-0"
+                    : idx === PARSER_THROUGHPUT.logTicks.length - 1
+                      ? "-translate-x-full"
+                      : "-translate-x-1/2",
+                ]}
+                style={`left: ${pctStr(tick.value)}`}
+              >
+                {tick.label}
+              </span>
+            ))
+          }
+        </div>
+        <div
+          class="w-44 shrink-0 text-right font-chrome text-chrome text-ink-muted uppercase"
+        >
+          MB/s / lines/s
+        </div>
+      </div>
+    </div>
+
+    <ul class="list-none">
+      {
+        PARSER_THROUGHPUT.rows.map((row) => {
+          const isRange = row.maxMbs > row.minMbs
+          const minPct = logPercent(row.minMbs)
+          const maxPct = logPercent(row.maxMbs)
+          return (
+            <li
+              class:list={[
+                columns,
+                "border-b border-rule py-4 last:border-b-0 lg:items-center",
+              ]}
+            >
+              <div>
+                <p class="text-body text-ink">{row.name}</p>
+                <p class="font-code text-code text-ink-muted">{row.context}</p>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <div class="relative h-6 flex-1">
+                  {PARSER_THROUGHPUT.logTicks.map((tick) => (
+                    <div
+                      class="pointer-events-none absolute -inset-y-4 border-l border-rule"
+                      style={`left: ${pctStr(tick.value)}`}
+                      aria-hidden="true"
+                    />
+                  ))}
+
+                  {/* Bar from shared 1 MB/s baseline to max */}
+                  <div
+                    class:list={[
+                      "absolute inset-y-0 left-0",
+                      row.highlight
+                        ? "bg-mark"
+                        : "border border-rule-strong bg-paper",
+                    ]}
+                    style={`width: ${maxPct.toFixed(2)}%`}
+                  />
+
+                  {/* Min marker tick when the row spans a range across inputs */}
+                  {isRange && (
+                    <div
+                      class:list={[
+                        "pointer-events-none absolute -inset-y-1 w-0.5",
+                        row.highlight ? "bg-paper" : "bg-ink",
+                      ]}
+                      style={`left: ${minPct.toFixed(2)}%`}
+                      aria-hidden="true"
+                    />
+                  )}
+                </div>
+
+                <div class="w-36 shrink-0 text-right font-code text-code sm:w-44">
+                  <p class="text-ink">{row.displayMbs}</p>
+                  <p class="text-ink-muted">{row.linesPerSec}</p>
+                </div>
+              </div>
+            </li>
+          )
+        })
+      }
+    </ul>
+  </div>
+
+  <figcaption class="mt-3 font-code text-code text-ink-muted">
+    Decimal MB/s (1 MB = 1,000,000 bytes), 1 core pinned with AST drop included.
+    Pinning Proparse to 1 core switches OpenJDK to SerialGC; unpinned on the
+    i7-11700 it ran in 276.5 s vs 13.35 s for oxabl (20.7×).
+  </figcaption>
+</figure>

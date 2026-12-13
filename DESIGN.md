@@ -332,6 +332,15 @@ The install links in the masthead are rows of a bordered box: a body-type name a
 
 **The agents block.** On this page agents get one block, the ninth, after every feature a person uses. An editor's agent tools are a feature of the extension, and the reader who wants them needs their names and the MCP command. It is a table and a config snippet, not a claim, and nothing above it mentions agents.
 
+## The benchmarks page
+
+`/benchmarks/` presents the reproducible benchmark suite (`oxabl-benches`): oxabl against Riverside's ABL toolchain (16-thread parse, LSP latency and memory, tool-only build CPU and memory) and single-core throughput against other language parsers, with hardware, versions and spreads tucked behind a collapsible details panel at the end. It is linked from the home page's benchmarks section and stays out of the main navigation bar.
+
+Two narrow amendments to the standing laws apply to `/benchmarks/`:
+
+- **Labelled logarithmic scales:** where compared values span more than 100× on one chart (LSP completion latency and single-core parser throughput), bars may use a base-10 logarithmic scale with explicit decade tick lines and a `Log scale (base 10)` label in the chart header. Linear charts remain linear from zero.
+- **One-shot hero bar reveal:** the 16-thread parse hero comparison (`BenchHeroParse.astro`) may sweep its two bars once from left to right when scrolled into view (`transform: scaleX`, zero layout shift). Under `prefers-reduced-motion: reduce` or without JavaScript, both bars render at full width with no animation.
+
 **Below `md`** the agent tools start closed (`MobileCollapse`). The feature lists stay open: they are short rows. The figures stay: on a phone they are small, but they show the reader what the editor looks like, and the captions carry what the figure says. A press on any figure opens it in a dialog at one CSS pixel for each pixel of the VS Code window, so a phone reader can pan across it at full size. The dialog is a native `<dialog>` built like the menu panel: square, ruled, paper, with a `close` word in `chrome`, and its images are fetched only when it opens.
 
 ## Naming
