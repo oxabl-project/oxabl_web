@@ -195,6 +195,14 @@
     font: inherit;
   }
 
+  /* The UA sheet gives a button its own fill, tracking and case: a fill is against law 1, and a
+     chrome button would paint its lowercase in the fallback face and lose its spacing. */
+  button {
+    background: none;
+    letter-spacing: inherit;
+    text-transform: inherit;
+  }
+
   a:focus-visible,
   button:focus-visible,
   textarea:focus-visible {
