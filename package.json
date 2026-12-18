@@ -25,7 +25,8 @@
     "keywords:generate": "node scripts/generate-keyword-data.mjs",
     "keywords:check": "node scripts/generate-keyword-data.mjs --check",
     "tests:generate": "node scripts/generate-test-counts.mjs",
-    "tests:check": "node scripts/generate-test-counts.mjs --check"
+    "tests:check": "node scripts/generate-test-counts.mjs --check",
+    "icon:render": "node scripts/render-icon.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^6.0.2",

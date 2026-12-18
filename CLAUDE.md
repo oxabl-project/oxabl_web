@@ -92,6 +92,10 @@ Check a change locally with `pnpm dlx wrangler@4 dev` and `curl -I`.
   Cloudflare (covers `docs.` too), then submit the sitemap. A meta tag would go
   in the layout head; a file in `public/`.
 
+## The marketplace and avatar icon
+
+The extension icon (`~/work/oxabl/clients/vscode/images/icon.png`, 256px) and the avatar of the GitHub organisation, the Marketplace publisher and the Open VSX namespace (512px) are the favicon's `o` on the `--screen` plate (`DESIGN.md`, "The icon"). Render them from `public/favicon.svg` with `pnpm icon:render -- <size> <out.png>`. After a change to the favicon, render both again and upload the avatar by hand.
+
 ## The VS Code page (`/vscode/`)
 
 `src/pages/vscode.astro` presents the VS Code extension. Its figures are real
